@@ -8,6 +8,8 @@
   Reste : captures finales aux bonnes tailles (slides iPhone 6.9 et 6.3, iPad 13, Mac ajoutées le 2026-11-25), métadonnées, questionnaire d'âge, notes de review avec compte démo, upload et envoi en review.
 - FL-2 P2 Version web (Apps/Web) : premier jet à finir `since:2026-11-11`
   Reste : 30 commits locaux non poussés, rien déployé. Vérifier la connexion email réelle, le décodage du 503 de flight-lookup, les tests Deno des fonctions enveloppées.
+- FL-11 P1 Compte démo pour la review Apple `since:2026-11-27`
+  Compte email avec quelques vols suivis, à mettre dans les notes de review.
 
 ## Blocked
 - FL-5 P1 Révocation du jeton Apple à la suppression de compte
@@ -25,8 +27,6 @@
 ## Todo
 - FL-10 P1 Vérifications sur appareil réel
   Pushs APNs, Live Activity, tap de notification à froid, Keychain en sandbox Mac, Sign in with Apple, export et suppression de compte, build -StoreDemo sur la Watch.
-- FL-11 P1 Compte démo pour la review Apple
-  Compte email avec quelques vols suivis, à mettre dans les notes de review.
 - FL-12 P2 Migration airlines 20261104000010 absente du cloud
   Vérifier le delta de lignes (39 compagnies) sur le projet Flight, compter avant et après le push.
 - FL-13 P2 Asiana : passer en SkyTeam après le 2026-12-16
