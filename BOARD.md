@@ -20,6 +20,9 @@
   Bloqué : choisir le fournisseur (Airhex pour les logos, Logostream ou Airliners Illustrated pour les profils), signer, et trancher la question marque déposée avec un juriste. Les images IA montrent des marques de compagnies.
 - FL-9 P2 Clé MapKit JS pour la version web
   Bloqué : créer la clé MapKit JS, valider le projet Vercel, le DNS flight.somalabs.me et le oui pour déployer les fonctions avec CORS et mapkit-token.
+- FL-4 P1 Pages vie privée et support en 404
+  Question : débloquer le déploiement Vercel de somalabs.me (Git deploys bloqués), puis fusionner les PR landing /legal/soma-flight-privacy et /support. Les deux URLs sont obligatoires dans App Store Connect.
+  Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
 
 ## Todo
 - FL-10 P1 Vérifications sur appareil réel
@@ -36,9 +39,6 @@
   Croiser retard entrant, temps de correspondance minimum et distance entre portes ; calcul de "leave now" avec trajet MapKit et attente sécurité.
 - FL-3 P0 Accord développeur Apple et profils de provisioning
   Question : le titulaire du compte (Chloé) accepte le Program License Agreement, puis création des App IDs me.somalabs.flight et .widgets (Sign in with Apple, push, App Group) et des profils iOS et Mac.
-  Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
-- FL-4 P0 Pages vie privée et support en 404
-  Question : débloquer le déploiement Vercel de somalabs.me (Git deploys bloqués), puis fusionner les PR landing /legal/soma-flight-privacy et /support. Les deux URLs sont obligatoires dans App Store Connect.
   Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
 
 ## Later
