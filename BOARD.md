@@ -10,8 +10,6 @@
   Reste : 30 commits locaux non poussés, rien déployé. Vérifier la connexion email réelle, le décodage du 503 de flight-lookup, les tests Deno des fonctions enveloppées.
 
 ## Blocked
-- FL-3 P1 Accord développeur Apple et profils de provisioning
-  Bloqué : le titulaire du compte (Chloé) accepte le Program License Agreement, puis création des App IDs me.somalabs.flight et .widgets (Sign in with Apple, push, App Group) et des profils iOS et Mac.
 - FL-4 P1 Pages vie privée et support en 404
   Bloqué : débloquer le déploiement Vercel de somalabs.me (Git deploys bloqués), puis fusionner les PR landing /legal/soma-flight-privacy et /support. Les deux URLs sont obligatoires dans App Store Connect.
 - FL-5 P1 Révocation du jeton Apple à la suppression de compte
@@ -38,6 +36,9 @@
   E14 (pushs backend sans date de péremption), phrases NOTAM et météo Rust encore en anglais, verre absent des snapshots macOS.
 - FL-15 P2 Couche proactive : connexion en danger et heure de départ
   Croiser retard entrant, temps de correspondance minimum et distance entre portes ; calcul de "leave now" avec trajet MapKit et attente sécurité.
+- FL-3 P0 Accord développeur Apple et profils de provisioning
+  Question : le titulaire du compte (Chloé) accepte le Program License Agreement, puis création des App IDs me.somalabs.flight et .widgets (Sign in with Apple, push, App Group) et des profils iOS et Mac.
+  Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
 
 ## Later
 - FL-16 P3 Plan de jet lag avec Prism
