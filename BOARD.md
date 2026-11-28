@@ -12,8 +12,6 @@
 ## Blocked
 - FL-5 P1 Révocation du jeton Apple à la suppression de compte
   Bloqué : créer une clé Sign in with Apple, poser les secrets APPLE_TEAM_ID, APPLE_SIGNIN_KEY_ID et APPLE_SIGNIN_PRIVATE_KEY, puis donner le oui pour redéployer delete-account.
-- FL-6 P1 Clé AeroAPI Standard et conditions B2C
-  Bloqué : lire les conditions commerciales, souscrire le niveau Standard, poser AEROAPI_KEY dans Supabase, puis dire quand basculer SCHEDULES_ENABLED et BOARD_PROVIDER. Sans clé, horaires et prévisions restent sur fausses données.
 - FL-7 P1 Clé APNs et mise en prod des notifications
   Bloqué : fournir la clé APNs et l'URL de redirection somaflight://auth-callback dans le tableau Supabase, puis valider le test push et Live Activity sur appareil réel.
 - FL-8 P2 Licences logos et vues de profil des avions
@@ -39,6 +37,9 @@
   Croiser retard entrant, temps de correspondance minimum et distance entre portes ; calcul de "leave now" avec trajet MapKit et attente sécurité.
 - FL-3 P0 Accord développeur Apple et profils de provisioning
   Question : le titulaire du compte (Chloé) accepte le Program License Agreement, puis création des App IDs me.somalabs.flight et .widgets (Sign in with Apple, push, App Group) et des profils iOS et Mac.
+  Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
+- FL-6 P0 Clé AeroAPI Standard et conditions B2C
+  Question : lire les conditions commerciales, souscrire le niveau Standard, poser AEROAPI_KEY dans Supabase, puis dire quand basculer SCHEDULES_ENABLED et BOARD_PROVIDER. Sans clé, horaires et prévisions restent sur fausses données.
   Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
 
 ## Later
