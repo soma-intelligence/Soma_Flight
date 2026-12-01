@@ -3,7 +3,8 @@
     python3 assets/app-icon/family.py [--sheet PATH]
 
 Builds both jets with build.py's tile, shadow and tinted mapping, then writes every catalog:
-- Apps/iOS AppIcon (primary Jet: light appearance black on white, dark appearance white on charcoal) and the
+- Apps/iOS AppIcon (primary Jet: white on charcoal in every appearance), AppIcon-jet-auto (black on white by
+  day, white on charcoal at night) and the
   alternates AppIcon-supersonic (the same, following the appearance) and AppIcon-<plane>-<ground> for each
   plane on white, paper, grey, charcoal, black, navy, sky, dusk and blue (black plane on the light grounds,
   white on the others; build.BACKGROUNDS) and AppIcon-<plane>-blueprint (blueprint.py, a vector line drawing);
@@ -122,7 +123,11 @@ if __name__ == "__main__":
         sp, scale, nudge = plane_sprite(plane)
         bp_nudge = (nudge[0], nudge[1] - 16)
         tinted = base["tinted"]
-        looks[plane] = (base["white"], base["dark"], tinted)  # Auto: black on white by day, charcoal at night
+        if plane == "jet":
+            looks["jet"] = (base["dark"], base["dark"], tinted)  # primary: white jet on dark, day and night
+            looks["jet-auto"] = (base["white"], base["dark"], tinted)  # black on white by day, charcoal at night
+        else:
+            looks[plane] = (base["white"], base["dark"], tinted)  # Auto: black on white by day, charcoal at night
         for g in GROUNDS:
             im = B.make_on(sp, g, scale, nudge)
             looks[f"{plane}-{g}"] = (im, im, tinted)
@@ -144,7 +149,11 @@ if __name__ == "__main__":
         order = []
         for plane in PLANES:
             title = "Jet" if plane == "jet" else "SST"
-            order.append((f"{title} Auto", looks[plane]))
+            if plane == "jet":
+                order.append(("Jet Dark", looks["jet"]))
+                order.append(("Jet Auto", looks["jet-auto"]))
+            else:
+                order.append((f"{title} Auto", looks[plane]))
             order += [(f"{title} {LABELS[g]}", looks[f"{plane}-{g}"]) for g in GROUNDS + ["blueprint"]]
         sheet([(n, {"light": l[0], "dark": l[1]}) for n, l in order], sys.argv[sys.argv.index("--sheet") + 1])
     print("done", len(looks), "icons")

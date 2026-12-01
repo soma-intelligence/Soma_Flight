@@ -49,10 +49,13 @@ import Testing
         #expect(AppIcons.all.first?.name == "Jet")
         #expect(AppIcons.choice(for: "AppIcon-supersonic").name == "Supersonic")
         #expect(AppIcons.icons(for: .glass).map(\.assetName) == ["AppIcon-glass", "AppIcon-glass-sunset", "AppIcon-glass-night", "AppIcon-glass-crystal", "AppIcon-glass-mono"])
+        #expect(AppIcons.icons(for: .jet).prefix(2).map(\.label) == ["Dark", "Auto"],
+                "the primary is the dark jet, its Auto look comes right after")
+        #expect(AppIcons.icons(for: .jet).count == 12, "Jet: dark primary, auto, nine grounds and the blueprint")
+        #expect(AppIcons.icons(for: .supersonic).count == 11, "Supersonic: auto, nine grounds and the blueprint")
+        #expect(AppIcons.icons(for: .supersonic).first?.label == "Auto")
         for plane in AppIconPlane.allCases where plane != .glass {
             let icons = AppIcons.icons(for: plane)
-            #expect(icons.count == 11, "\(plane.title): auto, nine grounds and the blueprint")
-            #expect(icons.first?.label == "Auto")
             #expect(icons.allSatisfy { $0.name.hasPrefix(plane.title) })
         }
         for name in sets {

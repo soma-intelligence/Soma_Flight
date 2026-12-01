@@ -11052,6 +11052,16 @@
         }
       }
     },
+    "Our jet in white on dark, day and night.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notre jet en blanc sur fond sombre, jour et nuit."
+          }
+        }
+      }
+    },
     "Over %lld flights with known arrival times": {
       "localizations": {
         "fr": {

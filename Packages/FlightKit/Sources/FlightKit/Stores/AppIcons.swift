@@ -44,8 +44,8 @@ public enum AppIconPlane: String, CaseIterable, Sendable {
     }
 }
 
-/// The iPhone app's icons: the climbing Jet and the Supersonic, each following the phone's appearance (Auto),
-/// on nine fixed grounds (black plane on the light ones, white on the dark ones), and as a blueprint line
+/// The iPhone app's icons: the primary white Jet on its dark ground, then the Jet and the Supersonic each
+/// following the phone's appearance (Auto), on nine fixed grounds (black plane on the light ones, white on the dark ones), and as a blueprint line
 /// drawing. The Mac and watch apps keep the primary only (no picker there).
 ///
 /// All of it is built by `assets/app-icon/family.py` from the raws in `assets/app-icon/raw`:
@@ -95,13 +95,17 @@ public enum AppIcons {
                                   plane: .glass, label: g.label)
                 }
         }
-        let auto = plane == .jet
-            ? AppIconChoice(nil, name: "Jet", tagline: "Black on white by day, white on charcoal at night.",
-                            plane: .jet, label: "Auto")
-            : AppIconChoice("AppIcon-supersonic", name: "Supersonic",
-                            tagline: "Mach two that follows your appearance.", plane: .supersonic, label: "Auto")
+        // The primary is the white jet on its dark ground, day and night; the jet that follows the
+        // phone's appearance is the alternate right after it.
+        let lead = plane == .jet
+            ? [AppIconChoice(nil, name: "Jet", tagline: "Our jet in white on dark, day and night.",
+                             plane: .jet, label: "Dark"),
+               AppIconChoice("AppIcon-jet-auto", name: "Jet Auto",
+                             tagline: "Black on white by day, white on charcoal at night.", plane: .jet, label: "Auto")]
+            : [AppIconChoice("AppIcon-supersonic", name: "Supersonic",
+                             tagline: "Mach two that follows your appearance.", plane: .supersonic, label: "Auto")]
         let subject = plane == .jet ? "Our jet" : "Mach two"
-        return [auto] + grounds.map { g in
+        return lead + grounds.map { g in
             AppIconChoice("AppIcon-\(plane.rawValue)-\(g.slug)", name: "\(plane.title) \(g.label)",
                           tagline: "\(subject) \(g.on).", plane: plane, label: g.label)
         }
