@@ -5,15 +5,13 @@
 
 ## Doing
 - FL-1 P1 Soumission App Store de la build 2026112501 `since:2026-11-25`
-  Reste : captures finales aux bonnes tailles (slides iPhone 6.9 et 6.3, iPad 13, Mac ajoutées le 2026-11-25), métadonnées, questionnaire d'âge, notes de review avec compte démo, upload et envoi en review.
+  Reste : enregistrement sur iPhone du lancement jusqu'à la suppression de compte (`store/review/rec.log` vide), joindre la vidéo aux notes de review, renvoyer la build 2026112501 (rejetée le 2026-11-27, motif 2.1).
 - FL-2 P2 Version web (Apps/Web) : premier jet à finir `since:2026-11-11`
   Reste : 30 commits locaux non poussés, rien déployé. Vérifier la connexion email réelle, le décodage du 503 de flight-lookup, les tests Deno des fonctions enveloppées.
 - FL-11 P1 Compte démo pour la review Apple `since:2026-11-27`
   Compte email avec quelques vols suivis, à mettre dans les notes de review.
 
 ## Blocked
-- FL-5 P1 Révocation du jeton Apple à la suppression de compte
-  Bloqué : créer une clé Sign in with Apple, poser les secrets APPLE_TEAM_ID, APPLE_SIGNIN_KEY_ID et APPLE_SIGNIN_PRIVATE_KEY, puis donner le oui pour redéployer delete-account.
 - FL-7 P1 Clé APNs et mise en prod des notifications
   Bloqué : fournir la clé APNs et l'URL de redirection somaflight://auth-callback dans le tableau Supabase, puis valider le test push et Live Activity sur appareil réel.
 - FL-8 P2 Licences logos et vues de profil des avions
@@ -50,6 +48,7 @@
   Question ouverte : pour le propriétaire seulement ou pour tous les utilisateurs.
 
 ## Done
+- FL-5 P1 Révocation du jeton Apple à la suppression de compte `done:2026-11-30`
 - FL-26 P2 Icône principale : jet blanc sur fond sombre `since:2026-11-30` `done:2026-11-30`
 - FL-25 P0 Contrôle Nightboard de bout en bout `since:2026-11-27` `done:2026-11-27`
   Précision : Test du workflow Nightboard. Étape 1 : ouvre la pièce jointe avec Read, puis passe cette carte en Blocked avec une ligne Bloqué : qui demande si l'onglet visible sur la capture s'appelle bien À toi (propose oui ou non), commite BOARD.md et arrête-toi. Étape 2, seulement si une ligne Réponse : existe : déplace la carte en Done. Ne modifie aucun autre fichier que BOARD.md.
