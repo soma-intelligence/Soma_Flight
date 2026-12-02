@@ -1,15 +1,16 @@
 # Board
-<!-- board v1 prefix:FL next:27 -->
+<!-- board v1 prefix:FL next:29 -->
 
 ## Roadmap
 
 ## Doing
 - FL-1 P1 Soumission App Store de la build 2026112501 `since:2026-11-25`
-  Reste : enregistrement sur iPhone du lancement jusqu'à la suppression de compte (`store/review/rec.log` vide), joindre la vidéo aux notes de review, renvoyer la build 2026112501 (rejetée le 2026-11-27, motif 2.1).
+  Reste : enregistrement sur iPhone du lancement jusqu'à la suppression de compte (`store/review/rec.log` vide), joindre la vidéo aux notes de review, renvoyer la build 2026112501 (rejetée le 2026-11-27, motif 2.1). Vérifier que TestFlight propose 2026112501 (202611051540 encore proposée, à expirer si oui). Sauvegarder la clé Apple `68N9G278PF` (fichier `.p8`, seule copie) dans OnePass.
 - FL-2 P2 Version web (Apps/Web) : premier jet à finir `since:2026-11-11`
   Reste : 30 commits locaux non poussés, rien déployé. Vérifier la connexion email réelle, le décodage du 503 de flight-lookup, les tests Deno des fonctions enveloppées.
 - FL-11 P1 Compte démo pour la review Apple `since:2026-11-27`
   Compte email avec quelques vols suivis, à mettre dans les notes de review.
+  Reste : le compte live.fr utilisé pour la vidéo est vide et sera supprimé dans la vidéo, il ne sert pas de démo. Créer un compte avec quelques vols suivis et mettre ses identifiants dans les notes de review.
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications
@@ -39,6 +40,10 @@
 - FL-6 P0 Clé AeroAPI Standard et conditions B2C
   Question : lire les conditions commerciales, souscrire le niveau Standard, poser AEROAPI_KEY dans Supabase, puis dire quand basculer SCHEDULES_ENABLED et BOARD_PROVIDER. Sans clé, horaires et prévisions restent sur fausses données.
   Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
+- FL-27 P1 SMTP Supabase prod pour les liens de connexion email `since:2026-12-01`
+  Sans SMTP configuré, Supabase n'envoie les liens de connexion qu'aux membres de l'org. Bloque la connexion par email pour les testeurs et la review.
+- FL-28 P2 Connexion Google : fournisseur absent en prod, bouton masqué en Release `since:2026-12-01`
+  Fournisseur pas activé dans Supabase prod. Décider : l'activer ou garder le bouton masqué. Google retiré des notes de review.
 
 ## Later
 - FL-16 P3 Plan de jet lag avec Prism
