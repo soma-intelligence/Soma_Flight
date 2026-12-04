@@ -12,7 +12,7 @@
   Compte email avec quelques vols suivis, à mettre dans les notes de review.
   Reste : le compte live.fr utilisé pour la vidéo est vide et sera supprimé dans la vidéo, il ne sert pas de démo. Créer un compte avec quelques vols suivis et mettre ses identifiants dans les notes de review.
 - FL-29 P2 Live Activity + Dynamic Island redesign (carte du trajet, progression sur le bord) `since:2026-12-02`
-  Reste : prototype non commité, validé visuellement sur le simulateur `iPhone` (île étendue, écran verrouillé) et en rendu pour 6 phases. Accord de Quentin obtenu pour le polish. Manque : commit, test sur iPhone physique (hauteur de l'île), confirmer le fix gate K42 sur vol annulé (compact), relancer `LiveActivityRouteSnapshotTests`, champs ceinture bagages et embarquement côté push-sender.
+  Reste : commit (`FlightActivityRouteViews.swift`, `LiveActivityRouteSnapshotTests.swift`, `docs/live-activity-fl29/`, `FlightLiveActivity.swift`, `BOARD.md`), test sur iPhone physique (hauteur de l'île, réglée sur simulateur à 96 pt de contenu plus 12 pt vides), champs ceinture bagages et embarquement côté push-sender.
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications
