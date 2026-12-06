@@ -530,6 +530,7 @@ struct ResultRow: View {
     var onOpen: (() -> Void)?
     var onFollow: () -> Void
     @Environment(\.units) private var units
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var mark: CGFloat = 32
 
     /// Where the text starts, for the hairline under the row: padding, mark and gap.
@@ -630,24 +631,36 @@ struct ResultRow: View {
         return "\(day)  \(out) \u{2192} \(inn)\(planned)"
     }
 
+    /// Add morphs into a spinner, then into "Added" with a checkmark that pops in (a cross-fade under
+    /// Reduce Motion). The press ticks lightly; the success haptic is the "Added" toast's, once.
     @ViewBuilder private var followButton: some View {
         Button(action: onFollow) {
             Group {
                 switch state {
                 case .idle: Text(Self.title(state))
                 case .pending: ProgressView().controlSize(.small)
-                case .following: Label(Self.title(state), systemImage: "checkmark").labelStyle(.titleAndIcon)
+                case .following:
+                    Label {
+                        Text(Self.title(state))
+                    } icon: {
+                        Image(systemName: "checkmark")
+                            .symbolEffect(.bounce, options: .nonRepeating, value: reduceMotion ? false : state == .following)
+                    }
+                    .labelStyle(.titleAndIcon)
                 }
             }
+            .transition(reduceMotion ? .opacity : .scale(scale: 0.8).combined(with: .opacity))
             .scaledFont(14, weight: .semibold)
             .foregroundStyle(state == .following ? Theme.primary : .white)
             .scaledPadding(.horizontal, 12)
             .scaledPadding(.vertical, 4)
             .frame(minHeight: 30)
             .background(Capsule().fill(state == .following ? Theme.pill : Theme.accent))
+            .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.35, bounce: 0.25), value: state)
         }
         .buttonStyle(.plain)
         .disabled(state != .idle)
+        .sensoryFeedback(Haptics.tap, trigger: state) { _, new in new == .pending }
         .accessibilityLabel(Self.accessibility(state, ident: result.ident))
     }
 }
