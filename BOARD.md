@@ -1,5 +1,5 @@
 # Board
-<!-- board v1 prefix:FL next:30 -->
+<!-- board v1 prefix:FL next:31 -->
 
 ## Roadmap
 
@@ -13,6 +13,7 @@
   Reste : le compte live.fr utilisé pour la vidéo est vide et sera supprimé dans la vidéo, il ne sert pas de démo. Créer un compte avec quelques vols suivis et mettre ses identifiants dans les notes de review.
 - FL-29 P2 Live Activity + Dynamic Island redesign (carte du trajet, progression sur le bord) `since:2026-12-02`
   Reste : commit (`FlightActivityRouteViews.swift`, `LiveActivityRouteSnapshotTests.swift`, `docs/live-activity-fl29/`, `FlightLiveActivity.swift`, `BOARD.md`), test sur iPhone physique (hauteur de l'île, réglée sur simulateur à 96 pt de contenu plus 12 pt vides), champs ceinture bagages et embarquement côté push-sender.
+- FL-30 P2 Règles app premium (vidéo 8 règles) `since:2026-12-06`
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications
