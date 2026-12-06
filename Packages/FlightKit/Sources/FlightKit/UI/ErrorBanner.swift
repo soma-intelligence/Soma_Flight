@@ -30,8 +30,12 @@ public struct ErrorBanner: View {
     ///   - hasContent: the screen still shows the last data (true by default, the copy says so).
     ///   - retry: runs the failed request again.
     ///   - signIn: opens sign-in; shown instead of Retry when `error` is `.unauthorized`.
-    public init(error: APIError, hasContent: Bool = true, retry: (() -> Void)? = nil, signIn: (() -> Void)? = nil) {
-        self.error = error; self.hasContent = hasContent
+    /// Copy written for this screen in place of `error.message` (the sign-in screen's own words).
+    var message: String?
+
+    public init(error: APIError, hasContent: Bool = true, message: String? = nil, retry: (() -> Void)? = nil,
+                signIn: (() -> Void)? = nil) {
+        self.error = error; self.hasContent = hasContent; self.message = message
         action = ErrorBannerAction.pick(for: error, retry: retry, signIn: signIn)
     }
 
@@ -42,15 +46,32 @@ public struct ErrorBanner: View {
                     .scaledFont(17, weight: .semibold)
                     .foregroundStyle(Theme.late)
                     .accessibilityHidden(true)
-                Text(ui: error.message(hasContent: hasContent))
-                    .scaledFont(15)
-                    .foregroundStyle(Theme.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(ui: message ?? error.message(hasContent: hasContent))
+                        .scaledFont(15)
+                        .foregroundStyle(Theme.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    // A problem on our side, not the user's to fix: a way to tell us (rule 7).
+                    if error.offersSupport {
+                        ContactSupportLink(subject: SupportContact.subject(for: error.message(hasContent: false)))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 if let action { ErrorActionPill(action) }
             }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: error.offersSupport ? .contain : .combine)
+    }
+}
+
+public extension APIError {
+    /// The error is on our side (the server or its data), so the banner offers Contact Support beside
+    /// Retry. Offline, a typo, a limit or an expired session have a fix the user makes alone.
+    var offersSupport: Bool {
+        switch self {
+        case .providerUnavailable, .decoding, .localData: true
+        default: false
+        }
     }
 }
 

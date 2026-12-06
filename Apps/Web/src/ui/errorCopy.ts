@@ -10,7 +10,7 @@ export function errorCopy(code: ApiErrorCode | undefined): string {
     case "rate_limited":
       return "Too many searches. Try again in a few minutes.";
     case "plan_limit":
-      return "You can follow up to 3 flights at a time.";
+      return "You already follow 3 flights, the most at a time. Remove one to follow another.";
     case "unauthorized":
       return "Please sign in again.";
     default:

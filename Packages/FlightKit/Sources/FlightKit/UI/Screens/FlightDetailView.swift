@@ -915,7 +915,7 @@ enum DetailFacts {
     static let airportsNote = "Some airport details couldn't load. They'll come back on the next refresh."
     /// The updates list that did not load (E10).
     static let updatesNote = "This flight's updates couldn't load. They'll come back on the next refresh."
-    static let supportAddress = "support@somalabs.me"
+    static let supportAddress = SupportContact.address
     /// Shown when no mail app opened the report.
     static let reportCopied = "No mail app found. We copied support@somalabs.me for you."
 

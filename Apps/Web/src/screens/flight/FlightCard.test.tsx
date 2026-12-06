@@ -86,7 +86,7 @@ describe("FlightCard", () => {
     followFlight.mockRejectedValue(new ApiError("plan_limit", 403));
     show(f.id);
     fireEvent.click(await screen.findByRole("button", { name: "Follow" }));
-    expect(await screen.findByText("You can follow up to 3 flights at a time.")).toBeTruthy();
+    expect(await screen.findByText("You already follow 3 flights, the most at a time. Remove one to follow another.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Follow" })).toBeTruthy();
   });
 
