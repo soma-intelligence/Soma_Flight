@@ -107,6 +107,8 @@ public final class HomeModel {
     public static let undoWindow: Duration = .seconds(5)
     /// Removals waiting out their Undo window, by flight.
     @ObservationIgnored private var pendingUnfollows: [Flight.ID: Task<Void, Never>] = [:]
+    /// Passport deletes waiting out their Undo window, by past flight.
+    @ObservationIgnored private var pendingDeletes: [PastFlight.ID: Task<Void, Never>] = [:]
     /// How long the toast stays.
     public static let toastDuration: Duration = .seconds(3)
     /// Waits out the toast; tests replace it to move the clock by hand.
@@ -828,14 +830,71 @@ public final class HomeModel {
         if toastAction != nil { dismissToast() }
     }
 
-    /// Sends every removal still waiting at once (the app is going to the background, where the timer may
-    /// not run).
+    /// Sends every removal and Passport delete still waiting at once (the app is going to the background,
+    /// where the timer may not run).
     public func commitPendingUnfollows() async {
         let waiting = pendingUnfollows
         pendingUnfollows = [:]
         for (id, task) in waiting {
             task.cancel()
             if let flight = myFlights.flight(id) { await commitUnfollow(flight, in: myFlights) }
+        }
+        let deletes = pendingDeletes
+        pendingDeletes = [:]
+        for (id, task) in deletes {
+            task.cancel()
+            if let flight = passport.flight(id) { await commitDelete(flight, in: passport) }
+        }
+    }
+
+    // MARK: Undoable Passport delete
+
+    /// "UA 990", or "PAR to ROM" for a flight with no number (a private one).
+    private static func pastName(_ f: PastFlight) -> String {
+        f.ident.isEmpty ? "\(f.originIcao) to \(f.destinationIcao)" : Format.ident(f.ident)
+    }
+
+    /// Deletes a past flight with an Undo, as `unfollowWithUndo` does: it leaves the Passport (lists and
+    /// figures) at once, a toast offers Undo for `undoWindow`, and only then is the server, and the
+    /// flight's journal photos, told. A refused delete puts it back with an error toast and Retry.
+    public func deletePastFlightWithUndo(_ flight: PastFlight) {
+        let id = flight.id
+        guard pendingDeletes[id] == nil, passport.flight(id) != nil else { return }
+        passport.hide(id)
+        showToast("Deleted \(Self.pastName(flight))", action: ToastAction("Undo") { [weak self] in
+            self?.undoDeletePastFlight(id)
+        })
+        let sleep = toastSleep, store = passport
+        pendingDeletes[id] = Task { [weak self] in
+            do { try await sleep(Self.undoWindow) } catch { return }
+            guard let self, !Task.isCancelled, self.pendingDeletes.removeValue(forKey: id) != nil else { return }
+            await self.commitDelete(flight, in: store)
+        }
+    }
+
+    /// True while a delete of this past flight waits out its Undo window.
+    public func isDeletePending(_ id: PastFlight.ID) -> Bool { pendingDeletes[id] != nil }
+
+    /// Undo: the flight comes back and the server is never asked.
+    public func undoDeletePastFlight(_ id: PastFlight.ID) {
+        guard let task = pendingDeletes.removeValue(forKey: id) else { return }
+        task.cancel()
+        passport.unhide(id)
+        if toastAction != nil { dismissToast() }
+    }
+
+    private func commitDelete(_ flight: PastFlight, in store: PassportStore) async {
+        // The account changed meanwhile: that history is gone, nothing to send for it.
+        guard store === passport else { return }
+        guard !(await store.delete(flight.id)) else { return }
+        store.unhide(flight.id)
+        let name = Self.pastName(flight)
+        if store.writeError?.needsSignIn == true {
+            showToast("Sign in again to delete \(name)", isError: true)
+        } else {
+            showToast("Couldn't delete \(name)", action: ToastAction("Retry") { [weak self] in
+                self?.deletePastFlightWithUndo(flight)
+            }, isError: true)
         }
     }
 

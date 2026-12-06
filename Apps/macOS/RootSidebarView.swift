@@ -168,7 +168,8 @@ struct RootSidebarView: View {
                 case .passport:
                     PassportView(store: home.passport, lookup: env.lookup, onOpen: { home.fullPage = $0 },
                                  onOpenFlight: home.open(past:), onImport: { home.showImport = true },
-                                 travellerName: home.profile.displayName)
+                                 travellerName: home.profile.displayName,
+                                 onDelete: { home.deletePastFlightWithUndo($0) })
                 }
             }
         }

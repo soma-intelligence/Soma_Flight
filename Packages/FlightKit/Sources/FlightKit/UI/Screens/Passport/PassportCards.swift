@@ -290,6 +290,11 @@ struct PastFlightsSection: View {
     @State private var confirmingDelete: PastFlight.ID?
     @Environment(\.airportStaticControls) private var staticControls
 
+    /// Delete picked: at once when an Undo follows, else the row's confirmation first.
+    private func askDelete(_ f: PastFlight, _ actions: PastFlightActions) {
+        if actions.undoable { actions.delete(f) } else { confirmingDelete = f.id }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
@@ -365,10 +370,10 @@ struct PastFlightsSection: View {
             tappable
                 .contextMenu {
                     if f.isEditable { Button { actions.edit(f) } label: { Label("Edit", systemImage: "pencil") } }
-                    Button(role: .destructive) { confirmingDelete = f.id } label: { Label("Delete", systemImage: "trash") }
+                    Button(role: .destructive) { askDelete(f, actions) } label: { Label("Delete", systemImage: "trash") }
                 }
                 .swipeActions(edge: .trailing) {
-                    Button(role: .destructive) { confirmingDelete = f.id } label: { Label("Delete", systemImage: "trash") }
+                    Button(role: .destructive) { askDelete(f, actions) } label: { Label("Delete", systemImage: "trash") }
                     if f.isEditable { Button { actions.edit(f) } label: { Label("Edit", systemImage: "pencil") } }
                 }
                 .confirmationDialog("Delete this flight from your history?", isPresented: Binding(
@@ -390,6 +395,8 @@ struct PastFlightActions {
     var importScreen: (() -> Void)? = nil
     var edit: (PastFlight) -> Void
     var delete: (PastFlight) -> Void
+    /// The delete offers Undo afterwards, so it runs at once instead of asking first (rule: undo over confirm).
+    var undoable = false
 }
 
 /// The plus in the Past Flights header: add one flight by hand, or import (the Import screen, or a CSV

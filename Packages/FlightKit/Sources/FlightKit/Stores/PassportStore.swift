@@ -38,10 +38,25 @@ public final class PassportStore {
     private var landed: [PastFlight] = [] {
         didSet { if landed != oldValue { remap() } }
     }
-    /// The history plus the landed flights it does not hold yet.
-    private var rows: [PastFlight] {
-        landed.isEmpty ? all : all + landed.filter { l in !all.contains { LandedFlights.same($0, l) } }
+    /// Flights deleted with an Undo still on offer (`HomeModel.deletePastFlightWithUndo`): out of every list
+    /// and figure, but still on the server until the Undo window is over.
+    public private(set) var hidden: Set<PastFlight.ID> = [] {
+        didSet { if hidden != oldValue { remap() } }
     }
+    /// The history plus the landed flights it does not hold yet, less the hidden ones.
+    private var rows: [PastFlight] {
+        let shown = landed.isEmpty ? all : all + landed.filter { l in !all.contains { LandedFlights.same($0, l) } }
+        return hidden.isEmpty ? shown : shown.filter { !hidden.contains($0.id) }
+    }
+
+    /// Takes a flight out of the lists and figures while its delete waits out the Undo window.
+    public func hide(_ id: PastFlight.ID) { hidden.insert(id) }
+
+    /// Puts a hidden flight back (Undo, or the server refused the delete).
+    public func unhide(_ id: PastFlight.ID) { hidden.remove(id) }
+
+    /// The flight with this id, hidden ones included.
+    public func flight(_ id: PastFlight.ID) -> PastFlight? { all.first { $0.id == id } }
     /// `all` as the core reads it: airlines as ICAO codes, countries filled from the airports.
     private var mapped: [PastFlight] = []
     private var core: [FlightCore.PastFlight] = []
@@ -209,6 +224,7 @@ public final class PassportStore {
         do {
             try await history.delete(id)
             await journal?.removeAll(for: id)
+            hidden.remove(id)
             await applied { all in all.removeAll { $0.id == id } }
             return true
         } catch {

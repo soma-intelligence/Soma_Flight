@@ -333,7 +333,8 @@ struct RootTabView: View {
             PassportView(store: home.passport, lookup: env.lookup, onOpen: { home.fullPage = $0 },
                              onOpenFlight: home.open(past:), onImport: { home.showImport = true },
                              travellerName: home.profile.displayName,
-                             onError: { home.showToast($0, isError: true) })
+                             onError: { home.showToast($0, isError: true) },
+                             onDelete: { home.deletePastFlightWithUndo($0) })
         }
     }
 
