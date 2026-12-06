@@ -1222,6 +1222,16 @@
         }
       }
     },
+    "Address copied: support@somalabs.me": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse copiée : support@somalabs.me"
+          }
+        }
+      }
+    },
     "AF 84 tomorrow, or Paris Rome": {
       "localizations": {
         "fr": {
@@ -3318,6 +3328,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "CO2e"
+          }
+        }
+      }
+    },
+    "Contact Support": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contacter le support"
           }
         }
       }
@@ -9372,6 +9392,26 @@
         }
       }
     },
+    "No connection, so the link didn't go out. Check Wi-Fi or mobile data, then try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de connexion, le lien n'est pas parti. Vérifie le Wi-Fi ou les données mobiles, puis réessaie."
+          }
+        }
+      }
+    },
+    "No connection. Check Wi-Fi or mobile data, then try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de connexion. Vérifie le Wi-Fi ou les données mobiles, puis réessaie."
+          }
+        }
+      }
+    },
     "NOTAM": {
       "localizations": {
         "fr": {
@@ -13872,6 +13912,26 @@
         }
       }
     },
+    "That sign-in didn't go through. Try again, or use another way below.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connexion n'a pas abouti. Réessaie, ou choisis une autre façon ci-dessous."
+          }
+        }
+      }
+    },
+    "Too many tries in a short time. Wait a few minutes, then try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop d'essais en peu de temps. Attends quelques minutes, puis réessaie."
+          }
+        }
+      }
+    },
     "TRAVEL EXPENSE REPORT": {
       "localizations": {
         "fr": {
@@ -15812,6 +15872,16 @@
         }
       }
     },
+    "We can't reach Soma Flight right now. Try again in a moment.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre Soma Flight pour le moment. Réessaie dans un instant."
+          }
+        }
+      }
+    },
     "WEATHER / LOW CEILINGS": {
       "localizations": {
         "fr": {
@@ -16282,12 +16352,42 @@
         }
       }
     },
+    "Writes to support about this problem": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrit au support à propos de ce problème"
+          }
+        }
+      }
+    },
     "Written by a language model from the facts shown": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Rédigé par un modèle de langage à partir des faits affichés"
+          }
+        }
+      }
+    },
+    "You already follow 3 flights, the most at a time. Remove one to follow another.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu suis déjà 3 vols, le maximum à la fois. Retires-en un pour en suivre un autre."
+          }
+        }
+      }
+    },
+    "You're offline. Check Wi-Fi or mobile data, then try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu es hors ligne. Vérifie le Wi-Fi ou les données mobiles, puis réessaie."
           }
         }
       }

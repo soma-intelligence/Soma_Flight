@@ -108,6 +108,22 @@ public struct SignInView: View {
         .scaledPadding(.horizontal, 28)
     }
 
+    /// The sign-in failure in sign-in words: what to check first, then whether to wait or write to us.
+    static func failureMessage(_ error: APIError) -> String {
+        switch error {
+        case .offline: "No connection. Check Wi-Fi or mobile data, then try again."
+        case .unauthorized: "That sign-in didn't go through. Try again, or use another way below."
+        case .rateLimited: "Too many tries in a short time. Wait a few minutes, then try again."
+        default: "We can't reach Soma Flight right now. Try again in a moment."
+        }
+    }
+
+    /// The email link that did not go out: offline first, else the address, else us.
+    static func emailFailedMessage(online: Bool) -> String {
+        online ? "The link didn't go out. Check the address and try again."
+            : "No connection, so the link didn't go out. Check Wi-Fi or mobile data, then try again."
+    }
+
     /// The jet on its own (`PlaneMark` in Resources/AppIconPreviews.xcassets, built by
     /// assets/app-icon/plane_mark.py), placed in its square as the app icon places it: black by day, white at night.
     static var plane: Image { Image("PlaneMark", bundle: .module) }
@@ -115,7 +131,8 @@ public struct SignInView: View {
     private var form: some View {
         VStack(spacing: 12) {
             if let error = session.error {
-                ErrorBanner(error: error)
+                // Sign-in words, not the flight data copy: what to check, and Contact Support when it is on our side.
+                ErrorBanner(error: error, message: Self.failureMessage(error))
             }
             appleButton
             if let onGoogle {
@@ -169,10 +186,16 @@ public struct SignInView: View {
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.pill))
             .onSubmit(sendEmail)
         if emailState == .failed {
-            Text("The link didn't go out. Check the address and try again.")
-                .scaledFont(13)
-                .foregroundStyle(Theme.veryLate)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(ui: Self.emailFailedMessage(online: Connectivity.shared.isOnline))
+                    .scaledFont(13)
+                    .foregroundStyle(Theme.veryLate)
+                    .fixedSize(horizontal: false, vertical: true)
+                if Connectivity.shared.isOnline {
+                    ContactSupportLink(subject: SupportContact.subject(for: "Sign-in link didn't arrive"))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         Button(action: sendEmail) {
             Group {
