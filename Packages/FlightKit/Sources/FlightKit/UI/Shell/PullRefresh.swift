@@ -329,7 +329,7 @@ struct PullRefreshScroll<Content: View>: View {
                     .allowsHitTesting(false)
             }
         }
-        .sensoryFeedback(.impact(weight: .light), trigger: armed) { _, now in now }
+        .sensoryFeedback(Haptics.tap, trigger: armed) { _, now in now }
     }
 
     private func start() {

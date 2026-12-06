@@ -46,7 +46,7 @@ struct SwipeToDelete: ViewModifier {
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .simultaneousGesture(drag)
-            .sensoryFeedback(.impact(weight: .medium), trigger: armed) { _, now in now }
+            .sensoryFeedback(Haptics.destructive, trigger: armed) { _, now in now }
             .clipped()
     }
 

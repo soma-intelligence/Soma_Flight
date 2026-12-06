@@ -438,6 +438,14 @@ public struct ToastSlot: View {
                   onAction: { [weak home] in home?.runToastAction() })
     }
 
+    /// What a toast plays as it shows: an error for a failure, the destructive weight for a removal that
+    /// offers Undo, success for a confirmation ("Added UA 990"). Nothing as it leaves.
+    static func feedback(shown text: String?, isError: Bool, action: ToastAction?) -> SensoryFeedback? {
+        guard text != nil else { return nil }
+        if isError { return Haptics.error }
+        return action == nil ? Haptics.success : Haptics.destructive
+    }
+
     public var body: some View {
         Group {
             if let text {
@@ -447,6 +455,6 @@ public struct ToastSlot: View {
             }
         }
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : .smooth, value: text)
-        .sensoryFeedback(.error, trigger: text) { _, new in new != nil && isError }
+        .sensoryFeedback(trigger: text) { _, new in Self.feedback(shown: new, isError: isError, action: action) }
     }
 }

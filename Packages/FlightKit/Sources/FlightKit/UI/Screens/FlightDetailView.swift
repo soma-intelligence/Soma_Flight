@@ -129,7 +129,7 @@ public struct FlightDetailView: View {
         }
         // Read again when the app comes back: the user may have turned alerts on in Settings.
         .task(id: scenePhase) { await readAlertPermission() }
-        .sensoryFeedback(.error, trigger: pasteFailures)
+        .sensoryFeedback(Haptics.error, trigger: pasteFailures)
         .task(id: store.flight?.id) {
             if store.flight != nil { await store.loadExtras(now: fixedNow ?? .now) }
         }

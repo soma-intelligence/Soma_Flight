@@ -57,7 +57,7 @@ struct YearChips: View {
                 }
             }
         }
-        .sensoryFeedback(.selection, trigger: selection)
+        .sensoryFeedback(Haptics.select, trigger: selection)
     }
 
     private func chip(_ index: Int, _ year: Int?) -> some View {
