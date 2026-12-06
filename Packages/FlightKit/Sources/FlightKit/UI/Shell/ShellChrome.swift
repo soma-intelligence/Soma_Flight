@@ -192,12 +192,15 @@ public struct HomeTabPill: View {
     public var body: some View {
         HStack(spacing: Theme.metric(10, scale)) {
             HStack(spacing: 0) {
-                item(.flights, title: "My Flights", systemImage: "airplane.circle.fill")
-                item(.friends, title: "Friends", systemImage: "person.2.fill")
-                item(.passport, title: "Passport", systemImage: "person.text.rectangle.fill")
+                // Outlined at rest, filled for the selected tab only: the one exception to one icon style.
+                item(.flights, title: "My Flights", systemImage: "airplane.circle")
+                item(.friends, title: "Friends", systemImage: "person.2")
+                item(.passport, title: "Passport", systemImage: "person.text.rectangle")
             }
             .scaledPadding(.all, 4)
             .glassEffect(.regular.tint(Self.tint), in: .capsule)
+            // The lightest tick on a tab change; a reselect (scroll to top) stays silent.
+            .sensoryFeedback(Haptics.select, trigger: tab)
 
             Button(action: onSearch) {
                 Image(systemName: "magnifyingglass")
@@ -227,6 +230,8 @@ public struct HomeTabPill: View {
         } label: {
             VStack(spacing: Theme.metric(2, scale)) {
                 Image(systemName: systemImage)
+                    .symbolVariant(selected ? .fill : .none)
+                    .contentTransition(.symbolEffect(.replace))
                     .font(.system(size: Theme.metric(21, scale), weight: .medium))
                     .frame(height: Theme.metric(25, scale))
                 Text(ui: title)
@@ -248,7 +253,7 @@ public struct HomeTabPill: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityShowsLargeContentViewer {
-            Label { Text(ui: title) } icon: { Image(systemName: systemImage) }
+            Label { Text(ui: title) } icon: { Image(systemName: systemImage).symbolVariant(.fill) }
         }
     }
 }
