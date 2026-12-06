@@ -64,7 +64,8 @@ private struct HomeEmptyButton: View {
                 .background(Capsule().fill(prominent ? Theme.accent : Theme.pill))
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        // Sinks and darkens under the finger, as every tappable card does (rule 1: a press always shows).
+        .buttonStyle(CardPressStyle(cornerRadius: 26))
         .frame(maxWidth: Theme.metric(240, scale))
     }
 }
