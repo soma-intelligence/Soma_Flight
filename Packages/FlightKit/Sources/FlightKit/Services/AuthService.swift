@@ -21,6 +21,8 @@ public protocol AuthService: Sendable {
     /// switches the provider on (docs/profile-onboarding.md); services without it throw `.providerUnavailable`.
     func signInWithGoogle() async throws(APIError)
     func signInWithEmail(_ email: String) async throws(APIError)
+    /// Password sign-in, only for the App Review account (`AppReviewAccount`). Everyone else gets a link.
+    func signInWithPassword(email: String, password: String) async throws(APIError)
     /// The email link coming back to the app (`somaflight://auth-callback`). Other URLs are ignored.
     func handleOpenURL(_ url: URL) async throws(APIError)
     func signOut() async
@@ -43,11 +45,23 @@ public extension AuthService {
 
     func signInWithGoogle() async throws(APIError) { throw .providerUnavailable }
 
+    func signInWithPassword(email: String, password: String) async throws(APIError) { throw .providerUnavailable }
+
     /// Services with nothing to renew (the fakes) report the session as still good.
     func refreshSession() async throws(APIError) {}
 
     /// Deletion without an Apple authorization (email and Google accounts).
     func deleteAccount() async throws(APIError) {
         try await deleteAccount(appleAuthorizationCode: nil)
+    }
+}
+
+/// The one account App Review signs in with. Its address opens a password field on the sign-in screen,
+/// since a reviewer cannot open a magic link sent to our mailbox. Any other address gets the link.
+public enum AppReviewAccount {
+    public static let email = "appreview@somalabs.me"
+
+    public static func matches(_ raw: String) -> Bool {
+        raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == email
     }
 }

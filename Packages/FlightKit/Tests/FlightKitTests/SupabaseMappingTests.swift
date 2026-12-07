@@ -172,6 +172,18 @@ import Testing
         #expect(LaunchPlaceholder.failure(for: SupabaseConfig.Failure.insecure("http://x")) == LaunchPlaceholder.configFailure)
     }
 
+    // MARK: App Review account
+
+    @Test(arguments: ["appreview@somalabs.me", " AppReview@SomaLabs.me ", "APPREVIEW@SOMALABS.ME\n"])
+    func reviewAddressOpensThePasswordPath(_ raw: String) {
+        #expect(AppReviewAccount.matches(raw))
+    }
+
+    @Test(arguments: ["", "appreview@somalabs.co", "x.appreview@somalabs.me", "appreview@somalabs.me.evil.com"])
+    func otherAddressesKeepTheLink(_ raw: String) {
+        #expect(!AppReviewAccount.matches(raw))
+    }
+
     // MARK: Auth callback
 
     @Test(arguments: ["somaflight://auth-callback?code=abc", "SomaFlight://auth-callback?code=abc",

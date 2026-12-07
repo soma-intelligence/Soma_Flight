@@ -14,6 +14,8 @@ public struct SignInView: View {
 
     @State private var email = ""
     @State private var emailState: EmailState = .idle
+    /// The App Review account's password (that one address signs in with a password, not a link).
+    @State private var password = ""
     /// The nonce of the Apple request in flight: its hash goes in the request, the raw value to Supabase.
     @State private var nonce: AppleNonce?
     @State private var appleFailed = false
@@ -41,6 +43,10 @@ public struct SignInView: View {
     }
 
     private var canSend: Bool { emailLooksValid && onEmail != nil && emailState != .sending }
+
+    private var isReviewAccount: Bool { AppReviewAccount.matches(email) }
+
+    private var canSignInWithPassword: Bool { isReviewAccount && !password.isEmpty && emailState != .sending }
 
     public var body: some View {
         // One stable layout: a scroll view whose content is at least as tall as the screen, so the form sits
@@ -197,6 +203,38 @@ public struct SignInView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        if isReviewAccount {
+            SecureField("", text: $password, prompt: Text("Password").foregroundStyle(Theme.secondary.opacity(0.75)))
+                .scaledFont(17)
+                .textFieldStyle(.plain)
+                .textContentType(.password)
+                .scaledPadding(.horizontal, 14)
+                .scaledPadding(.vertical, 4)
+                .frame(height: controlHeight)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.pill))
+                .onSubmit(signInWithPassword)
+            Button(action: signInWithPassword) {
+                Group {
+                    if emailState == .sending {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Text("Sign In").scaledFont(17, weight: .semibold)
+                    }
+                }
+                .foregroundStyle(canSignInWithPassword || emailState == .sending ? Color.white : Theme.secondary)
+                .frame(maxWidth: .infinity)
+                .frame(height: controlHeight)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(canSignInWithPassword || emailState == .sending ? Theme.accent : Theme.pill))
+            }
+            .buttonStyle(.plain)
+            .disabled(!canSignInWithPassword)
+        } else {
+            emailLinkButton
+        }
+    }
+
+    private var emailLinkButton: some View {
         Button(action: sendEmail) {
             Group {
                 if emailState == .sending {
@@ -251,8 +289,17 @@ public struct SignInView: View {
         }
     }
 
+    private func signInWithPassword() {
+        guard canSignInWithPassword else { return }
+        emailState = .sending
+        Task {
+            let ok = await session.signInWithPassword(email: trimmed, password: password)
+            emailState = ok ? .idle : .failed
+        }
+    }
+
     private func sendEmail() {
-        guard canSend, let onEmail else { return }
+        guard canSend, !isReviewAccount, let onEmail else { return }
         let address = trimmed
         emailState = .sending
         Task {

@@ -192,6 +192,18 @@ public final class SessionStore {
         }
     }
 
+    /// The App Review account's password sign-in; true when it worked. On failure `error` is set.
+    public func signInWithPassword(email: String, password: String) async -> Bool {
+        do {
+            try await auth.signInWithPassword(email: email, password: password)
+            error = nil
+            return true
+        } catch {
+            self.error = error
+            return false
+        }
+    }
+
     /// A URL the app was opened with: the email link's way back becomes a session.
     public func handle(url: URL) async {
         do {

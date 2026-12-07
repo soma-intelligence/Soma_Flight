@@ -99,6 +99,14 @@ public final class SupabaseAuthService: AuthService {
         } catch { throw SupabaseBackend.map(error) }
     }
 
+    /// The App Review account's password sign-in. The session arrives through the auth stream.
+    public func signInWithPassword(email: String, password: String) async throws(APIError) {
+        guard AppReviewAccount.matches(email) else { throw .providerUnavailable }
+        do {
+            _ = try await auth.signIn(email: AppReviewAccount.email, password: password)
+        } catch { throw SupabaseBackend.map(error) }
+    }
+
     /// The magic link's way back: `somaflight://auth-callback?code=…` becomes a session. Other URLs are
     /// not for auth and are ignored.
     public func handleOpenURL(_ url: URL) async throws(APIError) {
