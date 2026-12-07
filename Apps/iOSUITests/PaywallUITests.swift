@@ -31,9 +31,10 @@ final class PaywallUITests: XCTestCase {
     func testPlansShowAndAnnualTrialIsPicked() throws {
         let buy = element("paywall.buy")
         XCTAssertTrue(buy.waitForExistence(timeout: Self.launchTimeout), "Paywall not shown")
-        XCTAssertTrue(app.staticTexts["Start Free Trial"].waitForExistence(timeout: Self.uiTimeout)
-                      || app.buttons["Start Free Trial"].waitForExistence(timeout: 1),
-                      "The annual plan's free trial is not offered")
+        // The products load from the StoreKit session; the annual plan is picked with its free trial.
+        let trial = NSPredicate(format: "label == 'Start Free Trial'")
+        expectation(for: trial, evaluatedWith: buy)
+        waitForExpectations(timeout: Self.uiTimeout)
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "flight-paywall"
         shot.lifetime = .keepAlways

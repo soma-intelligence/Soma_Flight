@@ -24,9 +24,11 @@ private struct PaywallHost: ViewModifier {
             }
             #if DEBUG
             // Screenshot runs and the paywall UI test: `-sheet paywall` opens it once, over the first home.
-            .onAppear {
+            .task {
                 guard pro != nil, !Self.openedForLaunch, UserDefaults.standard.string(forKey: "sheet") == "paywall" else { return }
                 Self.openedForLaunch = true
+                // After the home sheet has settled: a presentation started during its own is dropped.
+                try? await Task.sleep(for: .seconds(1))
                 showing = true
             }
             #endif
