@@ -1,10 +1,11 @@
 # Backend API contract
 
-Base URL: `<project>/functions/v1/<name>`. Every endpoint except `aeroapi-webhook`, `push-sender`, `maintenance` and `usage-alert` needs
+Base URL: `<project>/functions/v1/<name>`. Every endpoint except `aeroapi-webhook`, `appstore-notifications`, `push-sender`, `maintenance` and `usage-alert` needs
 `Authorization: Bearer <user JWT>`. Errors are `{ "error": { "code", "message" } }` with codes
 `unauthorized` (401), `invalid_request` (400/405), `not_found` (404), `rate_limited` (429),
 `plan_limit` (403), `out_of_window` (400, a `flight-lookup` date outside 10 days back and 2 ahead),
-`provider_unavailable` (503 or 500 for internal errors, also when the daily AeroAPI budget is spent).
+`provider_unavailable` (503 or 500 for internal errors, also when the daily AeroAPI budget is spent),
+`invalid_transaction` (400, an App Store JWS that fails verification) and `purchase_owned_elsewhere` (409).
 The app maps each code to an `APIError` case (`APIError(code:)`); an unknown code becomes
 `providerUnavailable`.
 
@@ -127,6 +128,7 @@ No row means every category is on, so the app writes the row the first time some
 | `flight-position` | POST | `{ flightId }` | `{ flight: Flight }` (below) |
 | `follow-flight` | POST, DELETE | `{ flightId, notify? }` (DELETE: `{ flightId }`) | `{ ok: true }` |
 | `register-push-token` | POST | `{ token, kind, flightId?, platform }` | `{ ok: true }` |
+| `appstore-sync` | POST | `{ signedTransactions: [JWS] }` (0 to 20) | `{ plan, expiresAt }` (below) |
 | `airport-board` | GET | `airport`, `kind` (below) | see below |
 | `brand-asset` | GET | `airline`, `kind`, `type?` (below) | `{ version, format, width, url, smallUrl, expiresAt }` |
 | `flight-insights` | GET | `mode=arrival_forecast&ident=` or `mode=inbound&flight_id=` (below) | `{ ident, fetched_at, stale, forecast }` or `{ flight_id, fetched_at, stale, legs }` |
@@ -145,6 +147,7 @@ No row means every category is on, so the app writes the row the first time some
 | `airport-stats` | GET | `airport` (detail) or `airports` (list, up to 20) | `{ available, reason, provider, ... }` (below) |
 | `airport_regulars` | RPC | `{ p_icao }` | `[{ user_id, is_me, display_name, emoji, visits, last_visit }]` (below) |
 | `aeroapi-webhook` | POST | FlightAware delivery, `?secret=` | server to server |
+| `appstore-notifications` | POST | `{ signedPayload }` from Apple (App Store Server Notifications v2) | server to server, `{ ok: true }` (below) |
 | `push-sender` | POST | `{ flightId, eventId }`, or `{ flightId, program }` (faa-status's sweep) | service role only |
 | `maintenance` | POST | `?mode=alerts`, `?mode=prune` or `?mode=poll` | service role only (pg_cron) |
 | `brand-assets-sync` | POST | `?mode=logos&limit=50 or ?mode=side_views&limit=100[&icao=UAL,AFR]` (side views: default limit 100; also answers `unknownAirlines`, `mirrored`) | service role only (pg_cron); `{ ok, mode, checked, changed, added, failed, unchanged, missed, skipped, rejected, dropped, deferred, requests, ms, stoppedBy }`, 502 with `ok: false` when the provider is down, or `{ ok, mode, skipped }` with no provider |
@@ -1423,6 +1426,49 @@ functions' tests write and the app's `AirportsTests` decode:
   reason: "no_provider"` and every number `null`, with no provider call.
 - `airport_regulars(p_icao)`: the caller and friends sharing their Passport, by flights through the
   airport (canceled flights excluded), at most 10, `last_visit` cut to the month.
+
+## appstore-sync and appstore-notifications (in-app purchases)
+
+Soma Flight Pro: `me.somalabs.flight.pro.monthly` and `me.somalabs.flight.pro.annual` (auto-renewable,
+group "Soma Flight Pro") and `me.somalabs.flight.pro.lifetime` (non-consumable). The server keeps one
+`app_store_purchases` row per original transaction id (service role only) and writes `profiles.plan` and
+`profiles.plan_expires_at` (the app reads both from its own profile row). Pro with `plan_expires_at` null
+has no end (lifetime, or granted by hand); a Pro past `plan_expires_at` is held to the free follow limit.
+
+`appstore-sync` (user JWT), POST:
+
+```json
+{ "signedTransactions": ["<Transaction jwsRepresentation>", "..."] }
+```
+
+- Send the `jwsRepresentation` of every verified transaction in `Transaction.currentEntitlements`, 0 to 20.
+  An empty list means "I have nothing" and only recomputes the plan from what the server already holds.
+  Call it after a purchase or restore, on `Transaction.updates`, and at launch.
+- Answer 200: `{ "plan": "pro" | "free", "expiresAt": "2026-12-06T13:00:00.000Z" | null }`. `expiresAt` is
+  when Pro ends on the server: the subscription period end (or billing grace end) plus one hour of
+  leeway; null for lifetime and for free. A user with no purchase on record keeps their current plan.
+- Every JWS must pass Apple's chain (ES256, x5c of three, Apple Root CA - G3, Apple's OIDs, validity at
+  `signedDate`) and the app's rules: bundle id `me.somalabs.flight`, one of the three products, environment
+  `Production` or `Sandbox` (TestFlight and App Review). One failing item fails the request with 400
+  `invalid_transaction` and nothing is written. Xcode StoreKit testing (environment `Xcode`, signed by a
+  local certificate) is always refused: local testing unlocks Pro in the app only.
+- 409 `purchase_owned_elsewhere`: a posted purchase belongs to another Soma Flight account (same Apple ID,
+  other account). It is not moved; the caller's other purchases are still recorded and their plan
+  recomputed. A purchase moves only once its owner's account is deleted.
+- Also 401 `unauthorized`, 400 `invalid_request` (body shape), 405, 429 `rate_limited` (30 calls per 10 minutes).
+
+`appstore-notifications` (no JWT, Apple only): App Store Server Notifications v2, `{ "signedPayload" }`.
+The payload and its `signedTransactionInfo` and `signedRenewalInfo` are verified like the app's
+transactions. 400 on a bad signature or body; 200 `{ ok: true }` for every verified payload, including
+ones that change nothing (TEST, another bundle, an original transaction id no account has synced yet).
+Otherwise the purchase row takes the transaction's period end and revocation and the renewal info's
+`gracePeriodExpiresDate` (DID_FAIL_TO_RENEW / GRACE_PERIOD), and the owner's plan is recomputed: SUBSCRIBED,
+DID_RENEW, DID_FAIL_TO_RENEW, EXPIRED, GRACE_PERIOD_EXPIRED, REFUND, REVOKE and REFUND_REVERSED. An older
+transaction never overwrites a newer one of the same line.
+
+App Store Connect, App Information, App Store Server Notifications, version 2, for both the Production and
+the Sandbox URL (to set once deployed):
+`https://qhzglupzzrnixfvkepze.supabase.co/functions/v1/appstore-notifications`
 
 ## App configuration and sign in
 

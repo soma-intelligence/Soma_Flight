@@ -8,7 +8,9 @@ export type ErrorCode =
   | "unauthorized"
   | "invalid_request"
   | "out_of_window"
-  | "llm_unavailable";
+  | "llm_unavailable"
+  | "invalid_transaction"
+  | "purchase_owned_elsewhere";
 
 export class ApiError extends Error {
   readonly code: ErrorCode;

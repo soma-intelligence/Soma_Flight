@@ -385,6 +385,15 @@ static_files = ["./functions/_shared/flightcore/pkg/*"]
 [functions.register-push-token]
 verify_jwt = true
 
+# In-app purchases: the signed-in app posts its StoreKit 2 entitlements (JWS verified against Apple Root CA - G3).
+[functions.appstore-sync]
+verify_jwt = true
+
+# App Store Server Notifications v2: Apple posts a signed payload, no Supabase JWT. The function verifies
+# the signature against Apple Root CA - G3.
+[functions.appstore-notifications]
+verify_jwt = false
+
 [functions.delete-account]
 verify_jwt = true
 
