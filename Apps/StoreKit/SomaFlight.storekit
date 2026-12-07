@@ -1,0 +1,118 @@
+{
+  "identifier": "5F1A9C30",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "149.99",
+      "familyShareable": false,
+      "internalID": "6810000003",
+      "localizations": [
+        {
+          "description": "Follow unlimited flights, forever.",
+          "displayName": "Soma Flight Pro Lifetime",
+          "locale": "en_US"
+        },
+        {
+          "description": "Suis autant de vols que tu veux, pour toujours.",
+          "displayName": "Soma Flight Pro à vie",
+          "locale": "fr_FR"
+        }
+      ],
+      "productID": "me.somalabs.flight.pro.lifetime",
+      "referenceName": "Pro Lifetime",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "6810000000",
+    "_developerTeamID": "M968YV4J8W",
+    "_failTransactionsEnabled": false,
+    "_lastSynchronizedDate": 0,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "21810001",
+      "localizations": [
+        {
+          "description": "Unlimited followed flights",
+          "displayName": "Soma Flight Pro",
+          "locale": "en_US"
+        },
+        {
+          "description": "Vols suivis illimités",
+          "displayName": "Soma Flight Pro",
+          "locale": "fr_FR"
+        }
+      ],
+      "name": "Soma Flight Pro",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "3.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6810000001",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Follow unlimited flights.",
+              "displayName": "Soma Flight Pro Monthly",
+              "locale": "en_US"
+            },
+            {
+              "description": "Suis autant de vols que tu veux.",
+              "displayName": "Soma Flight Pro mensuel",
+              "locale": "fr_FR"
+            }
+          ],
+          "productID": "me.somalabs.flight.pro.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Pro Monthly",
+          "subscriptionGroupID": "21810001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "34.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6810000002",
+          "introductoryOffer": {
+            "internalID": "68100000020",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W",
+            "type": "Introductory"
+          },
+          "localizations": [
+            {
+              "description": "Follow unlimited flights.",
+              "displayName": "Soma Flight Pro Annual",
+              "locale": "en_US"
+            },
+            {
+              "description": "Suis autant de vols que tu veux.",
+              "displayName": "Soma Flight Pro annuel",
+              "locale": "fr_FR"
+            }
+          ],
+          "productID": "me.somalabs.flight.pro.annual",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Pro Annual",
+          "subscriptionGroupID": "21810001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

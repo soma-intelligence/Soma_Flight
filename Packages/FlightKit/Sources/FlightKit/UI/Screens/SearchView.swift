@@ -87,6 +87,11 @@ public struct SearchView: View {
     }
 
     public var body: some View {
+        // The follow limit's Upgrade opens Soma Flight Pro over Search, itself a sheet on the phone.
+        page.paywallHost()
+    }
+
+    private var page: some View {
         VStack(alignment: .leading, spacing: 0) {
             // The field is the top of the screen: no title over it, the close button beside it.
             HStack(spacing: 10) {

@@ -17261,6 +17261,646 @@
           }
         }
       }
+    },
+    "%@ every %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tous les %@"
+          }
+        }
+      }
+    },
+    "%@ once, Pro for good": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ une fois, Pro pour de bon"
+          }
+        }
+      }
+    },
+    "%@ per day": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par jour"
+          }
+        }
+      }
+    },
+    "%@ per month": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par mois"
+          }
+        }
+      }
+    },
+    "%@ per week": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par semaine"
+          }
+        }
+      }
+    },
+    "%@ per year": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par an"
+          }
+        }
+      }
+    },
+    "%@ per year, %@ a month": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par an, soit %@ par mois"
+          }
+        }
+      }
+    },
+    "Added %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ajouté"
+          }
+        }
+      }
+    },
+    "Boarding pass added to %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carte d'embarquement ajoutée à %@"
+          }
+        }
+      }
+    },
+    "Couldn't delete %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de supprimer %@"
+          }
+        }
+      }
+    },
+    "Couldn't remove %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de retirer %@"
+          }
+        }
+      }
+    },
+    "Deleted %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ supprimé"
+          }
+        }
+      }
+    },
+    "Removed %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ retiré"
+          }
+        }
+      }
+    },
+    "Sign in again to delete %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnecte-toi pour supprimer %@"
+          }
+        }
+      }
+    },
+    "Sign in again to remove %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnecte-toi pour retirer %@"
+          }
+        }
+      }
+    },
+    "You and %@ are friends": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ et toi êtes maintenant amis"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        }
+      }
+    },
+    "Couldn't delete this flight. Try again later.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de supprimer ce vol. Réessaie plus tard."
+          }
+        }
+      }
+    },
+    "Couldn't load the prices from the App Store. Check your connection and try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les prix depuis l'App Store. Vérifie ta connexion et réessaie."
+          }
+        }
+      }
+    },
+    "Ends on %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se termine le %@"
+          }
+        }
+      }
+    },
+    "Renews on %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se renouvelle le %@"
+          }
+        }
+      }
+    },
+    "Follow as many flights as you like": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suis autant de vols que tu veux"
+          }
+        }
+      }
+    },
+    "Follow as many flights as you like. Thank you for supporting Soma Flight.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suis autant de vols que tu veux. Merci de soutenir Soma Flight."
+          }
+        }
+      }
+    },
+    "Follow every flight of every trip, all at once.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suis chaque vol de chaque voyage, tous en même temps."
+          }
+        }
+      }
+    },
+    "Free for %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuit pendant %@"
+          }
+        }
+      }
+    },
+    "Free for %@, then %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuit pendant %@, puis %@."
+          }
+        }
+      }
+    },
+    "Lifetime": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À vie"
+          }
+        }
+      }
+    },
+    "Loading prices": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement des prix"
+          }
+        }
+      }
+    },
+    "Manage Subscription": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gérer l'abonnement"
+          }
+        }
+      }
+    },
+    "On your account": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ton compte"
+          }
+        }
+      }
+    },
+    "One payment of %@. No subscription.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un seul paiement de %@. Sans abonnement."
+          }
+        }
+      }
+    },
+    "Payment issue. Update your payment method in Settings.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problème de paiement. Mets à jour ton moyen de paiement dans Réglages."
+          }
+        }
+      }
+    },
+    "Restore Purchases": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer les achats"
+          }
+        }
+      }
+    },
+    "Save %lld%%": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %% d'économie"
+          }
+        }
+      }
+    },
+    "Soma Flight Pro follows as many flights as you like.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soma Flight Pro suit autant de vols que tu veux."
+          }
+        }
+      }
+    },
+    "Soma Flight Pro is on.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soma Flight Pro est activé."
+          }
+        }
+      }
+    },
+    "Terms of Use": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conditions d'utilisation"
+          }
+        }
+      }
+    },
+    "You have Soma Flight Pro": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu as Soma Flight Pro"
+          }
+        }
+      }
+    },
+    "Upgrade": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passer à Pro"
+          }
+        }
+      }
+    },
+    "Upgrade to Pro": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passer à Pro"
+          }
+        }
+      }
+    },
+    "Soma Flight Pro": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soma Flight Pro"
+          }
+        }
+      }
+    },
+    "Unlimited flights": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vols illimités"
+          }
+        }
+      }
+    },
+    "The free plan follows 3 flights at a time. Pro follows as many as you like.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La formule gratuite suit 3 vols à la fois. Pro en suit autant que tu veux."
+          }
+        }
+      }
+    },
+    "Alerts for each one": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des alertes pour chacun"
+          }
+        }
+      }
+    },
+    "Gate changes, delays, cancellations and boarding, for every flight you follow.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changements de porte, retards, annulations et embarquement, pour chaque vol suivi."
+          }
+        }
+      }
+    },
+    "On your Lock Screen and Watch": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur l'écran verrouillé et la Watch"
+          }
+        }
+      }
+    },
+    "Live Activities, widgets and the Apple Watch keep up with all of them.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les activités en direct, les widgets et l'Apple Watch les suivent tous."
+          }
+        }
+      }
+    },
+    "Still private": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours privé"
+          }
+        }
+      }
+    },
+    "No ads and no tracking. Pro keeps Soma Flight independent.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ni pub ni pistage. Pro garde Soma Flight indépendant."
+          }
+        }
+      }
+    },
+    "Yearly": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuel"
+          }
+        }
+      }
+    },
+    "Monthly": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensuel"
+          }
+        }
+      }
+    },
+    "Start Free Trial": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer l'essai gratuit"
+          }
+        }
+      }
+    },
+    "Subscribe": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S'abonner"
+          }
+        }
+      }
+    },
+    "Buy Lifetime": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acheter à vie"
+          }
+        }
+      }
+    },
+    "Renews automatically unless canceled at least 24 hours before the end of the period. Cancel anytime in Settings.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se renouvelle automatiquement sauf résiliation au moins 24 heures avant la fin de la période. Résiliable à tout moment dans Réglages."
+          }
+        }
+      }
+    },
+    "The App Store couldn't confirm this purchase. Try again, or restore your purchases.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'App Store n'a pas pu confirmer cet achat. Réessaie, ou restaure tes achats."
+          }
+        }
+      }
+    },
+    "Couldn't reach the App Store. Check your connection and try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre l'App Store. Vérifie ta connexion et réessaie."
+          }
+        }
+      }
+    },
+    "Soma Flight Pro isn't available in your country's App Store.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soma Flight Pro n'est pas disponible sur l'App Store de ton pays."
+          }
+        }
+      }
+    },
+    "Purchases are turned off on this device. You can allow them in Screen Time.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les achats sont désactivés sur cet appareil. Tu peux les autoriser dans Temps d'écran."
+          }
+        }
+      }
+    },
+    "The purchase didn't go through. Try again in a moment.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'achat n'a pas abouti. Réessaie dans un instant."
+          }
+        }
+      }
+    },
+    "Waiting for approval. Pro turns on as soon as the purchase is approved.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente d'approbation. Pro s'active dès que l'achat est approuvé."
+          }
+        }
+      }
+    },
+    "Your purchase is restored. Soma Flight Pro is on.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton achat est restauré. Soma Flight Pro est activé."
+          }
+        }
+      }
+    },
+    "No Soma Flight Pro purchase was found for this Apple Account.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun achat Soma Flight Pro trouvé pour ce compte Apple."
+          }
+        }
+      }
+    },
+    "This purchase is already linked to another Soma Flight account. Pro stays on this device.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet achat est déjà lié à un autre compte Soma Flight. Pro reste activé sur cet appareil."
+          }
+        }
+      }
     }
   }
 }

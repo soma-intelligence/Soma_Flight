@@ -9,6 +9,10 @@ public enum APIError: Error, Equatable, Sendable {
     /// ("A seat, code or date it does not accept"); the import lists it next to the flight.
     case rejected(String)
 
+    /// The words for `purchase_owned_elsewhere` (a catalog key).
+    public static let purchaseOwnedElsewhere =
+        "This purchase is already linked to another Soma Flight account. Pro stays on this device."
+
     /// Maps the backend's error `code` strings. Unknown codes become `.providerUnavailable`.
     public init(code: String) {
         switch code {
@@ -19,6 +23,8 @@ public enum APIError: Error, Equatable, Sendable {
         case "offline": self = .offline
         case "out_of_window": self = .outOfWindow
         case "provider_unavailable": self = .providerUnavailable
+        // appstore-sync: the App Store purchase is already tied to another Soma Flight account.
+        case "purchase_owned_elsewhere": self = .rejected(Self.purchaseOwnedElsewhere)
         default: self = .providerUnavailable
         }
     }

@@ -51,6 +51,9 @@ struct SomaFlightMacApp: App {
     @State private var pendingURL: URL?
     /// Bumped by Try Again, which builds the environment again.
     @State private var attempt = 0
+    /// Soma Flight Pro (StoreKit 2), made with the home; the paywall and Settings read it from the environment.
+    @State private var pro: ProStore?
+    @Environment(\.scenePhase) private var scenePhase
     @StoredUnits private var units: Units
 
     init() {
@@ -67,6 +70,8 @@ struct SomaFlightMacApp: App {
                         .environment(\.brandAssets, home.env.brand)
                         .environment(\.leaveTimes, home.leaveTimes)
                         .environment(\.travelDocuments, documents)
+                        .environment(pro)
+                        .paywallHost()
                 } else {
                     LaunchPlaceholder(failure: failure, showsProgress: true) { failure = nil; attempt += 1 }
                 }
@@ -83,6 +88,11 @@ struct SomaFlightMacApp: App {
                 }
             }
             .preferredColorScheme(.dark)
+            // Pro follows the account: a sign-in sends this Mac's purchases to the server for it.
+            .onChange(of: home?.session.session?.userId) { Task { await pro?.accountChanged() } }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await pro?.refresh() } }
+            }
             .task(id: attempt) {
                 guard home == nil else { return }
                 do {
@@ -97,6 +107,10 @@ struct SomaFlightMacApp: App {
                     built.attachImportNotifier(SystemImportNotifier())
                     // Travel documents sync with the account, sealed on the device.
                     Task { await documents.attach(cloud: built.env.travelVault) }
+                    let store = built.env.makeProStore()
+                    store.currentUser = { [weak built] in built?.session.session?.userId }
+                    store.start()
+                    pro = store
                     home = built
                     if let url = pendingURL {
                         pendingURL = nil
@@ -127,6 +141,7 @@ struct SomaFlightMacApp: App {
                                                          travellerName: home.profile.displayName),
                                  flights: home.needsSignIn ? nil : home.myFlights)
                         .environment(\.friendPhotos, home.profile.friendPhotos)
+                        .environment(pro)
                 } else {
                     // Settings opened before the window has built its environment.
                     LaunchPlaceholder(failure: failure, showsProgress: true)

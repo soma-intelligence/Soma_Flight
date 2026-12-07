@@ -14,6 +14,9 @@ struct SomaFlightApp: App {
     @State private var reminders: ReminderScheduler?
     /// The animated splash of a cold launch (`FlightSplash`), once per process.
     @State private var splashing = FlightSplash.enabled
+    /// Soma Flight Pro (StoreKit 2), made with the home; the paywall and Settings read it from the environment.
+    @State private var pro: ProStore?
+    @Environment(\.scenePhase) private var scenePhase
 
     /// Live Activities run on the backend. Screenshot runs (`-useFakes`, Debug only) leave the lock screen
     /// alone, unless the Debug-only `-startLiveActivity YES` asks for one (the fake flight in the air).
@@ -40,6 +43,7 @@ struct SomaFlightApp: App {
                         .environment(\.brandAssets, home.env.brand)
                         .environment(\.leaveTimes, home.leaveTimes)
                         .environment(\.travelDocuments, documents)
+                        .environment(pro)
                 } else {
                     LaunchPlaceholder(failure: failure)
                 }
@@ -79,6 +83,12 @@ struct SomaFlightApp: App {
                 }
             }
             .onChange(of: documents.profile.passportExpires) { reminders?.resync() }
+            // Pro follows the account: a sign-in sends this device's purchases to the server for it.
+            .onChange(of: home?.session.session?.userId) { Task { await pro?.accountChanged() } }
+            // Renewals, refunds and expiries seen while the app was away.
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await pro?.refresh() } }
+            }
             .task {
                 guard home == nil else { return }
                 do {
@@ -107,6 +117,11 @@ struct SomaFlightApp: App {
                         built.attachLiveActivities(FlightActivityController(
                             host: SystemFlightActivityHost(), push: built.env.push, lookup: built.env.lookup))
                     }
+                    // Soma Flight Pro: the transaction listener and the entitlements, from the first second.
+                    let store = built.env.makeProStore()
+                    store.currentUser = { [weak built] in built?.session.session?.userId }
+                    store.start()
+                    pro = store
                     home = built
                     if let url = pendingURL {
                         pendingURL = nil

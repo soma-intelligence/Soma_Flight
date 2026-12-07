@@ -236,7 +236,9 @@ struct RootTabView: View {
             if !open && branch != layout { return }
             showSearch = open
         })
+        // The follow limit's Upgrade (a flight card, My Flights) opens Soma Flight Pro over this home.
         return content
+        .paywallHost()
         .sheet(isPresented: searchShown) {
             // The store is made when Search opens (`presentSearch`); here it is only read.
             if let store = search.current {

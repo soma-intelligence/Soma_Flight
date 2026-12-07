@@ -6,6 +6,8 @@ public enum ErrorBannerAction {
     case retry(() -> Void)
     /// "Sign In": a session that expired cannot be retried, the user signs in again.
     case signIn(() -> Void)
+    /// "Upgrade": the free plan's follow limit, lifted by Soma Flight Pro (opens the paywall).
+    case upgrade(() -> Void)
 
     /// The action an error calls for: Sign In for `.unauthorized` when `signIn` is given, else Retry when
     /// `retry` is given, else none.
@@ -25,6 +27,7 @@ public struct ErrorBanner: View {
     var error: APIError
     var hasContent: Bool
     var action: ErrorBannerAction?
+    @Environment(\.showPaywall) private var showPaywall
 
     /// - Parameters:
     ///   - hasContent: the screen still shows the last data (true by default, the copy says so).
@@ -57,10 +60,20 @@ public struct ErrorBanner: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if let action { ErrorActionPill(action) }
+                if let shown = shownAction { ErrorActionPill(shown) }
             }
         }
-        .accessibilityElement(children: error.offersSupport ? .contain : .combine)
+        .accessibilityElement(children: error.offersSupport || upgrades ? .contain : .combine)
+    }
+}
+
+private extension ErrorBanner {
+    /// The free plan's limit with a paywall at hand: Upgrade, since Retry would only hit the limit again.
+    var upgrades: Bool { error == .planLimit && showPaywall != nil }
+
+    var shownAction: ErrorBannerAction? {
+        if upgrades, let showPaywall { return .upgrade(showPaywall) }
+        return action
     }
 }
 
@@ -130,18 +143,24 @@ public struct ErrorActionPill: View {
     public init(_ action: ErrorBannerAction) { self.action = action }
 
     private var title: LocalizedStringKey {
-        if case .signIn = action { return "Sign In" }
-        return "Retry"
+        switch action {
+        case .signIn: "Sign In"
+        case .upgrade: "Upgrade"
+        case .retry: "Retry"
+        }
     }
 
     private var systemImage: String {
-        if case .signIn = action { return "person.crop.circle" }
-        return "arrow.clockwise"
+        switch action {
+        case .signIn: "person.crop.circle"
+        case .upgrade: "sparkles"
+        case .retry: "arrow.clockwise"
+        }
     }
 
     private func run() {
         switch action {
-        case .retry(let f), .signIn(let f): f()
+        case .retry(let f), .signIn(let f), .upgrade(let f): f()
         }
     }
 
@@ -157,6 +176,12 @@ public struct ErrorActionPill: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
+        .accessibilityHint(hint)
+    }
+
+    private var hint: Text {
+        if case .upgrade = action { return Text("Soma Flight Pro follows as many flights as you like.") }
+        return Text(verbatim: "")
     }
 }
 

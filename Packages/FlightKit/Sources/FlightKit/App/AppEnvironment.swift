@@ -69,6 +69,9 @@ public struct AppEnvironment: Sendable {
     /// The user's profile (names, photo, onboarding) and friends' photos: the fakes with `-useFakes`
     /// (`-onboarding apple|email|google` picks a first sign-in), the backend in live builds.
     public var profiles: any ProfileService = UnavailableProfileService()
+    /// Soma Flight Pro purchases told to the server (`appstore-sync`), which lifts the account's follow limit:
+    /// the fakes with `-useFakes`, the backend in live builds.
+    public var planSync: any PlanSyncService = UnavailablePlanSyncService()
     /// Shows "Continue with Google" on Sign In. Off until the owner turns Google on in Supabase and sets
     /// `GOOGLE_SIGN_IN_ENABLED = YES` (docs/profile-onboarding.md).
     public var googleSignIn = false
@@ -193,6 +196,7 @@ public struct AppEnvironment: Sendable {
         env.textAlerts = SupabaseTextAlertsService(backend: backend)
         env.favoriteAirportAlerts = SupabaseFavoriteAirportAlertsService(backend: backend)
         env.profiles = SupabaseProfileService(backend: backend)
+        env.planSync = SupabasePlanSyncService(backend: backend)
         return env
     }
 
@@ -238,6 +242,7 @@ public struct AppEnvironment: Sendable {
         var env = try await fake(pastLimit: limit, empty: arguments.contains("-fakeEmpty"))
         env.fixedConnectivity = !arguments.contains("-fakeOffline")
         if arguments.contains("-fakeConnection") { await env.addFakeConnection() }
+        env.planSync = FakePlanSyncService()
         // The Airports screens as a backend without a board provider shows them.
         if arguments.contains("-fakeNoProvider") { env.airportOverview = FakeAirportOverviewService(live: false) }
         if let i = arguments.firstIndex(of: "-onboarding"), arguments.indices.contains(i + 1),
@@ -295,6 +300,8 @@ public struct AppEnvironment: Sendable {
     @MainActor public func makeProfileStore() -> ProfileStore {
         ProfileStore(service: profiles, defaults: recentsDefaults)
     }
+    /// The Pro store, syncing through `planSync`.
+    @MainActor public func makeProStore() -> ProStore { ProStore(planSync: planSync) }
     @MainActor public func makeSearchStore() -> SearchStore { SearchStore(flights: flights, schedules: schedules, defaults: recentsDefaults) }
     @MainActor public func makeAirportStore(code: String) -> AirportStore {
         AirportStore(code: code, airports: airports, security: security, faa: faa, overview: airportOverview)

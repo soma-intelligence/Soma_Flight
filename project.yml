@@ -92,12 +92,17 @@ targets:
           APS_ENVIRONMENT: production
     scheme:
       testTargets: [SomaFlight-iOSUITests]
+      # Soma Flight Pro's three products for a Run from Xcode (local StoreKit testing, no App Store Connect).
+      storeKitConfiguration: Apps/StoreKit/SomaFlight.storekit
   # UI tests on the iPhone simulator, on the Debug fakes (`-useFakes YES`).
   SomaFlight-iOSUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
       - path: Apps/iOSUITests
+      # The local StoreKit products for the paywall test (`SKTestSession(configurationFileNamed:)`).
+      - path: Apps/StoreKit/SomaFlight.storekit
+        buildPhase: resources
     dependencies:
       - target: SomaFlight-iOS
     settings:
@@ -152,6 +157,7 @@ targets:
           CODE_SIGN_ENTITLEMENTS: Apps/macOS/SomaFlight.entitlements
     scheme:
       testTargets: []
+      storeKitConfiguration: Apps/StoreKit/SomaFlight.storekit
   SomaFlightWidgets:
     type: app-extension
     platform: iOS

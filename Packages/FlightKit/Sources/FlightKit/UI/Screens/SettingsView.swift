@@ -168,6 +168,8 @@ public struct SettingsView: View {
             ScreenScroll(scrolls: scrolls) { content }
         }
         .background(Theme.background)
+        // Soma Flight Pro opens over Settings, which is itself a sheet on the phone.
+        .paywallHost()
     }
 
     #if os(iOS)
@@ -236,6 +238,7 @@ public struct SettingsView: View {
             }
             SettingsHero(session: session.session, profile: profile, onSignIn: onSignIn, onProfile: { showingProfile = true })
 
+            ProSettingsSection()
             if let appIcon {
                 SettingsSection("App Icon") {
                     AppIconPicker(model: appIcon, scrolls: scrolls)
@@ -448,6 +451,26 @@ public struct SettingsView: View {
 }
 
 // MARK: - Rows
+
+/// Soma Flight Pro in Settings: what the user has (or what Pro gives) and the paywall, which also restores
+/// purchases and manages the subscription. Hidden without a `ProStore` (previews, snapshots).
+struct ProSettingsSection: View {
+    @Environment(ProStore.self) private var pro: ProStore?
+    @Environment(\.showPaywall) private var showPaywall
+
+    var body: some View {
+        if let pro, let showPaywall {
+            SettingsSection(PaywallView.title, footer: pro.syncIssue.map { $0.message(hasContent: false) }) {
+                SettingsRow(icon: pro.isPro ? "checkmark.seal.fill" : "sparkles",
+                            title: pro.isPro ? "Soma Flight Pro" : "Upgrade to Pro",
+                            subtitle: PaywallCopy.status(pro.access, serverPlan: pro.serverPlan),
+                            tint: pro.isPro ? SettingsStyle.green : SettingsStyle.blue, last: true,
+                            action: { showPaywall() }) { RowChevron() }
+                    .accessibilityIdentifier("settings.pro")
+            }
+        }
+    }
+}
 
 /// Who is signed in, as the head of Settings, the way OnePass opens its own: a card with the photo, the name
 /// and the account's email, and a chevron when the row opens something (the Profil, where the name and photo
