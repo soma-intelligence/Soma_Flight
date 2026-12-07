@@ -66,7 +66,7 @@ extension HomeModel {
             passImport = nil
             if await keep(pass, walletFile: walletFile, on: flight) {
                 open(flight: flight)
-                showToast("Boarding pass added to \(Format.ident(flight.ident))")
+                showToast(String(localized: "Boarding pass added to \(Format.ident(flight.ident))", bundle: .main))
             } else {
                 passImport = PassImport(pass: pass, walletFile: walletFile, state: .failed(PassImportFacts.storeFailed))
             }

@@ -592,7 +592,7 @@ public final class HomeModel {
         let error = await friends.respond(token: invite.token, accept: accept)
         if error == nil {
             pendingInvite = nil
-            if accept, let name = invite.preview?.name { showToast("You and \(name) are friends") }
+            if accept, let name = invite.preview?.name { showToast(String(localized: "You and \(name) are friends", bundle: .main)) }
         }
         return error
     }
@@ -738,7 +738,7 @@ public final class HomeModel {
     /// for notifications.
     public func didFollow(_ flight: Flight? = nil) async {
         if let flight {
-            showToast("Added \(Format.ident(flight.ident))")
+            showToast(String(localized: "Added \(Format.ident(flight.ident))", bundle: .main))
             // Followed by hand while waiting in the queue: it is no longer planned.
             for u in followLater.items where PlannedFlight.matches(u, flight, reference: env.reference, airport: env.lookup) {
                 followLater.remove(u.id)
@@ -810,7 +810,7 @@ public final class HomeModel {
         guard pendingUnfollows[id] == nil, !myFlights.unfollowing.contains(id), myFlights.contains(id) else { return }
         myFlights.hide(id)
         let ident = Format.ident(flight.ident)
-        showToast("Removed \(ident)", action: ToastAction("Undo") { [weak self] in self?.undoUnfollow(id) })
+        showToast(String(localized: "Removed \(ident)", bundle: .main), action: ToastAction("Undo") { [weak self] in self?.undoUnfollow(id) })
         let sleep = toastSleep, store = myFlights
         pendingUnfollows[id] = Task { [weak self] in
             do { try await sleep(Self.undoWindow) } catch { return }
@@ -851,7 +851,7 @@ public final class HomeModel {
 
     /// "UA 990", or "PAR to ROM" for a flight with no number (a private one).
     private static func pastName(_ f: PastFlight) -> String {
-        f.ident.isEmpty ? "\(f.originIcao) to \(f.destinationIcao)" : Format.ident(f.ident)
+        f.ident.isEmpty ? String(localized: "\(f.originIcao) to \(f.destinationIcao)", bundle: .main) : Format.ident(f.ident)
     }
 
     /// Deletes a past flight with an Undo, as `unfollowWithUndo` does: it leaves the Passport (lists and
@@ -861,7 +861,7 @@ public final class HomeModel {
         let id = flight.id
         guard pendingDeletes[id] == nil, passport.flight(id) != nil else { return }
         passport.hide(id)
-        showToast("Deleted \(Self.pastName(flight))", action: ToastAction("Undo") { [weak self] in
+        showToast(String(localized: "Deleted \(Self.pastName(flight))", bundle: .main), action: ToastAction("Undo") { [weak self] in
             self?.undoDeletePastFlight(id)
         })
         let sleep = toastSleep, store = passport
@@ -890,9 +890,9 @@ public final class HomeModel {
         store.unhide(flight.id)
         let name = Self.pastName(flight)
         if store.writeError?.needsSignIn == true {
-            showToast("Sign in again to delete \(name)", isError: true)
+            showToast(String(localized: "Sign in again to delete \(name)", bundle: .main), isError: true)
         } else {
-            showToast("Couldn't delete \(name)", action: ToastAction("Retry") { [weak self] in
+            showToast(String(localized: "Couldn't delete \(name)", bundle: .main), action: ToastAction("Retry") { [weak self] in
                 self?.deletePastFlightWithUndo(flight)
             }, isError: true)
         }
@@ -906,9 +906,9 @@ public final class HomeModel {
         store.clearActionError()
         let ident = Format.ident(flight.ident)
         if error.needsSignIn {
-            showToast("Sign in again to remove \(ident)", isError: true)
+            showToast(String(localized: "Sign in again to remove \(ident)", bundle: .main), isError: true)
         } else {
-            showToast("Couldn't remove \(ident)", action: ToastAction("Retry") { [weak self] in
+            showToast(String(localized: "Couldn't remove \(ident)", bundle: .main), action: ToastAction("Retry") { [weak self] in
                 self?.unfollowWithUndo(flight)
             }, isError: true)
         }
