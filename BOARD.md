@@ -14,7 +14,7 @@
 - FL-29 P2 Live Activity + Dynamic Island redesign (carte du trajet, progression sur le bord) `since:2026-12-02`
   Reste : commit (`FlightActivityRouteViews.swift`, `LiveActivityRouteSnapshotTests.swift`, `docs/live-activity-fl29/`, `FlightLiveActivity.swift`, `BOARD.md`), test sur iPhone physique (hauteur de l'île, réglée sur simulateur à 96 pt de contenu plus 12 pt vides), champs ceinture bagages et embarquement côté push-sender.
 - FL-30 P2 Règles app premium (vidéo 8 règles) `since:2026-12-06`
-  Reste : vérif visuelle sur simulateur (pas de simulateur « iPhone » sur la machine, seulement « iPhone Duo ») : icônes d'onglets, bouton Add qui se transforme, toast Undo du Passport, lien Contact Support ; toasts toujours en anglais (pas au catalogue) ; 429 sans heure exacte de reprise côté backend
+  Reste : vérif visuelle sur simulateur (pas de simulateur « iPhone » sur la machine, seulement « iPhone Duo ») : icônes d'onglets, bouton Add qui se transforme, toast Undo du Passport, lien Contact Support ; toasts toujours en anglais (pas au catalogue) ; 429 sans heure exacte de reprise côté backend ; achat intégré : aucun dans l'app iOS (ni StoreKit ni lien de paiement, plan pro posé côté serveur seulement), copie de la limite de 3 vols identique iOS, web et serveur (audit 2026-12-06)
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications
