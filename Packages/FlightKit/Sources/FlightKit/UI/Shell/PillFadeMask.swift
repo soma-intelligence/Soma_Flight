@@ -30,6 +30,9 @@ public struct PillFadeMask: ViewModifier {
     public func body(content: Content) -> some View {
         content
             .safeAreaPadding(.bottom, pillHeight)
+            // The end of a list scrolls clear of the fade: without it the last row, or an empty state's
+            // buttons, stop half faded against the pill (a folded iPhone Duo, 466 x 678 pt, showed it).
+            .contentMargins(.bottom, Self.fade, for: .scrollContent)
             .mask {
                 GeometryReader { geo in
                     VStack(spacing: 0) {
