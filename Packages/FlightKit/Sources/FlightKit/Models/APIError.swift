@@ -11,7 +11,7 @@ public enum APIError: Error, Equatable, Sendable {
 
     /// The words for `purchase_owned_elsewhere` (a catalog key).
     public static let purchaseOwnedElsewhere =
-        "This purchase is already linked to another Soma Flight account. Pro stays on this device."
+        "This purchase is linked to another Soma Flight account. Sign in to that account to use Pro."
 
     /// Maps the backend's error `code` strings. Unknown codes become `.providerUnavailable`.
     public init(code: String) {

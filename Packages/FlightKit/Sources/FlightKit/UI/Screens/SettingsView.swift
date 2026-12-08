@@ -37,6 +37,7 @@ public struct SettingsView: View {
 
     @Environment(\.openURL) private var openURL
     @State private var confirming: Confirmation?
+    @Environment(ProStore.self) private var pro: ProStore?
     @State private var deleting = false
     @State private var showingAcknowledgements = false
     @State private var showingNotifications = false
@@ -70,6 +71,24 @@ public struct SettingsView: View {
     /// The deletion dialog's copy.
     static let deleteTitle = "Delete your account?"
     static let deleteMessage = "This removes the flights you follow, your flight history, your friends, the travel documents synced to your account, your profile photo and your Live Activities. Your app settings stay on this device until you delete the app. This can't be undone."
+    /// Added to the deletion dialog while a Pro subscription renews: deleting the account does not stop
+    /// Apple's billing (5.1.1(v), P-05).
+    static let deleteSubscriptionNote = "Your Soma Flight Pro subscription keeps renewing until you cancel it in your Apple Account."
+    static let manageSubscriptionTitle = "Manage Subscription"
+    static let subscriptionsURL = URL(string: "https://apps.apple.com/account/subscriptions")!
+
+    /// A Pro subscription that renews: the deletion dialog warns about billing and offers to manage it.
+    static func renews(_ access: ProAccess?) -> Bool {
+        guard case .subscription(_, _, let willRenew, _)? = access else { return false }
+        return willRenew != false
+    }
+
+    /// The deletion dialog's message in the user's language, the subscription note first when one renews.
+    static func deleteMessage(_ access: ProAccess?) -> String {
+        let base = UIText.localized(deleteMessage)
+        return renews(access) ? UIText.localized(deleteSubscriptionNote) + "\n\n" + base : base
+    }
+
     /// Offered next to Delete Account when there is a history to export first (D5).
     static let exportFirstTitle = "Export My History First"
 
@@ -330,6 +349,9 @@ public struct SettingsView: View {
                 Button("Sign Out", role: .destructive) { Task { await session.signOut() } }
             case .deleteAccount:
                 Button("Delete Account", role: .destructive) { deleteAccount() }
+                if Self.renews(pro?.access) {
+                    Button { openURL(Self.subscriptionsURL) } label: { Text(ui: Self.manageSubscriptionTitle) }
+                }
                 if history != nil {
                     Button { exportingFirst = true } label: { Text(ui: Self.exportFirstTitle) }
                 }
@@ -338,7 +360,7 @@ public struct SettingsView: View {
         } message: { action in
             switch action {
             case .signOut: Text("Flights you follow stay on your account. The saved copy on this device is cleared.")
-            case .deleteAccount: Text(ui: Self.deleteMessage)
+            case .deleteAccount: Text(verbatim: Self.deleteMessage(pro?.access))
             }
         }
         #if !os(iOS)
@@ -460,7 +482,7 @@ struct ProSettingsSection: View {
 
     var body: some View {
         if let pro, let showPaywall {
-            SettingsSection(PaywallView.title, footer: pro.syncIssue.map { $0.message(hasContent: false) }) {
+            SettingsSection(PaywallView.title, footer: Self.footer(pro)) {
                 SettingsRow(icon: pro.isPro ? "checkmark.seal.fill" : "sparkles",
                             title: pro.isPro ? "Soma Flight Pro" : "Upgrade to Pro",
                             subtitle: PaywallCopy.status(pro.access, serverPlan: pro.serverPlan),
@@ -470,6 +492,15 @@ struct ProSettingsSection: View {
             }
         }
     }
+
+    /// A purchase tied to another account, or Pro on this device that the account has not got yet (S4).
+    static func footer(_ pro: ProStore) -> String? {
+        if let issue = pro.syncIssue { return issue.message(hasContent: false) }
+        if pro.syncFailed && pro.proNotOnAccount { return notSyncedFooter }
+        return nil
+    }
+
+    static let notSyncedFooter = "Pro is on this device but hasn't reached your account yet, so the 3-flight limit still applies. It syncs again when the app opens with a connection."
 }
 
 /// Who is signed in, as the head of Settings, the way OnePass opens its own: a card with the photo, the name

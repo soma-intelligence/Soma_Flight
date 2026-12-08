@@ -168,7 +168,9 @@ public final class SupabaseBackend: Sendable {
         case let e as AuthError:
             switch e {
             case .sessionMissing, .jwtVerificationFailed: return .unauthorized
-            case .api(_, _, _, let response):
+            case .api(_, let code, _, let response):
+                // A refused password comes back as 400 invalid_credentials: the user's to fix, not our outage (F14).
+                if code == .invalidCredentials { return .unauthorized }
                 switch response.statusCode {
                 case 401, 403: return .unauthorized
                 case 429: return .rateLimited

@@ -1,11 +1,11 @@
 # Board
-<!-- board v1 prefix:FL next:31 -->
+<!-- board v1 prefix:FL next:32 -->
 
 ## Roadmap
 
 ## Doing
 - FL-1 P1 Soumission App Store de la build 2026112501 `since:2026-11-25`
-  Reste : enregistrement sur iPhone du lancement jusqu'à la suppression de compte (`store/review/rec.log` vide), joindre la vidéo aux notes de review, renvoyer la build 2026112501 (rejetée le 2026-11-27, motif 2.1). Vérifier que TestFlight propose 2026112501 (202611051540 encore proposée, à expirer si oui). Sauvegarder la clé Apple `68N9G278PF` (fichier `.p8`, seule copie) dans OnePass.
+  Reste : version 1.0 pointe sur la build 202612062130 (champ mot de passe démo, achat Pro) depuis le 2026-12-06 ; les 3 produits Pro sont dans le brouillon de soumission fd1143f7. Reste : Quentin filme sur iPhone (build 202612062130 depuis TestFlight) : lancement, Sign in with Apple, connexion compte démo appreview@somalabs.me, recherche et suivi d'un vol, achat Pro en sandbox, Réglages > Compte > Supprimer le compte. Puis joindre la vidéo, répondre dans le fil 0dba62d3, annuler la soumission 7a9f2ec5, mettre la version dans fd1143f7 et soumettre. Sauvegarder la clé Apple 68N9G278PF (.p8) dans OnePass.
 - FL-2 P2 Version web (Apps/Web) : premier jet à finir `since:2026-11-11`
   Reste : 30 commits locaux non poussés, rien déployé. Vérifier la connexion email réelle, le décodage du 503 de flight-lookup, les tests Deno des fonctions enveloppées.
 - FL-11 P1 Compte démo pour la review Apple `since:2026-11-27`
@@ -14,7 +14,9 @@
 - FL-29 P2 Live Activity + Dynamic Island redesign (carte du trajet, progression sur le bord) `since:2026-12-02`
   Reste : commit (`FlightActivityRouteViews.swift`, `LiveActivityRouteSnapshotTests.swift`, `docs/live-activity-fl29/`, `FlightLiveActivity.swift`, `BOARD.md`), test sur iPhone physique (hauteur de l'île, réglée sur simulateur à 96 pt de contenu plus 12 pt vides), champs ceinture bagages et embarquement côté push-sender.
 - FL-30 P2 Règles app premium (vidéo 8 règles) `since:2026-12-06`
-  Reste : achat intégré Soma Flight Pro fait (StoreKit 2, paywall, appstore-sync, notifications v2), en attente de Quentin : créer dans App Store Connect les 3 produits (me.somalabs.flight.pro.monthly 3,99, .annual 34,99 avec essai 1 semaine, .lifetime 149,99, groupe Soma Flight Pro), activer la période de grâce, mettre l'URL des notifications v2 (https://qhzglupzzrnixfvkepze.supabase.co/functions/v1/appstore-notifications), puis feu vert pour db push de 20261206000001_app_store_purchases et le déploiement de appstore-sync et appstore-notifications ; 429 sans heure exacte de reprise côté backend ; Upgrade absent du web (pas d'achat web)
+  Reste : achat intégré Soma Flight Pro fait (StoreKit 2, paywall, appstore-sync, notifications v2). Backend en prod : migration 20261206000001 appliquée, appstore-sync et appstore-notifications déployées, les 28 fonctions redéployées depuis main le 2026-12-06. En attente de Quentin : créer dans App Store Connect les 3 produits (me.somalabs.flight.pro.monthly 3,99, .annual 34,99 avec essai 1 semaine, .lifetime 149,99, groupe Soma Flight Pro), activer la période de grâce, mettre l'URL des notifications v2 (https://qhzglupzzrnixfvkepze.supabase.co/functions/v1/appstore-notifications) ; 429 sans heure exacte de reprise côté backend ; Upgrade absent du web (pas d'achat web)
+- FL-31 P1 Revue premium complète de l'app (checklist, 2026-12-06) `since:2026-12-06`
+  Reste : Corrigés, non commités : S3, B1, F4, S4 complet (S14 S15 S16 via ProStore.planLimitFix sur bannière, carte de correspondance, import de carte d'embarquement), F14 (invalid_credentials = unauthorized), B20, X17, P-05 (suppression de compte avertit l'abonné), P-01 (EULA et Pro dans docs/app-store/listing.md, pas encore poussé vers ASC). Fichiers : ProStore, PaywallView, ErrorBanner, FailureAlert, ConnectionCard, HomeModel+BoardingPass, PassImportSheet, SettingsView, SessionStore, SignInView, SupabaseBackend, APIError, Localizable.xcstrings, PremiumReviewFixTests, listing.md. Restent : P0 S1, S2, B2 ; audit Pro P-02 (grâce + URL notifications dans ASC), P-03, P-04, P-06, P-07 ; nouvelle build avant soumission ; passe visuelle simulateur
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications

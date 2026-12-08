@@ -28,6 +28,7 @@ public struct ErrorBanner: View {
     var hasContent: Bool
     var action: ErrorBannerAction?
     @Environment(\.showPaywall) private var showPaywall
+    @Environment(ProStore.self) private var pro: ProStore?
 
     /// - Parameters:
     ///   - hasContent: the screen still shows the last data (true by default, the copy says so).
@@ -50,7 +51,7 @@ public struct ErrorBanner: View {
                     .foregroundStyle(Theme.late)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(ui: message ?? error.message(hasContent: hasContent))
+                    Text(ui: message ?? proMessage ?? error.message(hasContent: hasContent))
                         .scaledFont(15)
                         .foregroundStyle(Theme.primary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -60,20 +61,52 @@ public struct ErrorBanner: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if let shown = shownAction { ErrorActionPill(shown) }
+                if let shown = shownAction { ErrorActionPill(shown, busy: syncing) }
             }
         }
-        .accessibilityElement(children: error.offersSupport || upgrades ? .contain : .combine)
+        .accessibilityElement(children: error.offersSupport || error == .planLimit ? .contain : .combine)
+        // A sync from the pill that failed again: the copy changes and the phone buzzes (S14).
+        .sensoryFeedback(trigger: syncing) { was, now in
+            was && !now && pro?.planLimitSyncFailed == true ? Haptics.error : nil
+        }
     }
 }
 
 private extension ErrorBanner {
-    /// The free plan's limit with a paywall at hand: Upgrade, since Retry would only hit the limit again.
-    var upgrades: Bool { error == .planLimit && showPaywall != nil }
+    /// What the free plan's limit calls for here; nil for any other error. Without a `ProStore` (previews,
+    /// snapshots) the limit reads as the free plan's.
+    var planLimitFix: ProStore.PlanLimitFix? {
+        guard error == .planLimit else { return nil }
+        return pro?.planLimitFix ?? .upgrade
+    }
+
+    /// The limit's words for a user with Pro on this device or the account (S4, S15).
+    var proMessage: String? { error == .planLimit ? pro?.planLimitMessage : nil }
+
+    var syncing: Bool { planLimitFix == .sync && pro?.syncingForPlanLimit == true }
 
     var shownAction: ErrorBannerAction? {
-        if upgrades, let showPaywall { return .upgrade(showPaywall) }
-        return action
+        let retry: (() -> Void)? = if case .retry(let f) = action { f } else { nil }
+        switch planLimitFix {
+        case nil:
+            return action
+        case .upgrade?:
+            // Retry would only hit the limit again: Upgrade when a paywall is at hand.
+            if let showPaywall { return .upgrade(showPaywall) }
+            return action
+        case .sync?:
+            // Upgrade would open "You have Pro" with nothing to buy (S3): the pill syncs, then follows (S4).
+            guard let pro else { return action }
+            return .retry { Task { @MainActor in
+                if await pro.syncForPlanLimit() { retry?() }
+            } }
+        case .ownedElsewhere?:
+            // The server refused the purchase for this account: a Retry could only loop (S15).
+            return nil
+        case .retry?:
+            // The account has Pro now: the follow that failed goes through.
+            return retry.map(ErrorBannerAction.retry)
+        }
     }
 }
 
@@ -138,9 +171,11 @@ struct RefreshErrorCard: View {
 /// accent text colour. Both titles are catalog keys (A2).
 public struct ErrorActionPill: View {
     var action: ErrorBannerAction
+    /// The action runs: a spinner in place of the symbol, and no second tap (S14).
+    var busy: Bool
     @Environment(\.metricsScale) private var scale
 
-    public init(_ action: ErrorBannerAction) { self.action = action }
+    public init(_ action: ErrorBannerAction, busy: Bool = false) { self.action = action; self.busy = busy }
 
     private var title: LocalizedStringKey {
         switch action {
@@ -166,7 +201,11 @@ public struct ErrorActionPill: View {
 
     public var body: some View {
         Button(action: run) {
-            Label(title, systemImage: systemImage)
+            Label {
+                Text(title)
+            } icon: {
+                if busy { ProgressView().controlSize(.small) } else { Image(systemName: systemImage) }
+            }
                 .scaledFont(15, weight: .semibold)
                 .foregroundStyle(Theme.accentText)
                 .scaledPadding(.horizontal, 14)
@@ -176,6 +215,8 @@ public struct ErrorActionPill: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
+        .disabled(busy)
+        .accessibilityValue(busy ? Text("In progress") : Text(verbatim: ""))
         .accessibilityHint(hint)
     }
 

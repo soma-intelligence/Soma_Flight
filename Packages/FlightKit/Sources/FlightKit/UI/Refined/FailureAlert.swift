@@ -24,11 +24,11 @@ public extension View {
 
     /// `failureAlert` with a message the caller already wrote.
     func failureAlert(_ message: Binding<String?>, title: String = "Couldn't finish that",
-                      retry: (() -> Void)? = nil) -> some View {
+                      retryTitle: LocalizedStringKey = "Try Again", retry: (() -> Void)? = nil) -> some View {
         let shown = Binding(get: { message.wrappedValue != nil }, set: { if !$0 { message.wrappedValue = nil } })
         return alert(Text(ui: title), isPresented: shown, presenting: message.wrappedValue) { _ in
             if let retry {
-                Button("Try Again") { retry() }
+                Button(retryTitle) { retry() }
                     .keyboardShortcut(.defaultAction)
                 Button("Cancel", role: .cancel) {}
             } else {

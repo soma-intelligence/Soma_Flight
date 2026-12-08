@@ -10,7 +10,10 @@ public struct SignInView: View {
     var onEmail: ((String) async -> Bool)?
     var onGoogle: (() async -> Void)?
 
-    private enum EmailState: Equatable { case idle, sending, sent(String), failed }
+    /// `failed`: the link did not go out. `passwordFailed`: the App Review account's password was refused
+    /// (the server said `.unauthorized`), which has its own words, not the link's (F4). Any other password
+    /// failure (offline, too many tries, our outage) shows in the banner with its own copy (F14).
+    private enum EmailState: Equatable { case idle, sending, sent(String), failed, passwordFailed }
 
     @State private var email = ""
     @State private var emailState: EmailState = .idle
@@ -42,11 +45,14 @@ public struct SignInView: View {
         raw.trimmingCharacters(in: .whitespacesAndNewlines).wholeMatch(of: /[^@\s]+@[^@\s]+\.[^@\s]+/) != nil
     }
 
-    private var canSend: Bool { emailLooksValid && onEmail != nil && emailState != .sending }
+    /// An Apple or Google sign-in is in flight: every way in waits for it (B1).
+    private var providerBusy: Bool { session.signingIn != nil }
+
+    private var canSend: Bool { emailLooksValid && onEmail != nil && emailState != .sending && !providerBusy }
 
     private var isReviewAccount: Bool { AppReviewAccount.matches(email) }
 
-    private var canSignInWithPassword: Bool { isReviewAccount && !password.isEmpty && emailState != .sending }
+    private var canSignInWithPassword: Bool { isReviewAccount && !password.isEmpty && emailState != .sending && !providerBusy }
 
     public var body: some View {
         // One stable layout: a scroll view whose content is at least as tall as the screen, so the form sits
@@ -130,27 +136,45 @@ public struct SignInView: View {
             : "No connection, so the link didn't go out. Check Wi-Fi or mobile data, then try again."
     }
 
+    /// The App Review account's password refused by the server (`.unauthorized` only, F14).
+    static let passwordFailedMessage = "Wrong email or password. Check both and try again."
+
+    /// The password state a failed password sign-in leaves: the field's own message only when the server
+    /// refused the password; any other failure is the banner's (F14).
+    static func passwordState(after error: APIError?) -> Bool { error == .unauthorized }
+
     /// The jet on its own (`PlaneMark` in Resources/AppIconPreviews.xcassets, built by
     /// assets/app-icon/plane_mark.py), placed in its square as the app icon places it: black by day, white at night.
     static var plane: Image { Image("PlaneMark", bundle: .module) }
 
     private var form: some View {
         VStack(spacing: 12) {
-            if let error = session.error {
+            // The password's own message under its field says it all; the banner would only repeat it (F4).
+            if let error = session.error, emailState != .passwordFailed {
                 // Sign-in words, not the flight data copy: what to check, and Contact Support when it is on our side.
                 ErrorBanner(error: error, message: Self.failureMessage(error))
             }
             appleButton
             if let onGoogle {
                 Button { Task { await onGoogle() } } label: {
-                    Label("Continue with Google", systemImage: "g.circle.fill")
-                        .scaledFont(17, weight: .semibold)
+                    Group {
+                        if session.signingIn == .google {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Label("Continue with Google", systemImage: "g.circle.fill")
+                                .scaledFont(17, weight: .semibold)
+                        }
+                    }
                         .foregroundStyle(Theme.primary)
                         .frame(maxWidth: .infinity)
                         .frame(height: controlHeight)
                         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.pill))
                 }
                 .buttonStyle(.plain)
+                .disabled(providerBusy)
+                // The spinner replaces the label: the button keeps its name for VoiceOver (X17).
+                .accessibilityLabel(Text("Continue with Google"))
+                .accessibilityValue(session.signingIn == .google ? Text("In progress") : Text(verbatim: ""))
             }
             if appleFailed {
                 Text("Sign in with Apple didn't work. You can use your email instead.")
@@ -213,6 +237,18 @@ public struct SignInView: View {
                 .frame(height: controlHeight)
                 .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.pill))
                 .onSubmit(signInWithPassword)
+                .onChange(of: password) {
+                    // Retyping answers the failure: neither its message nor the banner stays (B20).
+                    if emailState == .passwordFailed { emailState = .idle }
+                    if session.error != nil { session.clearError() }
+                }
+            if emailState == .passwordFailed {
+                Text(ui: Self.passwordFailedMessage)
+                    .scaledFont(13)
+                    .foregroundStyle(Theme.veryLate)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             Button(action: signInWithPassword) {
                 Group {
                     if emailState == .sending {
@@ -294,7 +330,7 @@ public struct SignInView: View {
         emailState = .sending
         Task {
             let ok = await session.signInWithPassword(email: trimmed, password: password)
-            emailState = ok ? .idle : .failed
+            emailState = !ok && Self.passwordState(after: session.error) ? .passwordFailed : .idle
         }
     }
 
@@ -352,6 +388,20 @@ public struct SignInView: View {
             // A fixed height: given only a minimum, the system button grows to fill the free space.
             .frame(height: controlHeight)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            // Under the spinner the dimmed system button would be a second element: only the spinner speaks (X17).
+            .accessibilityHidden(session.signingIn == .apple)
+            // While Apple's token goes to the server the screen would sit still: a spinner over the button,
+            // and no second sign-in (B1).
+            .overlay {
+                if session.signingIn == .apple {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(scheme == .dark ? Color.white : Color.black)
+                        .overlay { ProgressView().controlSize(.small).tint(scheme == .dark ? .black : .white) }
+                        .accessibilityElement()
+                        .accessibilityLabel(Text("Signing in with Apple"))
+                }
+            }
+            .disabled(providerBusy)
         }
     }
 }

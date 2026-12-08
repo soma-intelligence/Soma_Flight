@@ -11152,6 +11152,16 @@
         }
       }
     },
+    "Password": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mot de passe"
+          }
+        }
+      }
+    },
     "PLANNED": {
       "localizations": {
         "fr": {
@@ -11638,6 +11648,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vol privé"
+          }
+        }
+      }
+    },
+    "Pro is on this device but hasn't reached your account yet, so the 3-flight limit still applies. It syncs again when the app opens with a connection.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro est actif sur cet appareil mais pas encore sur ton compte, donc la limite de 3 vols s'applique encore. La synchronisation reprend à la prochaine ouverture de l'app avec une connexion."
           }
         }
       }
@@ -13282,6 +13302,16 @@
         }
       }
     },
+    "Signing in with Apple": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion avec Apple"
+          }
+        }
+      }
+    },
     "Since %@": {
       "localizations": {
         "fr": {
@@ -13492,6 +13522,16 @@
         }
       }
     },
+    "Soma Flight Pro is on your account now. Follow the flight again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soma Flight Pro est maintenant sur ton compte. Suis le vol à nouveau."
+          }
+        }
+      }
+    },
     "Soma Flight: %@": {
       "localizations": {
         "fr": {
@@ -13688,6 +13728,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Séjours sur la période"
+          }
+        }
+      }
+    },
+    "Still couldn't sync your Soma Flight Pro purchase. Check your connection, then retry.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton achat Soma Flight Pro n'est toujours pas synchronisé. Vérifie ta connexion, puis réessaie."
           }
         }
       }
@@ -13918,6 +13968,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "La connexion n'a pas abouti. Réessaie, ou choisis une autre façon ci-dessous."
+          }
+        }
+      }
+    },
+    "This purchase is linked to another Soma Flight account. Sign in to that account to use Pro.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet achat est lié à un autre compte Soma Flight. Connecte-toi à ce compte pour utiliser Pro."
           }
         }
       }
@@ -16372,6 +16432,16 @@
         }
       }
     },
+    "Wrong email or password. Check both and try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail ou mot de passe incorrect. Vérifie les deux, puis réessaie."
+          }
+        }
+      }
+    },
     "You already follow 3 flights, the most at a time. Remove one to follow another.": {
       "localizations": {
         "fr": {
@@ -16898,6 +16968,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ton profil"
+          }
+        }
+      }
+    },
+    "Your Soma Flight Pro purchase hasn't reached your account yet. Retry to sync it, then follow the flight again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton achat Soma Flight Pro n'est pas encore arrivé sur ton compte. Touche Réessayer pour le synchroniser, puis suis le vol à nouveau."
+          }
+        }
+      }
+    },
+    "Your Soma Flight Pro subscription keeps renewing until you cancel it in your Apple Account.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton abonnement Soma Flight Pro continue de se renouveler tant que tu ne l'annules pas dans ton compte Apple."
           }
         }
       }
@@ -17888,16 +17978,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun achat Soma Flight Pro trouvé pour ce compte Apple."
-          }
-        }
-      }
-    },
-    "This purchase is already linked to another Soma Flight account. Pro stays on this device.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cet achat est déjà lié à un autre compte Soma Flight. Pro reste activé sur cet appareil."
           }
         }
       }

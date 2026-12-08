@@ -40,9 +40,63 @@ public final class ProStore {
     public private(set) var restoreState: RestoreState = .idle
     /// The last sync failed in a way the user should know (a purchase tied to another account).
     public private(set) var syncIssue: APIError?
+    /// The last sync to the server failed for another reason (offline, the server down): while this device
+    /// has Pro, the account may still carry the free plan's follow limit until a sync goes through (S4).
+    public private(set) var syncFailed = false
 
     /// Pro on this device, or on the account (Pro bought on another device or granted by hand).
     public var isPro: Bool { access.isPro || serverPlan?.isPro == true }
+
+    /// Pro is on this device but the server has not said the account has it: a follow limit hit now is the
+    /// server's stale plan, so the answer is a sync, never the paywall again (S4).
+    public var proNotOnAccount: Bool { access.isPro && serverPlan?.isPro != true }
+
+    /// What the free plan's follow limit calls for, from what this device and the account have (S4, S15,
+    /// S16). Every follow path reads it, so none sends a Pro user to the paywall or loops on a Retry.
+    public enum PlanLimitFix: Equatable, Sendable {
+        /// Free on the device and the account: Soma Flight Pro lifts the limit (the paywall).
+        case upgrade
+        /// Pro on this device that the account has not got yet: a sync, then the follow again.
+        case sync
+        /// Pro on this device that the server tied to another Soma Flight account: nothing to retry here.
+        case ownedElsewhere(String)
+        /// The account has Pro now (a sync went through since the refusal): the follow again.
+        case retry
+    }
+
+    public var planLimitFix: PlanLimitFix {
+        if serverPlan?.isPro == true { return .retry }
+        guard access.isPro else { return .upgrade }
+        if case .rejected(let message)? = syncIssue { return .ownedElsewhere(message) }
+        return .sync
+    }
+
+    /// The follow limit's words when they are not the free plan's own; nil for `.upgrade`.
+    public var planLimitMessage: String? {
+        switch planLimitFix {
+        case .upgrade: nil
+        case .sync: planLimitSyncFailed ? PlanLimitCopy.stillNotSynced : PlanLimitCopy.notSynced
+        case .ownedElsewhere(let message): message
+        case .retry: PlanLimitCopy.nowPro
+        }
+    }
+
+    /// A sync asked for from the follow limit is running: its pill shows progress and takes no tap (S14).
+    public private(set) var syncingForPlanLimit = false
+    /// The last sync asked for from the follow limit failed: the copy says so, and the pill buzzes (S14).
+    public private(set) var planLimitSyncFailed = false
+
+    /// The follow limit's sync: one at a time, true when the account has Pro afterwards.
+    @discardableResult
+    public func syncForPlanLimit() async -> Bool {
+        guard !syncingForPlanLimit else { return false }
+        syncingForPlanLimit = true
+        defer { syncingForPlanLimit = false }
+        await syncToServer(force: true)
+        let synced = serverPlan?.isPro == true
+        planLimitSyncFailed = !synced
+        return synced
+    }
 
     /// The signed-in account, read at each sync; nil signed out.
     @ObservationIgnored public var currentUser: @MainActor () -> UUID? = { nil }
@@ -64,8 +118,9 @@ public final class ProStore {
     }
 
     /// A store frozen in a state, for previews and snapshots: no StoreKit, no listener.
-    public static func preview(access: ProAccess = .free) -> ProStore {
-        let store = ProStore()
+    public static func preview(access: ProAccess = .free,
+                               planSync: any PlanSyncService = UnavailablePlanSyncService()) -> ProStore {
+        let store = ProStore(planSync: planSync)
         store.access = access
         return store
     }
@@ -103,6 +158,8 @@ public final class ProStore {
     public func accountChanged() async {
         serverPlan = nil
         syncIssue = nil
+        syncFailed = false
+        planLimitSyncFailed = false
         lastSync = nil
         await syncToServer(force: true)
     }
@@ -210,7 +267,7 @@ public final class ProStore {
     /// stays on the device and syncs at sign-in), and when the same list was sent for the same account in
     /// the last `resyncInterval` unless `force`. A failure keeps the device's Pro and tries again later.
     func syncToServer(force: Bool) async {
-        guard let user = currentUser() else { serverPlan = nil; return }
+        guard let user = currentUser() else { serverPlan = nil; syncFailed = false; return }
         let list = signed
         if !force, let last = lastSync, last.user == user, last.signed == list,
            now().timeIntervalSince(last.at) < Self.resyncInterval { return }
@@ -219,12 +276,20 @@ public final class ProStore {
             guard currentUser() == user else { return }
             serverPlan = plan
             syncIssue = nil
+            syncFailed = false
             lastSync = (user, list, now())
         } catch {
             Self.log.error("sync failed: \(String(describing: error), privacy: .public)")
-            if case .rejected = error { syncIssue = error }
+            if case .rejected = error { syncIssue = error } else { syncFailed = true }
         }
     }
+}
+
+/// The follow limit's words for a user who has Pro on this device (S4, S14).
+public enum PlanLimitCopy {
+    public static let notSynced = "Your Soma Flight Pro purchase hasn't reached your account yet. Retry to sync it, then follow the flight again."
+    public static let stillNotSynced = "Still couldn't sync your Soma Flight Pro purchase. Check your connection, then retry."
+    public static let nowPro = "Soma Flight Pro is on your account now. Follow the flight again."
 }
 
 /// The paywall's words for what the App Store answered.

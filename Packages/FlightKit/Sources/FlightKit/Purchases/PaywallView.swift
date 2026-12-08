@@ -92,7 +92,9 @@ public struct PaywallView: View {
                 .scaledPadding(.horizontal, Theme.gutter)
                 .scaledPadding(.bottom, Theme.Space.lg)
             }
-            if !store.access.isPro || store.purchaseState == .succeeded {
+            // Pro on the account (bought with another Apple Account, granted by hand) hides the buy button
+            // too, not only Pro on this device: a tap would charge a second subscription (S3).
+            if !store.isPro || store.purchaseState == .succeeded {
                 actionArea
             }
         }

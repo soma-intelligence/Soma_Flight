@@ -155,6 +155,13 @@ public final class SessionStore {
 
     // MARK: Signing in
 
+    /// A provider sign-in that hands its token to the server (Apple) or runs its web flow (Google).
+    public enum SignInMethod: Equatable, Sendable { case apple, google }
+
+    /// The provider sign-in in flight, nil when none: the sign-in screen shows a spinner in that button and
+    /// disables the others, and a second tap starts nothing (B1).
+    public private(set) var signingIn: SignInMethod?
+
     /// Sign in with Apple: the identity token and the raw nonce whose hash the request carried. The session
     /// arrives through the auth stream; on failure `error` is set.
     public func signInWithApple(idToken: String, nonce: String, fullName: PersonNameComponents? = nil) async {
@@ -162,6 +169,9 @@ public final class SessionStore {
         if let fullName, fullName.givenName?.isEmpty == false || fullName.familyName?.isEmpty == false {
             appleName = fullName
         }
+        guard signingIn == nil else { return }
+        signingIn = .apple
+        defer { signingIn = nil }
         do {
             try await auth.signInWithApple(idToken: idToken, nonce: nonce, fullName: fullName)
             error = nil
@@ -174,6 +184,9 @@ public final class SessionStore {
 
     /// Google sign-in (web OAuth); the session arrives through the auth stream. On failure `error` is set.
     public func signInWithGoogle() async {
+        guard signingIn == nil else { return }
+        signingIn = .google
+        defer { signingIn = nil }
         do {
             try await auth.signInWithGoogle()
             error = nil
@@ -203,6 +216,9 @@ public final class SessionStore {
             return false
         }
     }
+
+    /// The user changes what failed (retypes the password): the old failure stops showing (B20).
+    public func clearError() { error = nil }
 
     /// A URL the app was opened with: the email link's way back becomes a session.
     public func handle(url: URL) async {

@@ -29,6 +29,8 @@ struct PassImportSheet: View {
     var onFollow: () -> Void
     var onClose: () -> Void
     @State private var following = false
+    @Environment(ProStore.self) private var pro: ProStore?
+    @Environment(\.showPaywall) private var showPaywall
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -63,21 +65,32 @@ struct PassImportSheet: View {
                 .scaledFont(16)
                 .foregroundStyle(Theme.primary)
                 .fixedSize(horizontal: false, vertical: true)
-            Button {
+            primaryButton(Text("Add \(Format.ident(flight.ident))"), busy: following) {
                 following = true
                 onFollow()
-            } label: {
-                Group {
-                    if following { ProgressView() } else { Text("Add \(Format.ident(flight.ident))") }
-                }
-                .scaledFont(17, weight: .semibold)
-                .frame(maxWidth: .infinity)
-                .frame(height: 50)
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .tint(Theme.accent)
-            .disabled(following)
+        case .planLimit(let flight):
+            // The free plan's limit: what lifts it, never a dead end (S16).
+            message(pro?.planLimitMessage ?? APIError.planLimit.message(hasContent: false))
+            switch pro?.planLimitFix ?? .upgrade {
+            case .upgrade:
+                if let showPaywall { primaryButton(Text("Upgrade"), busy: false) { showPaywall() } }
+            case .sync:
+                if let pro {
+                    primaryButton(Text("Retry"), busy: following || pro.syncingForPlanLimit) {
+                        Task {
+                            if await pro.syncForPlanLimit() { following = true; onFollow() }
+                        }
+                    }
+                }
+            case .retry:
+                primaryButton(Text("Add \(Format.ident(flight.ident))"), busy: following) {
+                    following = true
+                    onFollow()
+                }
+            case .ownedElsewhere:
+                EmptyView()
+            }
         case .failed(let text):
             message(text)
         case .notFound:
@@ -85,6 +98,24 @@ struct PassImportSheet: View {
         case .unreadable:
             message(PassImportFacts.unreadable)
         }
+    }
+
+    /// The sheet's one strong button, a spinner in place of its title while `busy`.
+    private func primaryButton(_ title: Text, busy: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Group {
+                if busy { ProgressView() } else { title }
+            }
+            .scaledFont(17, weight: .semibold)
+            .frame(maxWidth: .infinity)
+            .frame(height: 50)
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .tint(Theme.accent)
+        .disabled(busy)
+        .accessibilityLabel(title)
+        .accessibilityValue(busy ? Text("In progress") : Text(verbatim: ""))
     }
 
     private func message(_ text: String) -> some View {

@@ -28,6 +28,8 @@ struct ConnectionSections: View {
     var now: Date
     @Environment(\.units) private var units
     @Environment(\.followedAlternate) private var followedAlternate
+    @Environment(ProStore.self) private var pro: ProStore?
+    @Environment(\.showPaywall) private var showPaywall
     /// The alternate whose follow failed last, for the alert's Try Again (I6).
     @State private var lastTried: AlternateFlight?
 
@@ -47,10 +49,32 @@ struct ConnectionSections: View {
             }
         }
         // A follow from the "Other flights" card that failed: why, and Try Again on the same flight.
-        .failureAlert(Binding(get: { store.followError.map(ConnectionCopy.followFailed) },
+        .failureAlert(Binding(get: { store.followError.map(failureMessage) },
                               set: { if $0 == nil { store.clearFollowError() } }),
                       title: "Could Not Follow",
-                      retry: lastTried.map { alt in { follow(alt) } })
+                      retryTitle: store.followError == .planLimit && (pro?.planLimitFix ?? .upgrade) == .upgrade
+                          ? "Upgrade" : "Try Again",
+                      retry: lastTried.flatMap(retry))
+    }
+
+    /// The free plan's limit speaks for Pro on this device or the account (S16); other errors as before.
+    private func failureMessage(_ e: APIError) -> String {
+        e == .planLimit ? (pro?.planLimitMessage ?? e.message) : ConnectionCopy.followFailed(e)
+    }
+
+    /// Try Again for the alternate that failed. For the follow limit: a sync first when this device has Pro
+    /// the account lacks, the paywall when both are free, nothing when the purchase belongs to another
+    /// account (S15, S16).
+    private func retry(_ alt: AlternateFlight) -> (() -> Void)? {
+        guard store.followError == .planLimit else { return { follow(alt) } }
+        switch pro?.planLimitFix ?? .upgrade {
+        case .retry: return { follow(alt) }
+        case .sync:
+            guard let pro else { return nil }
+            return { Task { if await pro.syncForPlanLimit() { follow(alt) } } }
+        case .upgrade: return showPaywall.map { open in { open() } }
+        case .ownedElsewhere: return nil
+        }
     }
 
     private func follow(_ alt: AlternateFlight) {

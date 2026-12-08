@@ -13,11 +13,12 @@ Text for App Store Connect, version 1.0, English (U.S.). Limits are Apple's; `Sc
 - **Content rights**: the app shows third-party content (flight data from FlightAware AeroAPI, airline names and marks). Answer "Yes, it contains third-party content, and I have the rights".
 - **Age rating**: 4+. Every questionnaire answer is None or No: no violence, no mature themes, no gambling, no contests, no unrestricted web access, no user-generated content shown to strangers (friends see only flights they were invited to see), no medical content.
 - **Copyright**: 2026 Quentin Caron
-- **Price**: Free, all territories.
+- **Price**: Free, all territories, with Soma Flight Pro in-app purchases (monthly, annual with a one-week free trial, lifetime).
 
 ## URLs
 
 - **Privacy Policy URL**: https://somalabs.me/legal/soma-flight-privacy
+- **License Agreement**: Apple's standard EULA (https://www.apple.com/legal/internet-services/itunes/dev/stdeula/), the same one the paywall links.
 - **Support URL**: https://somalabs.me/support
 - **Marketing URL**: https://somalabs.me
 
@@ -51,6 +52,12 @@ Keep loyalty numbers and passport details in the app. They are encrypted on your
 
 PRIVATE BY DESIGN
 No ads. No analytics. No tracking. Soma Flight never reads your mailbox or your contacts. Your data is used to run the app and nothing else, and you can export it or delete your account from Settings at any time.
+
+SOMA FLIGHT PRO
+A free account follows up to 3 flights at a time. Soma Flight Pro lifts the limit, with a monthly or annual subscription (the annual plan starts with a one-week free trial) or a one-time lifetime purchase. Payment is charged to your Apple Account. Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period. Manage or cancel them in your Apple Account settings.
+
+Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://somalabs.me/legal/soma-flight-privacy
 
 Flight data provided by FlightAware.
 

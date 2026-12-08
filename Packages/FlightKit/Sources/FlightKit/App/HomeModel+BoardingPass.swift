@@ -10,6 +10,8 @@ public struct PassImport: Identifiable, Sendable {
         case follow(Flight)
         /// Following or storing failed; the text says why.
         case failed(String)
+        /// The free plan's follow limit refused the flight: the sheet offers what lifts it (S16).
+        case planLimit(Flight)
         /// No flight matches the pass.
         case notFound
         /// The file is not a boarding pass we can read.
@@ -87,11 +89,16 @@ extension HomeModel {
 
     /// Follows the offered flight, keeps the pass with it and opens it.
     public func followAndKeepPass() async {
-        guard let pending = passImport, case .follow(let flight) = pending.state, let pass = pending.pass else { return }
+        guard let pending = passImport, let pass = pending.pass else { return }
+        let flight: Flight
+        switch pending.state {
+        case .follow(let f), .planLimit(let f): flight = f
+        default: return
+        }
         do {
             try await env.flights.follow(flight.id, notify: true)
         } catch {
-            passImport?.state = .failed(error.message)
+            passImport?.state = error == .planLimit ? .planLimit(flight) : .failed(error.message)
             return
         }
         let kept = await keep(pass, walletFile: pending.walletFile, on: flight)
