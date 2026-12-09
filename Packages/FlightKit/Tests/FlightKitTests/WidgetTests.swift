@@ -285,7 +285,7 @@ import Testing
         // Every entry changes what a widget shows.
         for (a, b) in zip(dates, dates.dropFirst()) {
             let x = FlightWidgetDisplay(f, at: a), y = FlightWidgetDisplay(f, at: b)
-            #expect(x.countdown != y.countdown || a < out && b >= out, "\(a) to \(b)")
+            #expect(x.countdown != y.countdown || x.ringFraction != y.ringFraction || a < out && b >= out, "\(a) to \(b)")
         }
         #expect(WidgetTimeline.reloadDate(for: snap, entries: dates, now: now) == dates.last)
     }
@@ -300,6 +300,32 @@ import Testing
         #expect(dates.contains(inn))
         #expect(dates.contains(inn.addingTimeInterval(3600))) // drops off
         #expect(dates.last == inn.addingTimeInterval(3600))
+    }
+
+    /// FL-32 Widget A: the ring moves one entry per 15 minutes, from three hours before departure to the
+    /// arrival, on the departure's quarter hours.
+    @Test func theRingMovesEveryQuarterHour() {
+        let f = widgetFlight(status: .enRoute, out: -61, duration: 300)
+        let dates = WidgetTimeline.entryDates(for: WidgetSnapshot(generatedAt: now, flights: [f]), now: now)
+        let out = f.bestOut!, inn = f.bestIn!
+        for k in 5..<20 { #expect(dates.contains(out.addingTimeInterval(Double(k) * WidgetTimeline.ringStep)), "\(k)") }
+        #expect(!dates.contains(inn.addingTimeInterval(WidgetTimeline.ringStep)))
+        // Between two quarter hours the ring stays put, and it steps at each one.
+        let a = FlightWidgetDisplay(f, at: out.addingTimeInterval(61 * 60)).ringFraction
+        let b = FlightWidgetDisplay(f, at: out.addingTimeInterval(74 * 60)).ringFraction
+        let c = FlightWidgetDisplay(f, at: out.addingTimeInterval(75 * 60)).ringFraction
+        #expect(a == b && a == 60.0 / 300)
+        #expect(c == 75.0 / 300)
+
+        // Before departure the last three hours fill it; nothing earlier.
+        let later = widgetFlight(out: 4 * 60, duration: 600)
+        let before = WidgetTimeline.entryDates(for: WidgetSnapshot(generatedAt: now, flights: [later]), now: now)
+        #expect(before.contains(later.bestOut!.addingTimeInterval(-3 * 3600 + 15 * 60)))
+        #expect(!before.contains(later.bestOut!.addingTimeInterval(-3 * 3600)))
+        #expect(before.contains(later.bestOut!.addingTimeInterval(-45 * 60)))
+        #expect(FlightWidgetDisplay(later, at: now).ringFraction == 0)
+        #expect(FlightWidgetDisplay(later, at: later.bestOut!.addingTimeInterval(-90 * 60)).ringFraction == 0.5)
+        #expect(FlightWidgetDisplay(widgetFlight(status: .landed, out: -400, duration: 300), at: now).ringFraction == 1)
     }
 
     @Test func entriesAreCappedAndEmptyNeverReloads() {

@@ -11,6 +11,9 @@ public enum WidgetTimeline {
     public static let maxEntries = 180
     /// The progress bar and ring move in steps of this while a flight is in the air.
     public static let progressStep: TimeInterval = 5 * 60
+    /// The small widget's ring (FL-32) moves in steps of this, from three hours before departure to the
+    /// arrival.
+    public static let ringStep: TimeInterval = 15 * 60
     /// The widgets that list flights show this many.
     public static let listed = 4
     /// A countdown rounds down, so "3 HRS" turns to "2 HRS" just after the three hour mark, not on it: its
@@ -47,6 +50,21 @@ public enum WidgetTimeline {
         add(f.bestOut)
         add(f.bestIn)
         add(f.droppedAt)
+        // The ring: every `ringStep` on the departure's quarter hours, over the three hours before departure
+        // while at the gate, and from departure to arrival in the air.
+        if let out = f.bestOut {
+            let airborne = f.status == .departed || f.status == .enRoute
+            let stop: Date? = switch f.status {
+            case .scheduled, .unknown: out
+            case .departed, .enRoute: f.bestIn.flatMap { $0 > out ? $0 : nil }
+            default: nil
+            }
+            if let stop {
+                // At the gate the ring is still empty at the window's start: its first step is the first change.
+                var t = out.addingTimeInterval(airborne ? 0 : -3 * 3600 + ringStep)
+                while t < stop, t <= end { add(t); t = t.addingTimeInterval(ringStep) }
+            }
+        }
         switch f.status {
         case .scheduled, .unknown:
             if let out = f.bestOut { countdownMarks(to: out, from: start, to: end).forEach { add($0) } }
