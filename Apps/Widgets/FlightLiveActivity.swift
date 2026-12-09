@@ -10,10 +10,10 @@ struct FlightLiveActivity: Widget {
         ActivityConfiguration(for: FlightActivityAttributes.self) { context in
             // `isStale`: no news since the content's stale date (20 minutes while the flight moves), so
             // the card greys and says the times may be old instead of looking live.
-            FlightActivityLockScreenView(FlightActivityDisplay(context.attributes, context.state,
-                                                               twelveHour: SharedSettings.twelveHour(), now: .now,
-                                                               isStale: context.isStale))
-                .activityBackgroundTint(ActivityPalette.background)
+            FlightActivityRouteLockScreen(FlightActivityDisplay(context.attributes, context.state,
+                                                                twelveHour: SharedSettings.twelveHour(), now: .now,
+                                                                isStale: context.isStale))
+                .activityBackgroundTint(Color(red: 0.02, green: 0.027, blue: 0.047))
                 .activitySystemActionForegroundColor(ActivityPalette.primary)
                 // A tap on the lock screen opens this flight, not just the app.
                 .widgetURL(FlightLink.url(for: context.attributes.flightId))
@@ -21,29 +21,19 @@ struct FlightLiveActivity: Widget {
             let display = FlightActivityDisplay(context.attributes, context.state, twelveHour: SharedSettings.twelveHour(), now: .now,
                                                 isStale: context.isStale)
             return DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) {
-                    FlightActivityExpandedEnd(code: context.attributes.originIata, time: display.departureTime,
-                                              alignment: .leading)
-                }
-                DynamicIslandExpandedRegion(.trailing) {
-                    FlightActivityExpandedEnd(code: context.attributes.destinationIata,
-                                              time: [display.arrivalTime, display.arrivalDayMark].compactMap { $0 }
-                                                  .joined(separator: " "),
-                                              alignment: .trailing)
-                }
-                DynamicIslandExpandedRegion(.center) {
-                    FlightActivityExpandedCenter(display)
-                }
+                // The whole expanded island is one view in the bottom region, with no margins, so the
+                // map and the edge progress fill it (FL-29).
                 DynamicIslandExpandedRegion(.bottom) {
-                    FlightActivityExpandedBottom(display)
+                    FlightActivityRouteExpanded(display)
                 }
             } compactLeading: {
-                FlightActivityCompactLeading(display)
+                FlightActivityRouteCompactLeading(display)
             } compactTrailing: {
-                FlightActivityCompactTrailing(display)
+                FlightActivityRouteCompactTrailing(display)
             } minimal: {
-                FlightActivityMinimal(display)
+                FlightActivityRouteMinimal(display)
             }
+            .contentMargins(.all, 0, for: .expanded)
             // A tap on the island (compact, minimal or expanded) opens this flight too.
             .widgetURL(FlightLink.url(for: context.attributes.flightId))
             .keylineTint(ActivityPalette.color(display.level))
