@@ -18,6 +18,7 @@
 - FL-31 P1 Revue premium complète de l'app (checklist, 2026-12-06) `since:2026-12-06`
   Reste : Corrigés et commités (0a4a2d41) : S3, B1, F4, S4 complet (S14 S15 S16), F14, B20, X17, P-05, P-01 (listing.md pas encore poussé vers ASC). Restent : P0 S1, S2, B2 ; audit Pro P-02 (grâce + URL notifications dans ASC), P-03, P-04, P-06, P-07 ; nouvelle build avant soumission ; passe visuelle simulateur
 - FL-32 P1 Onboarding v2 + Live Activity animée (maquette motion-onboarding/flight validée) `since:2026-12-08`
+  Reste : Quentin réécrit la note du fondateur (DRAFT dans FounderPostcard.swift); essai sur un vrai iPhone (simulateur iPhone absent, testé sur iPhone Duo fermé)
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications
