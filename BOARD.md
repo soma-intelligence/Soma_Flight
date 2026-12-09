@@ -1,5 +1,5 @@
 # Board
-<!-- board v1 prefix:FL next:32 -->
+<!-- board v1 prefix:FL next:33 -->
 
 ## Roadmap
 
@@ -17,6 +17,7 @@
   Reste : achat intégré Soma Flight Pro fait (StoreKit 2, paywall, appstore-sync, notifications v2). Backend en prod : migration 20261206000001 appliquée, appstore-sync et appstore-notifications déployées, les 28 fonctions redéployées depuis main le 2026-12-06. En attente de Quentin : créer dans App Store Connect les 3 produits (me.somalabs.flight.pro.monthly 3,99, .annual 34,99 avec essai 1 semaine, .lifetime 149,99, groupe Soma Flight Pro), activer la période de grâce, mettre l'URL des notifications v2 (https://qhzglupzzrnixfvkepze.supabase.co/functions/v1/appstore-notifications) ; 429 sans heure exacte de reprise côté backend ; Upgrade absent du web (pas d'achat web)
 - FL-31 P1 Revue premium complète de l'app (checklist, 2026-12-06) `since:2026-12-06`
   Reste : Corrigés et commités (0a4a2d41) : S3, B1, F4, S4 complet (S14 S15 S16), F14, B20, X17, P-05, P-01 (listing.md pas encore poussé vers ASC). Restent : P0 S1, S2, B2 ; audit Pro P-02 (grâce + URL notifications dans ASC), P-03, P-04, P-06, P-07 ; nouvelle build avant soumission ; passe visuelle simulateur
+- FL-32 P1 Onboarding v2 + Live Activity animée (maquette motion-onboarding/flight validée) `since:2026-12-08`
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications
