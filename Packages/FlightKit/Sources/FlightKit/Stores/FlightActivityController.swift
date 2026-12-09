@@ -154,7 +154,9 @@ public final class FlightActivityController {
         let keepIndex = best.map { b in alive.firstIndex { $0.0.flightId == b.id } } ?? (alive.isEmpty ? nil : 0)
         for (i, (activity, state)) in alive.enumerated() {
             if i == keepIndex {
-                if !state.looksLike(activity.state) { await host.update(id: activity.id, state: state) }
+                // A gate change is marked for this one update, so the card flashes the new gate (FL-32).
+                let next = state.markingGateChange(from: activity.state)
+                if !next.looksLike(activity.state) { await host.update(id: activity.id, state: next) }
             } else {
                 await host.end(id: activity.id, state: nil, dismissAt: nil)
             }

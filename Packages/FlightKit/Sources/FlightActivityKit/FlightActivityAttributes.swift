@@ -37,6 +37,12 @@ public struct FlightActivityAttributes: Codable, Hashable, Sendable {
     /// (push-sender): `status` is the flights table's string, `estimatedOut` and `estimatedIn` are ISO 8601
     /// strings (best estimate, else schedule) or null, `progress` is 0...1.
     ///
+    /// FL-32 added four optional keys, all null when unknown: `boardingAt` (ISO 8601, when boarding opens),
+    /// `gateChangedFrom` (the departure gate before a change, set for the one update that carries the
+    /// change, so the card can flash it), `belt` (the baggage belt once down) and `phaseStartedAt` (ISO
+    /// 8601, when the current phase began: take-off in the air, touchdown once down). An older state
+    /// without them decodes with nil.
+    ///
     /// ActivityKit decodes a pushed state with its own decoder, whose date strategy is not ISO 8601, so
     /// the dates are read and written as strings here. The app's own updates encode the same strings, so
     /// a state started by the app and one pushed by the backend decode alike.
@@ -47,16 +53,29 @@ public struct FlightActivityAttributes: Codable, Hashable, Sendable {
         public var estimatedOut: Date?
         public var estimatedIn: Date?
         public var progress: Double
+        /// When boarding opens; nil when no one knows.
+        public var boardingAt: Date?
+        /// The departure gate before the change this update carries; nil on every other update.
+        public var gateChangedFrom: String?
+        /// The baggage belt at the arrival.
+        public var belt: String?
+        /// When the current phase began: take-off in the air, touchdown once down.
+        public var phaseStartedAt: Date?
 
         public init(status: FlightStatus, gateOrigin: String? = nil, gateDestination: String? = nil,
-                    estimatedOut: Date? = nil, estimatedIn: Date? = nil, progress: Double = 0) {
+                    estimatedOut: Date? = nil, estimatedIn: Date? = nil, progress: Double = 0,
+                    boardingAt: Date? = nil, gateChangedFrom: String? = nil, belt: String? = nil,
+                    phaseStartedAt: Date? = nil) {
             self.status = status; self.gateOrigin = gateOrigin; self.gateDestination = gateDestination
             self.estimatedOut = estimatedOut; self.estimatedIn = estimatedIn
             self.progress = Self.clamp(progress)
+            self.boardingAt = boardingAt; self.gateChangedFrom = gateChangedFrom; self.belt = belt
+            self.phaseStartedAt = phaseStartedAt
         }
 
         enum CodingKeys: String, CodingKey {
             case status, gateOrigin, gateDestination, estimatedOut, estimatedIn, progress
+            case boardingAt, gateChangedFrom, belt, phaseStartedAt
         }
 
         /// Never fails on a value it does not know: an unknown or missing status is `.unknown`, an
@@ -70,6 +89,10 @@ public struct FlightActivityAttributes: Codable, Hashable, Sendable {
             estimatedOut = Self.date(c, .estimatedOut)
             estimatedIn = Self.date(c, .estimatedIn)
             progress = Self.clamp((try? c.decodeIfPresent(Double.self, forKey: .progress)) ?? 0)
+            boardingAt = Self.date(c, .boardingAt)
+            gateChangedFrom = try? c.decodeIfPresent(String.self, forKey: .gateChangedFrom)
+            belt = try? c.decodeIfPresent(String.self, forKey: .belt)
+            phaseStartedAt = Self.date(c, .phaseStartedAt)
         }
 
         /// Every key is written, null included, as the backend sends them.
@@ -81,6 +104,10 @@ public struct FlightActivityAttributes: Codable, Hashable, Sendable {
             try c.encode(estimatedOut.map(ISODate.string), forKey: .estimatedOut)
             try c.encode(estimatedIn.map(ISODate.string), forKey: .estimatedIn)
             try c.encode(progress, forKey: .progress)
+            try c.encode(boardingAt.map(ISODate.string), forKey: .boardingAt)
+            try c.encode(gateChangedFrom, forKey: .gateChangedFrom)
+            try c.encode(belt, forKey: .belt)
+            try c.encode(phaseStartedAt.map(ISODate.string), forKey: .phaseStartedAt)
         }
 
         private static func date(_ c: KeyedDecodingContainer<CodingKeys>, _ key: CodingKeys) -> Date? {
@@ -117,7 +144,8 @@ public struct FlightActivityAttributes: Codable, Hashable, Sendable {
         }
 
         /// Same card on screen: equal but for date noise under a second (the ISO round trip keeps
-        /// milliseconds) and progress moves under 0.01. Saves updates that would change nothing.
+        /// milliseconds) and progress moves under 0.01. Saves updates that would change nothing. A gate
+        /// change mark counts, so the update after the change clears it.
         public func looksLike(_ other: Self) -> Bool {
             func near(_ a: Date?, _ b: Date?) -> Bool {
                 switch (a, b) {
@@ -129,6 +157,8 @@ public struct FlightActivityAttributes: Codable, Hashable, Sendable {
             return status == other.status && gateOrigin == other.gateOrigin && gateDestination == other.gateDestination
                 && near(estimatedOut, other.estimatedOut) && near(estimatedIn, other.estimatedIn)
                 && abs(progress - other.progress) < 0.01
+                && near(boardingAt, other.boardingAt) && gateChangedFrom == other.gateChangedFrom
+                && belt == other.belt && near(phaseStartedAt, other.phaseStartedAt)
         }
     }
 }

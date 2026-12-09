@@ -48,7 +48,10 @@ import Testing
         let s = State(status: .enRoute, gateOrigin: nil, gateDestination: "B4",
                       estimatedOut: Date(timeIntervalSince1970: 1_792_770_120), estimatedIn: nil, progress: 0.5)
         let obj = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(s)) as? [String: Any])
-        #expect(Set(obj.keys) == ["status", "gateOrigin", "gateDestination", "estimatedOut", "estimatedIn", "progress"])
+        #expect(Set(obj.keys) == ["status", "gateOrigin", "gateDestination", "estimatedOut", "estimatedIn", "progress",
+                                  "boardingAt", "gateChangedFrom", "belt", "phaseStartedAt"])
+        #expect(obj["boardingAt"] is NSNull && obj["gateChangedFrom"] is NSNull)
+        #expect(obj["belt"] is NSNull && obj["phaseStartedAt"] is NSNull)
         #expect(obj["status"] as? String == "en_route")
         #expect(obj["gateOrigin"] is NSNull)
         #expect(obj["estimatedOut"] as? String == "2026-10-23T15:42:00Z")
@@ -95,6 +98,58 @@ import Testing
         #expect(s.progress == 1)
         #expect(try json("{}") == State(status: .unknown))
         #expect(try json(#"{"status":12,"gateOrigin":4}"#).status == .unknown)
+    }
+
+    /// FL-32 keys: a state from before them decodes with nil, bad values never fail the decode.
+    @Test func theFL32KeysAreOptional() throws {
+        let old = try json(#"{"status":"scheduled","gateOrigin":"K40","estimatedOut":"2026-10-23T15:42:00Z","progress":0}"#)
+        #expect(old.boardingAt == nil && old.gateChangedFrom == nil && old.belt == nil && old.phaseStartedAt == nil)
+        #expect(old.gateOrigin == "K40" && old.estimatedOut == now)
+
+        let full = try json("""
+        {"status":"landed","gateDestination":"G91","progress":1,"boardingAt":"2026-10-23T15:02:00+00:00",
+         "gateChangedFrom":"K40","belt":"12","phaseStartedAt":"2026-10-23T15:42:00.500Z"}
+        """)
+        #expect(full.boardingAt == now.addingTimeInterval(-40 * 60))
+        #expect(full.gateChangedFrom == "K40" && full.belt == "12")
+        #expect(full.phaseStartedAt == now.addingTimeInterval(0.5))
+
+        let bad = try json(#"{"status":"en_route","boardingAt":"soon","gateChangedFrom":3,"belt":false,"phaseStartedAt":12}"#)
+        #expect(bad.status == .enRoute)
+        #expect(bad.boardingAt == nil && bad.gateChangedFrom == nil && bad.belt == nil && bad.phaseStartedAt == nil)
+    }
+
+    @Test func theFL32KeysRoundTripAndCount() throws {
+        let s = State(status: .landed, gateDestination: "G91", estimatedOut: now, estimatedIn: now.addingTimeInterval(3600),
+                      progress: 1, boardingAt: now.addingTimeInterval(-1800), gateChangedFrom: "K40", belt: "12",
+                      phaseStartedAt: now.addingTimeInterval(3500))
+        #expect(try JSONDecoder().decode(State.self, from: JSONEncoder().encode(s)) == s)
+        var cleared = s; cleared.gateChangedFrom = nil
+        #expect(!cleared.looksLike(s)) // the update after a change clears the mark
+        var belt = s; belt.belt = "14"
+        #expect(!belt.looksLike(s))
+    }
+
+    @Test func aGateChangeIsMarkedForOneUpdate() {
+        let before = State(status: .scheduled, gateOrigin: "K40")
+        let moved = State(status: .scheduled, gateOrigin: "K36").markingGateChange(from: before)
+        #expect(moved.gateChangedFrom == "K40")
+        let next = State(status: .scheduled, gateOrigin: "K36").markingGateChange(from: moved)
+        #expect(next.gateChangedFrom == nil)
+        #expect(State(status: .scheduled, gateOrigin: "K36").markingGateChange(from: State(status: .scheduled)).gateChangedFrom == nil)
+    }
+
+    @Test func beltAndPhaseStartComeFromTheFlight() {
+        var f = flight(status: .landed, outIn: -4, duration: 3)
+        f.baggageBelt = "12"
+        f.actualOn = now.addingTimeInterval(-50 * 60)
+        f.actualIn = now.addingTimeInterval(-45 * 60)
+        let s = State.from(f, now: now)
+        #expect(s.belt == "12" && s.phaseStartedAt == f.actualOn)
+        f.status = .enRoute; f.actualOff = now.addingTimeInterval(-3 * 3600)
+        #expect(State.from(f, now: now).phaseStartedAt == f.actualOff)
+        f.status = .scheduled
+        #expect(State.from(f, now: now).phaseStartedAt == nil)
     }
 
     @Test func appAndPushedStatesRoundTrip() throws {
@@ -186,6 +241,25 @@ import Testing
         #expect(end.state?.status == .arrived)
         #expect(end.dismissAt == now.addingTimeInterval(1800))
         #expect(host.running().isEmpty)
+    }
+
+    /// FL-32: the update that moves the gate names the old one, the next update clears it.
+    @Test func aGateChangeFlashesOnce() async {
+        let host = FakeActivityHost()
+        let clock = TestClock(now)
+        let c = await controller(host, clock: clock)
+        var f = flight(outIn: 1)
+        await c.sync([f])
+        f.gateOrigin = "F12"
+        await c.sync([f])
+        #expect(host.updates.last?.gateOrigin == "F12")
+        #expect(host.updates.last?.gateChangedFrom == "F11")
+        clock.now = now.addingTimeInterval(60)
+        await c.sync([f])
+        #expect(host.updates.count == 2)
+        #expect(host.updates.last?.gateChangedFrom == nil)
+        await c.sync([f])
+        #expect(host.updates.count == 2)
     }
 
     @Test func endsOnCancelLocallyWithAnHour() async throws {
