@@ -324,7 +324,7 @@ public struct ActivityGatePill: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(changedFrom.map { "Gate changed from \($0) to \(gate)" } ?? "Gate \(gate)")
+        .accessibilityLabel(changedFrom.map { String(localized: "Gate changed from \($0) to \(gate)", bundle: .main) } ?? "Gate \(gate)")
 
         if dimmed || reduceMotion {
             pill

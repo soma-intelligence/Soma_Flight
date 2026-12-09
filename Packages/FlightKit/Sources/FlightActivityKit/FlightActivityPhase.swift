@@ -133,14 +133,14 @@ public extension FlightActivityDisplay {
     var nightMapSubtitle: String {
         let origin = attributes.originIata, dest = attributes.destinationIata
         switch phase {
-        case .scheduled: return "Departs \(departureTime), \(origin) to \(dest)"
-        case .boarding: return "Boarding, departs \(departureTime)"
-        case .airborne: return "to \(dest), lands \(arrivalTime)"
+        case .scheduled: return String(localized: "Departs \(departureTime), \(origin) to \(dest)", bundle: .main)
+        case .boarding: return String(localized: "Boarding, departs \(departureTime)", bundle: .main)
+        case .airborne: return String(localized: "to \(dest), lands \(arrivalTime)", bundle: .main)
         case .landed:
             return [dest, state.gateDestination.map { "Gate \($0)" }, state.belt.map { "Belt \($0)" }]
                 .compactMap { $0 }.joined(separator: ", ")
         case .canceled: return "\(origin) to \(dest)"
-        case .diverted: return "Was going to \(dest)"
+        case .diverted: return String(localized: "Was going to \(dest)", bundle: .main)
         }
     }
 

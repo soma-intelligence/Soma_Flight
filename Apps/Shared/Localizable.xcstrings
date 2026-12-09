@@ -42,6 +42,16 @@
         }
       }
     },
+    "%@ once": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ une fois"
+          }
+        }
+      }
+    },
     "%@ So Far": {
       "localizations": {
         "fr": {
@@ -262,6 +272,16 @@
         }
       }
     },
+    "%@'s plan": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le plan de %@"
+          }
+        }
+      }
+    },
     "%@, %lld delayed, %lld canceled": {
       "localizations": {
         "fr": {
@@ -312,6 +332,16 @@
         }
       }
     },
+    "%@, one payment": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, en un seul paiement"
+          }
+        }
+      }
+    },
     "%@. About %lld percent of the way from %@ to %@. %@%@": {
       "localizations": {
         "fr": {
@@ -328,6 +358,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ : %2$lld pour cent, %3$lld vols"
+          }
+        }
+      }
+    },
+    "%lld flights a year": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld vols par an"
           }
         }
       }
@@ -518,6 +558,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld sur %2$lld"
+          }
+        }
+      }
+    },
+    "%lld of 3 free flights": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sur 3 vols gratuits"
           }
         }
       }
@@ -992,6 +1042,16 @@
         }
       }
     },
+    "A few times a year": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelques fois par an"
+          }
+        }
+      }
+    },
     "A Known Traveler Number has 8 to 10 letters and digits.": {
       "localizations": {
         "fr": {
@@ -1232,6 +1292,56 @@
         }
       }
     },
+    "AF 84 is 25m late": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AF 84 a 25 min de retard"
+          }
+        }
+      }
+    },
+    "AF 84 is an A350 today. You picked a good first one.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AF 84 vole en A350 aujourd'hui. Tu as bien choisi ton premier."
+          }
+        }
+      }
+    },
+    "AF 84 is boarding": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embarquement de l'AF 84"
+          }
+        }
+      }
+    },
+    "AF 84 landed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AF 84 a atterri"
+          }
+        }
+      }
+    },
+    "AF 84 to SFO": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AF 84 pour SFO"
+          }
+        }
+      }
+    },
     "AF 84 tomorrow, or Paris Rome": {
       "localizations": {
         "fr": {
@@ -1248,6 +1358,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "AF ou Air France"
+          }
+        }
+      }
+    },
+    "Airport or city": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aéroport ou ville"
+          }
+        }
+      }
+    },
+    "Aisle seat": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Côté couloir"
+          }
+        }
+      }
+    },
+    "Aisle, noted. You'll hear about boarding before the line forms.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couloir, c'est noté. Tu sauras que l'embarquement commence avant que la file se forme."
+          }
+        }
+      }
+    },
+    "Answers": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponses"
+          }
+        }
+      }
+    },
+    "answers": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "réponses"
+          }
+        }
+      }
+    },
+    "Any favourite aircraft?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un avion préféré ?"
           }
         }
       }
@@ -3152,6 +3322,16 @@
         }
       }
     },
+    "Boarding alert first": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerte d'embarquement en premier"
+          }
+        }
+      }
+    },
     "Boarding Pass": {
       "localizations": {
         "fr": {
@@ -3188,6 +3368,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carte d'embarquement, Wallet"
+          }
+        }
+      }
+    },
+    "Boarding, departs %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embarquement, départ à %@"
+          }
+        }
+      }
+    },
+    "Boarding, departs in": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embarquement, départ dans"
           }
         }
       }
@@ -3248,6 +3448,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Importe les vols que tu as pris ou réservés. Les vols passés vont dans ton Passeport, les vols à venir sont suivis."
+          }
+        }
+      }
+    },
+    "Built from your": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Construit à partir de tes"
           }
         }
       }
@@ -3338,6 +3548,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contacter le support"
+          }
+        }
+      }
+    },
+    "Continue with Apple": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer avec Apple"
+          }
+        }
+      }
+    },
+    "Continue with Email": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer avec un e-mail"
           }
         }
       }
@@ -4398,6 +4628,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "DÉPART"
+          }
+        }
+      }
+    },
+    "Departing": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Départ imminent"
+          }
+        }
+      }
+    },
+    "Departs %@, %@ to %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Départ à %1$@, %2$@ vers %3$@"
+          }
+        }
+      }
+    },
+    "Departs 13:35.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Départ à 13:35."
+          }
+        }
+      }
+    },
+    "Departs in": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Départ dans"
           }
         }
       }
@@ -5722,6 +5992,46 @@
         }
       }
     },
+    "Every flight you care about, live.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les vols qui comptent pour toi, en direct."
+          }
+        }
+      }
+    },
+    "Every month": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les mois"
+          }
+        }
+      }
+    },
+    "Every trip": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À chaque voyage"
+          }
+        }
+      }
+    },
+    "Every week": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les semaines"
+          }
+        }
+      }
+    },
     "Everything is read on this device. Emails and calendar events are never uploaded; only the flights you add are saved to your account.": {
       "localizations": {
         "fr": {
@@ -5773,6 +6083,16 @@
       }
     },
     "Expense Reports": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes de frais"
+          }
+        }
+      }
+    },
+    "Expenses": {
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -5902,12 +6222,52 @@
         }
       }
     },
+    "Family and friends": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Famille et amis"
+          }
+        }
+      }
+    },
+    "family and friends": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ta famille et tes amis"
+          }
+        }
+      }
+    },
+    "Favourites": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favoris"
+          }
+        }
+      }
+    },
     "FLIGHT %lld": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "VOL %lld"
+          }
+        }
+      }
+    },
+    "flights a year": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vols par an"
           }
         }
       }
@@ -6522,6 +6882,16 @@
         }
       }
     },
+    "Following": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivi"
+          }
+        }
+      }
+    },
     "For a domestic flight": {
       "localizations": {
         "fr": {
@@ -6618,6 +6988,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trouvé dans le texte de l'e-mail."
+          }
+        }
+      }
+    },
+    "Free for %@, then %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuit pendant %1$@, puis %2$@"
           }
         }
       }
@@ -6782,6 +7162,36 @@
         }
       }
     },
+    "from Frankfurt": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de Francfort"
+          }
+        }
+      }
+    },
+    "from London": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de Londres"
+          }
+        }
+      }
+    },
+    "from Paris CDG": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de Paris CDG"
+          }
+        }
+      }
+    },
     "From Your Calendar": {
       "localizations": {
         "fr": {
@@ -6942,6 +7352,36 @@
         }
       }
     },
+    "Gate changed from %@ to %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porte changée de %1$@ à %2$@"
+          }
+        }
+      }
+    },
+    "Gate changed to K36": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porte changée pour K36"
+          }
+        }
+      }
+    },
+    "Gate changes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changements de porte"
+          }
+        }
+      }
+    },
     "Gate Departure": {
       "localizations": {
         "fr": {
@@ -7012,6 +7452,16 @@
         }
       }
     },
+    "Gate K36.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porte K36."
+          }
+        }
+      }
+    },
     "Gate not assigned": {
       "localizations": {
         "fr": {
@@ -7052,12 +7502,32 @@
         }
       }
     },
+    "Gates": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portes"
+          }
+        }
+      }
+    },
     "Gates and Terminals": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Portes et terminaux"
+          }
+        }
+      }
+    },
+    "Get Started": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer"
           }
         }
       }
@@ -7272,6 +7742,56 @@
         }
       }
     },
+    "Hello,": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bonjour,"
+          }
+        }
+      }
+    },
+    "Hi, %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salut %@."
+          }
+        }
+      }
+    },
+    "Hold to sign": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintiens pour signer"
+          }
+        }
+      }
+    },
+    "Home airport": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aéroport de départ"
+          }
+        }
+      }
+    },
+    "How often do you fly?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu voles à quelle fréquence ?"
+          }
+        }
+      }
+    },
     "HR": {
       "localizations": {
         "fr": {
@@ -7418,6 +7938,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comment cette heure est calculée"
+          }
+        }
+      }
+    },
+    "I'll let Soma Flight watch my flights, and I'll stop refreshing the board.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je laisse Soma Flight surveiller mes vols, et j'arrête de rafraîchir le tableau."
+          }
+        }
+      }
+    },
+    "I'm building Soma Flight on my own, from Palo Alto. No ads and no tracking. If you reply, it lands in my inbox and I read it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je construis Soma Flight seul, depuis Palo Alto. Pas de pub et pas de pistage. Si tu réponds, ça arrive dans ma boîte et je le lis."
           }
         }
       }
@@ -7712,6 +8252,16 @@
         }
       }
     },
+    "In the air now": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En vol maintenant"
+          }
+        }
+      }
+    },
     "In the area": {
       "localizations": {
         "fr": {
@@ -7978,6 +8528,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "ATTERRI"
+          }
+        }
+      }
+    },
+    "Landed at SFO at 15:31.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atterri à SFO à 15:31."
+          }
+        }
+      }
+    },
+    "Landing at SFO": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atterrissages à SFO"
+          }
+        }
+      }
+    },
+    "Lands in": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atterrit dans"
           }
         }
       }
@@ -8392,6 +8972,16 @@
         }
       }
     },
+    "left": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "restant"
+          }
+        }
+      }
+    },
     "Left at %@": {
       "localizations": {
         "fr": {
@@ -8598,6 +9188,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "En direct"
+          }
+        }
+      }
+    },
+    "Live Activity": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activité en direct"
           }
         }
       }
@@ -9212,6 +9812,16 @@
         }
       }
     },
+    "Most days": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presque tous les jours"
+          }
+        }
+      }
+    },
     "Most disrupted airlines": {
       "localizations": {
         "fr": {
@@ -9362,6 +9972,16 @@
         }
       }
     },
+    "My trips": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes voyages"
+          }
+        }
+      }
+    },
     "My Upcoming Flights": {
       "localizations": {
         "fr": {
@@ -9408,6 +10028,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pas de connexion. Vérifie le Wi-Fi ou les données mobiles, puis réessaie."
+          }
+        }
+      }
+    },
+    "No preference": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de préférence"
+          }
+        }
+      }
+    },
+    "No subscription.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans abonnement."
+          }
+        }
+      }
+    },
+    "Not Now": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus tard"
           }
         }
       }
@@ -10552,6 +11202,16 @@
         }
       }
     },
+    "now": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "maintenant"
+          }
+        }
+      }
+    },
     "Number": {
       "localizations": {
         "fr": {
@@ -10692,6 +11352,16 @@
         }
       }
     },
+    "on its way down into SFO": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en descente vers SFO"
+          }
+        }
+      }
+    },
     "On This Device": {
       "localizations": {
         "fr": {
@@ -10732,6 +11402,16 @@
         }
       }
     },
+    "On your globe": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ton globe"
+          }
+        }
+      }
+    },
     "On your pass": {
       "localizations": {
         "fr": {
@@ -10768,6 +11448,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un passager en %@, effets hors CO2 compris"
+          }
+        }
+      }
+    },
+    "One promise": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une promesse"
           }
         }
       }
@@ -11132,6 +11822,16 @@
         }
       }
     },
+    "over the Atlantic": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "au-dessus de l'Atlantique"
+          }
+        }
+      }
+    },
     "Overcast": {
       "localizations": {
         "fr": {
@@ -11152,12 +11852,42 @@
         }
       }
     },
+    "P.S. %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "P.-S. %@"
+          }
+        }
+      }
+    },
     "Password": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Mot de passe"
+          }
+        }
+      }
+    },
+    "PDF per trip": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un PDF par voyage"
+          }
+        }
+      }
+    },
+    "Planes I spot": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les avions que je repère"
           }
         }
       }
@@ -11692,6 +12422,16 @@
         }
       }
     },
+    "Progress": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progression"
+          }
+        }
+      }
+    },
     "Progress %lld percent": {
       "localizations": {
         "fr": {
@@ -12092,6 +12832,16 @@
         }
       }
     },
+    "Reply to Quentin": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Répondre à Quentin"
+          }
+        }
+      }
+    },
     "Report a Data Issue": {
       "localizations": {
         "fr": {
@@ -12348,6 +13098,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Amér. du Sud"
+          }
+        }
+      }
+    },
+    "Save %@'s plan": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer le plan de %@"
+          }
+        }
+      }
+    },
+    "Save your plan": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer ton plan"
           }
         }
       }
@@ -13302,6 +14072,16 @@
         }
       }
     },
+    "Signed, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signé le %@"
+          }
+        }
+      }
+    },
     "Signing in with Apple": {
       "localizations": {
         "fr": {
@@ -13328,6 +14108,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Code à six chiffres"
+          }
+        }
+      }
+    },
+    "Skip": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passer"
           }
         }
       }
@@ -13602,6 +14392,16 @@
         }
       }
     },
+    "somewhere over Canada": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "quelque part au-dessus du Canada"
+          }
+        }
+      }
+    },
     "Source on Wikimedia Commons": {
       "localizations": {
         "fr": {
@@ -13812,6 +14612,16 @@
         }
       }
     },
+    "Stop watching the board.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrête de fixer le tableau."
+          }
+        }
+      }
+    },
     "Stops after the flights being saved now; the ones saved stay": {
       "localizations": {
         "fr": {
@@ -13858,6 +14668,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le soleil en vol"
+          }
+        }
+      }
+    },
+    "Sun side shown": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Côté soleil indiqué"
           }
         }
       }
@@ -13962,6 +14782,16 @@
         }
       }
     },
+    "Tell me when": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préviens-moi quand"
+          }
+        }
+      }
+    },
     "That sign-in didn't go through. Try again, or use another way below.": {
       "localizations": {
         "fr": {
@@ -13972,12 +14802,32 @@
         }
       }
     },
+    "the planes you spot": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "les avions que tu repères"
+          }
+        }
+      }
+    },
     "This purchase is linked to another Soma Flight account. Sign in to that account to use Pro.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Cet achat est lié à un autre compte Soma Flight. Connecte-toi à ce compte pour utiliser Pro."
+          }
+        }
+      }
+    },
+    "to %@, lands %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vers %1$@, atterrit à %2$@"
           }
         }
       }
@@ -15932,6 +16782,16 @@
         }
       }
     },
+    "Was going to %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devait aller à %@"
+          }
+        }
+      }
+    },
     "We can't reach Soma Flight right now. Try again in a moment.": {
       "localizations": {
         "fr": {
@@ -16212,6 +17072,16 @@
         }
       }
     },
+    "What do you follow?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu suis quoi ?"
+          }
+        }
+      }
+    },
     "What the airline owes depends on its own rules and the country. Information only.": {
       "localizations": {
         "fr": {
@@ -16252,12 +17122,42 @@
         }
       }
     },
+    "What's your first name?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel est ton prénom ?"
+          }
+        }
+      }
+    },
+    "When family flies, their plane shows up in teal on your globe.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand ta famille vole, son avion apparaît en bleu canard sur ton globe."
+          }
+        }
+      }
+    },
     "Where AF usually departs": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Où AF part habituellement"
+          }
+        }
+      }
+    },
+    "Where do you like to sit?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Où aimes-tu t'asseoir ?"
           }
         }
       }
@@ -16372,6 +17272,16 @@
         }
       }
     },
+    "Window seat, noted. Before each flight I'll show you which side gets the sun.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hublot, c'est noté. Avant chaque vol, je te montre quel côté a le soleil."
+          }
+        }
+      }
+    },
     "Wordmarks and symbols, credited one by one below. Logos are the airlines' trademarks.": {
       "localizations": {
         "fr": {
@@ -16392,12 +17302,42 @@
         }
       }
     },
+    "Work trips": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voyages pro"
+          }
+        }
+      }
+    },
+    "work trips": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tes voyages pro"
+          }
+        }
+      }
+    },
     "Write at least 3 characters.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Écris au moins 3 caractères."
+          }
+        }
+      }
+    },
+    "Write back anytime, even one line.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponds quand tu veux, même une ligne."
           }
         }
       }
@@ -16448,6 +17388,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tu suis déjà 3 vols, le maximum à la fois. Retires-en un pour en suivre un autre."
+          }
+        }
+      }
+    },
+    "You call %@ home and you follow %@. AF 84 is the first flight you followed, and right now it's %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton aéroport, c'est %1$@, et tu suis %2$@. AF 84 est le premier vol que tu as suivi, et en ce moment il est %3$@."
           }
         }
       }
@@ -16832,6 +17782,16 @@
         }
       }
     },
+    "Your home airport": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton aéroport"
+          }
+        }
+      }
+    },
     "Your idea": {
       "localizations": {
         "fr": {
@@ -16952,12 +17912,32 @@
         }
       }
     },
+    "your own trips": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tes propres voyages"
+          }
+        }
+      }
+    },
     "Your passport starts here": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ton passeport commence ici"
+          }
+        }
+      }
+    },
+    "Your plan": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton plan"
           }
         }
       }
@@ -17978,6 +18958,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun achat Soma Flight Pro trouvé pour ce compte Apple."
+          }
+        }
+      }
+    },
+    "your trips": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tes voyages"
           }
         }
       }

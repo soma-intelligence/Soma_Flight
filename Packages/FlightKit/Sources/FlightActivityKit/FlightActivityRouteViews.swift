@@ -30,16 +30,16 @@ public struct FlightActivityHeadline: Sendable, Hashable {
         case .canceled:
             self.init(symbol: "xmark", title: "Canceled", subtitle: "\(origin) to \(dest)", gateTile: false)
         case .diverted:
-            self.init(symbol: "arrow.triangle.branch", title: "Diverted", subtitle: "Was going to \(dest)", gateTile: false)
+            self.init(symbol: "arrow.triangle.branch", title: "Diverted", subtitle: String(localized: "Was going to \(dest)", bundle: .main), gateTile: false)
         case .landed, .arrived:
             let gate = d.state.gateDestination.map { "Gate \($0)" }
             self.init(symbol: "airplane.arrival", title: d.state.status == .landed ? "Landed" : "Arrived",
                       subtitle: [dest, gate].compactMap { $0 }.joined(separator: ", "), gateTile: false)
         case .departed, .enRoute:
             let left = d.minutesLeft.map { FlightActivityDisplay.duration(minutes: $0) } ?? d.arrivalTime
-            self.init(symbol: "airplane", title: left, subtitle: "to \(dest), lands \(d.arrivalTime)", gateTile: false)
+            self.init(symbol: "airplane", title: left, subtitle: String(localized: "to \(dest), lands \(d.arrivalTime)", bundle: .main), gateTile: false)
         case .scheduled, .unknown:
-            let leaves = d.minutesToDeparture.map { $0 > 0 ? "Departs in \(FlightActivityDisplay.duration(minutes: $0))" : "Departing" }
+            let leaves = d.minutesToDeparture.map { $0 > 0 ? String(localized: "Departs in \(FlightActivityDisplay.duration(minutes: $0))", bundle: .main) : "Departing" }
                 ?? "Departs"
             if let gate = d.state.gateOrigin {
                 self.init(symbol: "door.left.hand.open", title: "Gate \(gate)",
