@@ -404,6 +404,9 @@ public struct SignInGate<Home: View>: View {
     @State private var signInSheet = false
     /// The profile's answer took longer than `profileWaitCap`.
     @State private var profileWaitOver = false
+    /// The first-run onboarding is on screen (FL-32). It stays up through its own sign-in step, until its
+    /// last screen or Sign In on its entry.
+    @State private var welcome = false
 
     /// The longest the launch waits for the profile before showing the home (E16).
     public static var profileWaitCap: Duration { .seconds(5) }
@@ -413,7 +416,7 @@ public struct SignInGate<Home: View>: View {
     }
 
     /// What the gate shows (pure, for tests).
-    public enum Screen: Equatable, Sendable { case signIn, placeholder, onboarding, home }
+    public enum Screen: Equatable, Sendable { case signIn, placeholder, onboarding, home, welcome }
 
     public static func screen(needsSignIn: Bool, sessionExpired: Bool, homeShown: Bool, awaitingSession: Bool,
                               gate: ProfileStore.Gate, profileWaitOver: Bool) -> Screen {
@@ -428,7 +431,8 @@ public struct SignInGate<Home: View>: View {
     }
 
     private var screen: Screen {
-        Self.screen(needsSignIn: home.needsSignIn, sessionExpired: home.isSessionExpired, homeShown: homeShown,
+        if welcome { return .welcome }
+        return Self.screen(needsSignIn: home.needsSignIn, sessionExpired: home.isSessionExpired, homeShown: homeShown,
                     awaitingSession: home.awaitingSession, gate: home.profile.gate, profileWaitOver: profileWaitOver)
     }
 
@@ -446,9 +450,34 @@ public struct SignInGate<Home: View>: View {
             case .home:
                 content()
                     .transition(.opacity)
-                    .onAppear { homeShown = true }
+                    .onAppear {
+                        homeShown = true
+                        // Someone uses the app already: the first run never shows on this device.
+                        if home.owner != nil || !home.env.requiresSignIn { home.onboarding.completed = true }
+                    }
+            case .welcome:
+                OnboardingFlow(home: home, answers: home.onboarding, onSignIn: {
+                    home.onboarding.completed = true
+                    withAnimation(CardMotion.animation) { welcome = false }
+                }, onFinish: {
+                    withAnimation(.easeInOut(duration: 0.5)) { welcome = false }
+                })
+                .transition(.opacity)
             }
         }
+        // The first run (iOS): nobody signed in on a device that never finished it. Debug fakes: `-welcome YES`.
+        .onChange(of: home.needsSignIn, initial: true) { _, needs in
+            #if os(iOS)
+            if needs, !home.onboarding.completed { welcome = true }
+            #endif
+        }
+        #if DEBUG && os(iOS)
+        .task {
+            guard !home.env.requiresSignIn, UserDefaults.standard.bool(forKey: "welcome") else { return }
+            home.onboarding.reset()
+            welcome = true
+        }
+        #endif
         .animation(CardMotion.animation, value: home.profile.gate)
         .environment(\.friendPhotos, home.profile.friendPhotos)
         .environment(\.requestSignIn, { signInSheet = true })

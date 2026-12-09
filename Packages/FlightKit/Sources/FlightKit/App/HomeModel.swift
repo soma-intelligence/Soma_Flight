@@ -69,6 +69,9 @@ public final class HomeModel {
     /// The user's name and photo (the header's avatar, Settings > Profile, the onboarding) and friends'
     /// photos. One store for the home's life, pointed at each account by `prepareProfile()`.
     public let profile: ProfileStore
+    /// The first-run onboarding's answers (FL-32): saved on the device for live builds, in memory on the fakes
+    /// so screenshot runs start clean. Handed to the account by `OnboardingApply` once someone is signed in.
+    public let onboarding: OnboardingAnswers
     /// An invitation link the app was opened with, waiting for the user's answer (the shells show a sheet).
     public var pendingInvite: PendingFriendInvite?
     /// A link opened before anyone was signed in, previewed once someone is.
@@ -179,6 +182,7 @@ public final class HomeModel {
         notificationSettings = NotificationSettingsStore(service: env.notificationPreferences, texts: env.textAlerts)
         friends = env.makeFriendsStore()
         profile = env.makeProfileStore()
+        onboarding = OnboardingAnswers(defaults: env.requiresSignIn ? .standard : nil)
         airportsList = AirportsListStore(service: env.airportOverview, lookup: env.lookup, reference: env.reference,
                                          favorites: AirportFavorites(defaults: env.airportFavoritesPersist ? .standard : nil,
                                                                      seed: env.airportFavoritesPersist ? [] : ["EGLL"]))
