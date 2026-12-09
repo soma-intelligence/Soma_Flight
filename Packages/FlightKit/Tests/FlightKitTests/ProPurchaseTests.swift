@@ -99,6 +99,18 @@ import Testing
             == "One payment of $149.99. No subscription.")
     }
 
+    /// The line above the buy button says what is charged and when; the billed amount is the main number.
+    @Test func chargeLineSaysWhatIsChargedAndWhen() {
+        #expect(PaywallCopy.chargeLine(pricePer: "$34.99 per year", trial: "1 week", subscription: true)
+            == "Free for 1 week, then $34.99 per year")
+        #expect(PaywallCopy.chargeLine(pricePer: "$3.99 per month", trial: nil, subscription: true) == "$3.99 per month")
+        #expect(PaywallCopy.chargeLine(pricePer: "$149.99", trial: nil, subscription: false) == "$149.99, one payment")
+        #expect(PaywallCopy.terms(subscription: false) == "No subscription.")
+        #expect(PaywallCopy.terms(subscription: true).contains("Renews automatically"))
+        #expect(PaywallCopy.once("$149.99") == "$149.99 once")
+        #expect(PaywallCopy.perMonth("$2.91") == "$2.91 per month")
+    }
+
     @Test func annualSavingAgainstTwelveMonths() {
         // 34.99 against 12 x 3.99 = 47.88: 26.9 percent, shown as 26.
         #expect(PaywallCopy.annualSaving(annual: Decimal(string: "34.99")!, monthly: Decimal(string: "3.99")!) == 26)

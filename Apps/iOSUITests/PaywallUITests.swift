@@ -35,6 +35,10 @@ final class PaywallUITests: XCTestCase {
         let trial = NSPredicate(format: "label == 'Start Free Trial'")
         expectation(for: trial, evaluatedWith: buy)
         waitForExpectations(timeout: Self.uiTimeout)
+        // The line above the button says what is charged and when.
+        let charge = element("paywall.charge")
+        XCTAssertTrue(charge.exists, "Charge line not shown")
+        XCTAssertTrue(charge.label.hasPrefix("Free for"), "Charge line: \(charge.label)")
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "flight-paywall"
         shot.lifetime = .keepAlways

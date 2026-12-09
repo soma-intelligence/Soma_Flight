@@ -62,6 +62,25 @@ public enum PaywallCopy {
         return pricePer + ". " + terms
     }
 
+    /// The line right above the buy button, what is charged and when: "Free for 1 week, then $34.99 per
+    /// year", "$3.99 per month", "$149.99, one payment".
+    public static func chargeLine(pricePer: String, trial: String?, subscription: Bool) -> String {
+        guard subscription else { return String(localized: "\(pricePer), one payment", bundle: .main) }
+        if let trial { return String(localized: "Free for \(trial), then \(pricePer)", bundle: .main) }
+        return pricePer
+    }
+
+    /// Under the button: the renewal terms of a subscription (App Review 3.1.2), "No subscription." else.
+    public static func terms(subscription: Bool) -> String {
+        UIText.localized(subscription ? renewalTerms : "No subscription.")
+    }
+
+    /// The lifetime card's price: "$149.99 once".
+    public static func once(_ price: String) -> String { String(localized: "\(price) once", bundle: .main) }
+
+    /// The annual card's small figure under the billed amount: "$2.91 per month".
+    public static func perMonth(_ price: String) -> String { String(localized: "\(price) per month", bundle: .main) }
+
     /// How much the annual plan saves over twelve monthly payments, in whole percent; nil under 5 %.
     public static func annualSaving(annual: Decimal, monthly: Decimal) -> Int? {
         guard monthly > 0, annual > 0 else { return nil }

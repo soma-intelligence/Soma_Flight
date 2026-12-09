@@ -50,10 +50,23 @@ private struct PaywallHost: ViewModifier {
 //   failed purchase (message), success (the button turns into a check, success haptic, then closes),
 //   already Pro (what the user has, Manage Subscription).
 // - Layout: one column, at most `maxWidth` wide and centred (iPad, Mac); Dynamic Type grows every line.
+// - Honesty (FL-32, after Cal AI's removal in April 2026): the billed amount is the main number on every
+//   plan, a per-month figure only small and grey under the annual one, never a per-week price; the line
+//   right above the button says what is charged and when; the renewal terms stay under it; no countdown,
+//   crossed-out price, pre-ticked trial or offer after a decline. `.onboarding` adds Not Now, which goes
+//   straight to the app, and the flow never shows the paywall again.
 
 /// The Soma Flight Pro paywall.
 public struct PaywallView: View {
+    /// A sheet over the app (Close in the header), or a step of the first-run onboarding (no header, the
+    /// free plan's meter, Not Now under the button; `onClose` runs on Not Now and after a purchase).
+    public enum Style {
+        case sheet
+        case onboarding(freeFlightsUsed: Int, onClose: () -> Void)
+    }
+
     var store: ProStore
+    var style: Style = .sheet
     /// How long the check stays on the button before the sheet closes.
     var successDelay: Duration = .seconds(1.2)
 
@@ -69,13 +82,22 @@ public struct PaywallView: View {
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
     static let title = "Soma Flight Pro"
 
-    public init(store: ProStore) { self.store = store }
+    public init(store: ProStore, style: Style = .sheet) { self.store = store; self.style = style }
+
+    private var isOnboarding: Bool { if case .onboarding = style { return true } else { return false } }
+
+    /// Closes the paywall: the sheet's dismiss, or the onboarding's next step.
+    private func close() {
+        if case .onboarding(_, let onClose) = style { onClose() } else { dismiss() }
+    }
 
     public var body: some View {
         VStack(spacing: 0) {
-            SheetHeader(.modal(title: "", leading: .close { dismiss() }))
-                .scaledPadding(.top, 8)
-                .accessibilityIdentifier("paywall.header")
+            if !isOnboarding {
+                SheetHeader(.modal(title: "", leading: .close { dismiss() }))
+                    .scaledPadding(.top, 8)
+                    .accessibilityIdentifier("paywall.header")
+            }
             ScrollView {
                 VStack(spacing: Theme.metric(Theme.Space.lg, scale)) {
                     hero
@@ -112,7 +134,7 @@ public struct PaywallView: View {
             announce(UIText.localized("Soma Flight Pro is on."))
             Task {
                 try? await Task.sleep(for: successDelay)
-                dismiss()
+                close()
             }
         }
         .sensoryFeedback(Haptics.success, trigger: store.purchaseState == .succeeded) { _, new in new }
@@ -134,14 +156,18 @@ public struct PaywallView: View {
                 .scaledFont(30, weight: .bold, relativeTo: .largeTitle)
                 .foregroundStyle(Theme.primary)
                 .accessibilityAddTraits(.isHeader)
-            Text("Follow every flight of every trip, all at once.")
-                .themeFont(.body)
-                .foregroundStyle(Theme.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            if case .onboarding(let used, _) = style {
+                FreeFlightsMeter(used: used)
+            } else {
+                Text("Follow every flight of every trip, all at once.")
+                    .themeFont(.body)
+                    .foregroundStyle(Theme.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity)
-        .scaledPadding(.top, 4)
+        .scaledPadding(.top, isOnboarding ? 40 : 4)
     }
 
     private var benefits: some View {
@@ -174,7 +200,8 @@ public struct PaywallView: View {
             case .loaded:
                 ForEach(ProProduct.displayOrder.filter { store.products[$0] != nil }, id: \.self) { plan in
                     if let product = store.products[plan] {
-                        PlanCard(plan: plan, product: product, badge: badge(for: plan), detail: detail(for: plan, product),
+                        PlanCard(plan: plan, product: product, badge: badge(for: plan), price: price(for: plan, product),
+                                 perMonth: plan == .annual ? product.monthlyEquivalent.map(PaywallCopy.perMonth) : nil,
                                  isSelected: selected == plan) {
                             selected = plan
                         }
@@ -199,16 +226,9 @@ public struct PaywallView: View {
         }
     }
 
-    private func detail(for plan: ProProduct, _ product: Product) -> String {
-        switch plan {
-        case .annual:
-            if let monthly = product.monthlyEquivalent {
-                return String(localized: "\(product.displayPrice) per year, \(monthly) a month", bundle: .main)
-            }
-            return product.pricePerPeriod
-        case .monthly: return product.pricePerPeriod
-        case .lifetime: return String(localized: "\(product.displayPrice) once, Pro for good", bundle: .main)
-        }
+    /// The billed amount, the card's main number: "$34.99 per year", "$3.99 per month", "$149.99 once".
+    private func price(for plan: ProProduct, _ product: Product) -> String {
+        plan.isSubscription ? product.pricePerPeriod : PaywallCopy.once(product.displayPrice)
     }
 
     // MARK: Action
@@ -241,14 +261,29 @@ public struct PaywallView: View {
             if let note = statusNote {
                 StatusNote(text: note.text, isError: note.isError)
             }
+            if let product = selectedProduct {
+                // What gets charged and when, right above the button.
+                Text(ui: PaywallCopy.chargeLine(pricePer: selected.isSubscription ? product.pricePerPeriod : product.displayPrice,
+                                                trial: trialForSelection, subscription: selected.isSubscription))
+                    .scaledFont(14, weight: .semibold)
+                    .foregroundStyle(Theme.primary)
+                    .multilineTextAlignment(.center)
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .animation(.snappy, value: selected)
+                    .accessibilityIdentifier("paywall.charge")
+            }
             PrimaryPurchaseButton(title: buttonTitle, state: store.purchaseState,
                                   disabled: selectedProduct == nil || isBusy || !AppStore.canMakePayments) {
                 buy()
             }
             .accessibilityIdentifier("paywall.buy")
-            if let product = selectedProduct {
-                Text(ui: PaywallCopy.disclosure(pricePer: product.pricePerPeriod, trial: trialForSelection,
-                                                subscription: selected.isSubscription))
+            if isOnboarding {
+                OnboardingLink(title: "Not Now") { close() }
+                    .accessibilityIdentifier("paywall.notNow")
+            }
+            if selectedProduct != nil {
+                Text(ui: PaywallCopy.terms(subscription: selected.isSubscription))
                     .themeFont(.axis)
                     .foregroundStyle(Theme.secondary)
                     .multilineTextAlignment(.center)
@@ -382,7 +417,10 @@ private struct PlanCard: View {
     var plan: ProProduct
     var product: Product
     var badge: String?
-    var detail: String
+    /// The billed amount, the main number.
+    var price: String
+    /// The annual plan's per-month figure, small and grey under the price ("$2.91 per month").
+    var perMonth: String?
     var isSelected: Bool
     var onSelect: () -> Void
     @Environment(\.metricsScale) private var scale
@@ -419,12 +457,22 @@ private struct PlanCard: View {
                                 .fixedSize()
                         }
                     }
-                    Text(ui: detail)
-                        .themeFont(.label)
-                        .foregroundStyle(Theme.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(ui: price)
+                        .scaledFont(15, weight: .semibold)
+                        .foregroundStyle(Theme.primary)
+                        .monospacedDigit()
+                    if let perMonth {
+                        Text(ui: perMonth)
+                            .scaledFont(11.5)
+                            .foregroundStyle(Theme.secondary)
+                            .monospacedDigit()
+                    }
+                }
+                .multilineTextAlignment(.trailing)
+                .fixedSize(horizontal: false, vertical: true)
             }
             .scaledPadding(.all, Theme.Space.md)
             .frame(minHeight: Theme.metric(64, scale))
@@ -582,3 +630,20 @@ private struct ProOwnedCard: View {
     PaywallView(store: .preview(access: .lifetime))
 }
 #endif
+
+/// "1 of 3 free flights": how much of the free plan the onboarding's answers would use.
+private struct FreeFlightsMeter: View {
+    var used: Int
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(0..<3, id: \.self) { i in
+                Capsule().fill(i < used ? Theme.onTime : Theme.pill).frame(width: 22, height: 6)
+            }
+            Text("\(used) of 3 free flights")
+                .scaledFont(13, weight: .semibold)
+                .foregroundStyle(Theme.secondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
