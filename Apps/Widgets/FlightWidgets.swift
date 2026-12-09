@@ -78,7 +78,8 @@ struct NextFlightEntryView: View {
             case .accessoryRectangular: NextFlightRectangularView(next)
             case .accessoryCircular: NextFlightCircularView(next)
             case .accessoryInline: NextFlightInlineView(next)
-            default: NextFlightSmallView(next)
+            // Widget A "Ring" (FL-32); NextFlightSmallView stays for its snapshot test.
+            default: NextFlightRingView(next)
             }
         } else {
             FlightWidgetEmptyView(family.emptySize)
