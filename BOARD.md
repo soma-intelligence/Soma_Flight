@@ -5,7 +5,7 @@
 
 ## Doing
 - FL-1 P1 Soumission App Store de la build 2026112501 `since:2026-11-25`
-  Reste : version 1.0 pointe sur la build 202612062130 (champ mot de passe démo, achat Pro) depuis le 2026-12-06 ; les 3 produits Pro sont dans le brouillon de soumission fd1143f7. Reste : Quentin filme sur iPhone (build 202612062130 depuis TestFlight) : lancement, Sign in with Apple, connexion compte démo appreview@somalabs.me, recherche et suivi d'un vol, achat Pro en sandbox, Réglages > Compte > Supprimer le compte. Puis joindre la vidéo, répondre dans le fil 0dba62d3, annuler la soumission 7a9f2ec5, mettre la version dans fd1143f7 et soumettre. Sauvegarder la clé Apple 68N9G278PF (.p8) dans OnePass.
+  Reste : Build 202612112300 envoyée le 2026-12-11 (FL-31 à FL-35 inclus, depuis main 30d362a2) : la sélectionner pour la version 1.0 une fois traitée. Reste : Quentin filme sur iPhone avec cette build (TestFlight) : lancement, Sign in with Apple, connexion compte démo, recherche et suivi d'un vol, achat Pro en sandbox, Réglages > Supprimer le compte. Puis joindre la vidéo, répondre dans le fil 0dba62d3, annuler la soumission 7a9f2ec5, mettre la version dans fd1143f7 et soumettre. Sauvegarder la clé Apple 68N9G278PF (.p8) dans OnePass.
 - FL-2 P2 Version web (Apps/Web) : premier jet à finir `since:2026-11-11`
   Reste : 30 commits locaux non poussés, rien déployé. Vérifier la connexion email réelle, le décodage du 503 de flight-lookup, les tests Deno des fonctions enveloppées.
 - FL-11 P1 Compte démo pour la review Apple `since:2026-11-27`
@@ -20,7 +20,7 @@
 - FL-32 P1 Onboarding v2 + Live Activity animée (maquette motion-onboarding/flight validée) `since:2026-12-08`
   Reste : Quentin réécrit la note du fondateur (DRAFT dans FounderPostcard.swift); essai sur un vrai iPhone (simulateur iPhone absent, testé sur iPhone Duo fermé)
 - FL-33 P0 Correctifs P0 S1, S2, B2 (suppression Passeport, Annuler après arrière-plan, objectif de statut) `since:2026-12-11`
-  Reste : Commité 8ad4b71d. Reste : capture du dialogue B2 sur simulateur, nouvelle build.
+  Reste : Commité 8ad4b71d, dans la build 202612112300. Reste : capture du dialogue B2 sur simulateur.
 - FL-34 P2 Réglages minimalistes : icônes dans une page, export en un menu `since:2026-12-11`
   Reste : Commité 1d9325cf. Reste : essai sur simulateur (Pro, Documents, Calendrier visibles).
 - FL-35 P2 iPhone Duo plié : onglets en colonne sur le côté `since:2026-12-11`
