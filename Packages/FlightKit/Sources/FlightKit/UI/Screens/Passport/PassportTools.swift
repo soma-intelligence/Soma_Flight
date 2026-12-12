@@ -21,6 +21,8 @@ struct StatusProgramEditor: View {
     @State private var period: StatusProgram.Period = .calendarYear
     @State private var segments = ""
     @State private var distance = ""
+    /// Delete Status Goal was tapped: the dialog asks before the goal goes (B2).
+    @State private var confirmingDelete = false
 
     init(store: StatusPrograms, program: StatusProgram? = nil, unit: DistanceUnit) {
         self.store = store; self.program = program; self.unit = unit
@@ -85,10 +87,13 @@ struct StatusProgramEditor: View {
                 }
                 if let program {
                     Section {
-                        Button("Delete Status Goal", role: .destructive) {
-                            store.remove(program.id)
-                            dismiss()
-                        }
+                        Button("Delete Status Goal", role: .destructive) { confirmingDelete = true }
+                            .confirmDestructive(isPresented: $confirmingDelete, title: "Delete this status goal?",
+                                                message: "Its name, airlines and goals go too. This can't be undone.",
+                                                actionTitle: "Delete Status Goal") {
+                                store.remove(program.id)
+                                dismiss()
+                            }
                     }
                 }
             }

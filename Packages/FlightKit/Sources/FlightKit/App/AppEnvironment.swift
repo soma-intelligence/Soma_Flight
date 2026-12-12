@@ -242,6 +242,7 @@ public struct AppEnvironment: Sendable {
         var env = try await fake(pastLimit: limit, empty: arguments.contains("-fakeEmpty"))
         env.fixedConnectivity = !arguments.contains("-fakeOffline")
         if arguments.contains("-fakeConnection") { await env.addFakeConnection() }
+        if arguments.contains("-fakeLanded") { await env.addFakeLanded() }
         env.planSync = FakePlanSyncService()
         // The Airports screens as a backend without a board provider shows them.
         if arguments.contains("-fakeNoProvider") { env.airportOverview = FakeAirportOverviewService(live: false) }

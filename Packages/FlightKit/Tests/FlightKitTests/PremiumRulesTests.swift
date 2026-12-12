@@ -44,6 +44,36 @@ import Testing
         #expect(!home.passport.hidden.contains(f.id))
     }
 
+    /// FL-33, S1: a followed flight that landed but is not archived yet shows in the Passport; deleting it
+    /// there unfollows it with Undo instead of doing nothing.
+    @Test func aLandedRowDeletesByUnfollowingWithUndo() async throws {
+        let home = try await Self.home(window: .seconds(30))
+        await home.myFlights.load()
+        home.passport.showLanded(home.myFlights.flights, now: .distantFuture)
+        let f = try #require(home.passport.allFlights.first { home.passport.flight($0.id) == nil })
+        home.deletePastFlightWithUndo(f)
+        #expect(!home.passport.allFlights.contains { $0.id == f.id })
+        #expect(home.isUnfollowPending(f.id))
+        #expect(home.toast?.hasPrefix("Deleted") == true)
+        #expect(home.toastAction?.title == "Undo")
+        home.runToastAction()
+        await eventually { home.passport.allFlights.contains { $0.id == f.id } }
+        #expect(home.passport.allFlights.contains { $0.id == f.id })
+        #expect(home.myFlights.flights.contains { $0.id == f.id })
+    }
+
+    /// FL-33, S2: going to the background sends the waiting delete, so its Undo toast closes with it.
+    @Test func backgroundCommitClosesTheUndoToast() async throws {
+        let home = try await Self.home(window: .seconds(30))
+        let f = try #require(home.passport.allFlights.first)
+        home.deletePastFlightWithUndo(f)
+        #expect(home.toastAction?.title == "Undo")
+        await home.commitPendingUnfollows()
+        #expect(home.toast == nil)
+        #expect(home.toastAction == nil)
+        #expect(!home.isDeletePending(f.id))
+    }
+
     @Test func toastsPlayOneFeedbackByWeight() {
         let undo = ToastAction("Undo") {}
         #expect(ToastSlot.feedback(shown: nil, isError: false, action: nil) == nil)

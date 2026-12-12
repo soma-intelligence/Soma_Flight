@@ -1402,6 +1402,26 @@
         }
       }
     },
+    "Delete this status goal?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cet objectif de statut ?"
+          }
+        }
+      }
+    },
+    "Its name, airlines and goals go too. This can't be undone.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son nom, ses compagnies et ses objectifs partent aussi. Action irréversible."
+          }
+        }
+      }
+    },
     "answers": {
       "localizations": {
         "fr": {

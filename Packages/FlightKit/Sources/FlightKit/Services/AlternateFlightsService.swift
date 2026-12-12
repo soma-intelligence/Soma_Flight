@@ -138,5 +138,24 @@ extension AppEnvironment {
         await fake.push(onward)
         try? await fake.follow(onward.id, notify: true)
     }
+
+    /// `-fakeLanded`: a followed flight that landed yesterday and is not archived yet, so the Passport
+    /// shows it as a landed row (FL-33, S1). Fakes only.
+    func addFakeLanded() async {
+        guard let fake = flights as? FakeFlightService,
+              let any = try? await fake.followed().first else { return }
+        let landed = Date.now.addingTimeInterval(-20 * 3600)
+        let out = landed.addingTimeInterval(-(11 * 3600 + 5 * 60))
+        let flight = Flight(id: UUID(uuidString: "6f1c7d7e-0000-4000-8000-000000000338")!,
+                            providerId: "AFR338-fake-landed", ident: "AF338", operator: "AFR",
+                            originIcao: "LFPG", originIata: "CDG", destinationIcao: "KBOS", destinationIata: "BOS",
+                            scheduledOut: out, scheduledIn: landed,
+                            estimatedOut: out, estimatedIn: landed,
+                            actualOut: out.addingTimeInterval(9 * 60), actualIn: landed.addingTimeInterval(4 * 60),
+                            gateOrigin: "K41", terminalOrigin: "2E", aircraftType: "A359",
+                            status: .arrived, updatedAt: any.updatedAt)
+        await fake.push(flight)
+        try? await fake.follow(flight.id, notify: false)
+    }
     #endif
 }

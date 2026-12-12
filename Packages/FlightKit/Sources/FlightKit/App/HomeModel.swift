@@ -810,11 +810,16 @@ public final class HomeModel {
     /// flight back with an error toast whose Retry tries again. A second call for the same flight while one
     /// waits or runs does nothing (E15).
     public func unfollowWithUndo(_ flight: Flight) {
+        unfollowWithUndo(flight, toast: String(localized: "Removed \(Format.ident(flight.ident))", bundle: .main))
+    }
+
+    /// `unfollowWithUndo(_:)` with the toast's words; the flight also leaves the Passport's landed rows.
+    private func unfollowWithUndo(_ flight: Flight, toast: String) {
         let id = flight.id
         guard pendingUnfollows[id] == nil, !myFlights.unfollowing.contains(id), myFlights.contains(id) else { return }
         myFlights.hide(id)
-        let ident = Format.ident(flight.ident)
-        showToast(String(localized: "Removed \(ident)", bundle: .main), action: ToastAction("Undo") { [weak self] in self?.undoUnfollow(id) })
+        passport.hide(id)
+        showToast(toast, action: ToastAction("Undo") { [weak self] in self?.undoUnfollow(id) })
         let sleep = toastSleep, store = myFlights
         pendingUnfollows[id] = Task { [weak self] in
             do { try await sleep(Self.undoWindow) } catch { return }
@@ -831,6 +836,7 @@ public final class HomeModel {
         guard let task = pendingUnfollows.removeValue(forKey: id) else { return }
         task.cancel()
         myFlights.unhide(id)
+        passport.unhide(id)
         if toastAction != nil { dismissToast() }
     }
 
@@ -839,6 +845,8 @@ public final class HomeModel {
     public func commitPendingUnfollows() async {
         let waiting = pendingUnfollows
         pendingUnfollows = [:]
+        // S2: once sent, Undo can no longer bring anything back, so its toast goes too.
+        if !waiting.isEmpty || !pendingDeletes.isEmpty { dismissUndoToast() }
         for (id, task) in waiting {
             task.cancel()
             if let flight = myFlights.flight(id) { await commitUnfollow(flight, in: myFlights) }
@@ -848,6 +856,15 @@ public final class HomeModel {
         for (id, task) in deletes {
             task.cancel()
             if let flight = passport.flight(id) { await commitDelete(flight, in: passport) }
+        }
+    }
+
+    /// Closes the toast on show, and the one waiting for the search sheet, when its button is Undo.
+    private func dismissUndoToast() {
+        if toastAction?.title == "Undo" { dismissToast() }
+        if pendingAction?.title == "Undo" {
+            pendingToast = nil
+            pendingAction = nil
         }
     }
 
@@ -863,6 +880,11 @@ public final class HomeModel {
     /// flight's journal photos, told. A refused delete puts it back with an error toast and Retry.
     public func deletePastFlightWithUndo(_ flight: PastFlight) {
         let id = flight.id
+        // S1: a followed flight that landed but is not archived yet is no history row: deleting it from the
+        // Passport unfollows it, with the same Undo.
+        if passport.flight(id) == nil, let followed = myFlights.flight(id) {
+            return unfollowWithUndo(followed, toast: String(localized: "Deleted \(Self.pastName(flight))", bundle: .main))
+        }
         guard pendingDeletes[id] == nil, passport.flight(id) != nil else { return }
         passport.hide(id)
         showToast(String(localized: "Deleted \(Self.pastName(flight))", bundle: .main), action: ToastAction("Undo") { [weak self] in
@@ -907,6 +929,7 @@ public final class HomeModel {
         guard store === myFlights else { return }
         guard let error = await store.unfollow(flight) else { return }
         store.unhide(flight.id)
+        passport.unhide(flight.id)
         store.clearActionError()
         let ident = Format.ident(flight.ident)
         if error.needsSignIn {
