@@ -5,16 +5,11 @@
 
 ## Doing
 - FL-1 P1 Soumission App Store de la build 2026112501 `since:2026-11-25`
-  Reste : Build 202612112300 envoyée le 2026-12-11 (FL-31 à FL-35 inclus, depuis main 30d362a2) : la sélectionner pour la version 1.0 une fois traitée. Reste : Quentin filme sur iPhone avec cette build (TestFlight) : lancement, Sign in with Apple, connexion compte démo, recherche et suivi d'un vol, achat Pro en sandbox, Réglages > Supprimer le compte. Puis joindre la vidéo, répondre dans le fil 0dba62d3, annuler la soumission 7a9f2ec5, mettre la version dans fd1143f7 et soumettre. Sauvegarder la clé Apple 68N9G278PF (.p8) dans OnePass.
+  Reste : Build 202612112300 attachée à la version 1.0 le 2026-12-12, compte démo et mot de passe dans la fiche de review. Reste : Paid Apps Agreement (FL-30), puis attacher les 3 produits Pro à la version. Quentin filme sur iPhone avec cette build (TestFlight) : lancement, Sign in with Apple, connexion compte démo, recherche et suivi d'un vol, achat Pro en sandbox, Réglages > Supprimer le compte. Puis joindre la vidéo, répondre dans le fil 0dba62d3, annuler la soumission 7a9f2ec5, mettre la version dans fd1143f7 et soumettre. Sauvegarder la clé Apple 68N9G278PF (.p8) dans OnePass.
 - FL-2 P2 Version web (Apps/Web) : premier jet à finir `since:2026-11-11`
   Reste : Commits poussés sur main, rien déployé. Vérifier la connexion email réelle, le décodage du 503 de flight-lookup, les tests Deno des fonctions enveloppées.
-- FL-11 P1 Compte démo pour la review Apple `since:2026-11-27`
-  Compte email avec quelques vols suivis, à mettre dans les notes de review.
-  Reste : Compte appreview@somalabs.me prêt en prod (mot de passe vérifié, suit UA1, BA286, DL1 depuis le 2026-12-12 ; ils auront atterri au moment de la review, l'app les montre en vols passés). Notes de review à jour dans listing.md. Reste : cocher Sign-in required et remplir identifiant et mot de passe dans App Store Connect (bloqué par l'accord Apple, voir FL-30).
 - FL-29 P2 Live Activity + Dynamic Island redesign (carte du trajet, progression sur le bord) `since:2026-12-02`
   Reste : Commité 61f66e49. Reste : test sur iPhone physique (hauteur de l'île), champs ceinture bagages et embarquement côté push-sender.
-- FL-30 P2 Règles app premium (vidéo 8 règles) `since:2026-12-06`
-  Reste : Bloqué côté App Store Connect le 2026-12-12 : l'API répond FORBIDDEN.REQUIRED_AGREEMENTS_MISSING_OR_EXPIRED, un accord est à accepter par le titulaire du compte (Business > Agreements, voir FL-3). Ensuite : 3 produits (me.somalabs.flight.pro.monthly 3,99, .annual 34,99 avec essai 1 semaine, .lifetime 149,99, groupe Soma Flight Pro), période de grâce, URL notifications v2 (https://qhzglupzzrnixfvkepze.supabase.co/functions/v1/appstore-notifications). Faisable par l'API une fois l'accord signé.
 - FL-31 P1 Revue premium complète de l'app (checklist, 2026-12-06) `since:2026-12-06`
   Reste : Corrigés et commités : S3, B1, F4, S4 (S14 S15 S16), F14, B20, X17, P-05, P-01 (0a4a2d41), S1 S2 B2 (8ad4b71d, FL-33). Tout est dans la build 202612112300. Restent : P-02 (grâce + URL notifications dans ASC), P-03, P-04, P-06, P-07 ; listing.md à pousser vers ASC ; passe visuelle simulateur
 - FL-32 P1 Onboarding v2 + Live Activity animée (maquette motion-onboarding/flight validée) `since:2026-12-08`
@@ -45,6 +40,9 @@
   Question : lire les conditions commerciales, souscrire le niveau Standard, poser AEROAPI_KEY dans Supabase, puis dire quand basculer SCHEDULES_ENABLED et BOARD_PROVIDER. Sans clé, horaires et prévisions restent sur fausses données.
   Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
   Bloqué : aucune commande de test ; commits sur la branche nightboard/FL-6-20261212
+- FL-30 P2 Règles app premium (vidéo 8 règles) `since:2026-12-06`
+  Reste : État ASC vérifié le 2026-12-12 : groupe Soma Flight Pro, monthly 3,99, annual 34,99 avec essai 1 semaine, lifetime 149,99 créés avec traductions EN/FR, captures de review, 175 pays ; période de grâce 16 jours (prod et sandbox) ; URL notifications v2 en prod et sandbox. Les 3 produits restent en Missing Metadata car l'accord Paid Apps n'est pas signé (seul Free Apps est en vigueur). Reste : Quentin met à jour l'entité légale (Business > Edit Legal Entity), signe le Paid Apps Agreement, remplit banque et fiscalité ; puis attacher les 3 produits à la version 1.0 avant de soumettre. Issuer ID du compte : c683b295-0dd1-44d5-a125-3f3e4db43c12 (la clé 8SF7458LGH n'a que le rôle Developer).
+  Bloqué : signer le Paid Apps Agreement dans App Store Connect (entité légale, banque, fiscalité). Sans lui, pas d'achat Pro, même en sandbox.
 
 ## Todo
 - FL-10 P1 Vérifications sur appareil réel
@@ -68,6 +66,8 @@
   Question ouverte : pour le propriétaire seulement ou pour tous les utilisateurs.
 
 ## Done
+- FL-11 P1 Compte démo pour la review Apple `since:2026-11-27` `done:2026-12-12`
+  Compte email avec quelques vols suivis, à mettre dans les notes de review.
 - FL-4 P1 Pages vie privée et support en 404 `done:2026-12-11`
   Question : débloquer le déploiement Vercel de somalabs.me (Git deploys bloqués), puis fusionner les PR landing /legal/soma-flight-privacy et /support. Les deux URLs sont obligatoires dans App Store Connect.
   Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
