@@ -44,6 +44,10 @@ public struct SettingsView: View {
     @State private var showingCalendar = false
     @State private var showingDocuments = false
     @State private var showingUnits = false
+    @State private var showingAppIcon = false
+    /// The first card shows its first rows only until "Show all" (as Karla Health's Settings do).
+    @State private var showsAllPreferences = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The Profil, opened from the account row.
     @State private var showingProfile = false
     /// Travel Documents pushed over the Profil sheet (the Mac).
@@ -193,7 +197,7 @@ public struct SettingsView: View {
 
     #if os(iOS)
     /// A page of Settings opened over the list.
-    enum Page: Hashable { case profile, units, notifications, calendar, documents, acknowledgements }
+    enum Page: Hashable { case profile, units, appIcon, notifications, calendar, documents, acknowledgements }
 
     /// The pages that draw their own modal header, so their card adds no X of its own.
     static let pagesWithHeader: Set<Page> = [.profile, .documents]
@@ -202,6 +206,7 @@ public struct SettingsView: View {
     var openPages: [Page] {
         if showingProfile { showingDocuments ? [.profile, .documents] : [.profile] }
         else if showingUnits { [.units] }
+        else if showingAppIcon { [.appIcon] }
         else if showingNotifications { [.notifications] }
         else if showingCalendar { [.calendar] }
         else if showingDocuments { [.documents] }
@@ -213,7 +218,7 @@ public struct SettingsView: View {
     private func closePage() {
         if showingProfile, showingDocuments { showingDocuments = false; return }
         showingProfile = false
-        showingUnits = false; showingNotifications = false; showingCalendar = false; showingDocuments = false
+        showingUnits = false; showingAppIcon = false; showingNotifications = false; showingCalendar = false; showingDocuments = false
         showingAcknowledgements = false
     }
 
@@ -221,6 +226,7 @@ public struct SettingsView: View {
         switch page {
         case .profile: profilePage(onDocuments: documents == nil ? nil : { showingDocuments = true }, onClose: closePage)
         case .units: UnitsSettingsView(units: $units)
+        case .appIcon: if let appIcon { AppIconSettingsView(model: appIcon, scrolls: scrolls) }
         case .notifications: if let notifications { NotificationSettingsView(store: notifications) }
         case .calendar: if let calendar { CalendarSettingsView(sync: calendar) }
         case .documents: if let documents { TravelDocumentsView(store: documents, onClose: closePage) }
@@ -255,54 +261,33 @@ public struct SettingsView: View {
                     .scaledPadding(.horizontal, 16)
                     .scaledPadding(.bottom, 12)
             }
+            // The Soma apps' Settings (Karla Health first): the account centred, round shortcuts to what is
+            // the traveller's own, then short cards with no titles and a way to show the rest.
             SettingsHero(session: session.session, profile: profile, onSignIn: onSignIn, onProfile: { showingProfile = true })
+            SettingsShortcuts(items: shortcuts, history: history)
+                .scaledPadding(.top, 20)
 
             ProSettingsSection()
-            if let appIcon {
-                SettingsSection("App Icon") {
-                    AppIconPicker(model: appIcon, scrolls: scrolls)
-                }
-            }
             if profile?.owner == nil, let friends {
                 SettingsSection("Profile") { ProfileRows(store: friends) }
             }
-            SettingsSection("Units") {
-                SettingsRow(icon: "ruler.fill", title: "Distance and Time", subtitle: unitsSummary,
-                            tint: SettingsStyle.teal, last: true, action: { showingUnits = true }) { RowChevron() }
-            }
-            SettingsSection("Alerts and Travel") {
-                SettingsRow(icon: "bell.badge.fill", title: "Notifications", tint: SettingsStyle.red,
-                            action: notifications == nil ? openNotificationSettings : { showingNotifications = true }) {
-                    RowChevron()
-                }
-                if calendar != nil {
-                    SettingsRow(icon: "calendar", title: "Calendar", tint: SettingsStyle.orange,
-                                action: { showingCalendar = true }) { RowChevron() }
-                }
-                if documents != nil {
-                    SettingsRow(icon: "person.text.rectangle.fill", title: "Travel Documents", tint: SettingsStyle.blue,
-                                action: { showingDocuments = true }) { RowChevron() }
-                }
-                SettingsRow(icon: "checkmark.shield.fill", title: "TSA PreCheck", tint: SettingsStyle.green, last: true) {
-                    Toggle("TSA PreCheck", isOn: $precheck).labelsHidden().tint(Theme.accent)
-                }
-                .accessibilityElement(children: .combine)
-            }
+            preferencesCard
             // Keyed by the history: a new account's store starts the section over, with that account's goals.
             if let travelTools { TravelToolsSection(source: travelTools).id(ObjectIdentifier(travelTools.store)) }
-            if let history {
-                SettingsSection("Your Data") {
-                    ExportRow(icon: "curlybraces", title: "Export History as JSON", tint: SettingsStyle.slate, format: .json,
-                              history: history)
-                    ExportRow(icon: "tablecells.fill", title: "Export History as CSV", tint: SettingsStyle.green, format: .csv,
-                              history: history, last: true)
-                }
+            SettingsSection {
+                SettingsRow(icon: "lightbulb.fill", title: SuggestFeatureSheet.title, tone: .neutral, tint: SettingsStyle.orange,
+                            action: { suggesting = true }) { RowChevron() }
+                    .accessibilityHint("Opens a form to send us your idea")
+                SettingsRow(icon: "hand.raised.fill", title: "Privacy Policy", tone: .neutral, tint: SettingsStyle.blue,
+                            action: { openURL(Self.privacyURL) }) { RowLink() }
+                SettingsRow(icon: "doc.text.fill", title: "Acknowledgements", tone: .neutral, last: true,
+                            action: { showingAcknowledgements = true }) { RowChevron() }
             }
             if session.session != nil {
-                SettingsSection("Account") {
+                SettingsSection {
                     SettingsRow(icon: "rectangle.portrait.and.arrow.right", title: "Sign Out", tone: .neutral,
                                 last: onDeleteAccount == nil, action: { confirming = .signOut }) { EmptyView() }
-                    if onDeleteAccount != nil, session.session != nil {
+                    if onDeleteAccount != nil {
                         SettingsRow(icon: "trash.fill", title: "Delete Account", tone: .destructive, last: true,
                                     action: deleting ? nil : { confirming = .deleteAccount }) {
                             if deleting {
@@ -313,17 +298,6 @@ public struct SettingsView: View {
                         }
                     }
                 }
-            }
-            SettingsSection("Privacy and Support") {
-                SettingsRow(icon: "hand.raised.fill", title: "Privacy Policy", tone: .neutral, tint: SettingsStyle.blue,
-                            action: { openURL(Self.privacyURL) }) { RowLink() }
-                SettingsRow(icon: "questionmark.circle.fill", title: "Help and Feedback", tone: .neutral, tint: SettingsStyle.purple,
-                            action: { openURL(Self.supportURL) }) { RowLink() }
-                SettingsRow(icon: "lightbulb.fill", title: SuggestFeatureSheet.title, tone: .neutral, tint: SettingsStyle.orange,
-                            action: { suggesting = true }) { RowChevron() }
-                    .accessibilityHint("Opens a form to send us your idea")
-                SettingsRow(icon: "doc.text.fill", title: "Acknowledgements", tone: .neutral, last: true,
-                            action: { showingAcknowledgements = true }) { RowChevron() }
             }
             VStack(spacing: 2) {
                 Text("Soma Flight is open source (AGPL-3.0)")
@@ -382,6 +356,15 @@ public struct SettingsView: View {
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showingUnits = false } } }
             }
             .frame(minWidth: 420, minHeight: 420)
+        }
+        .sheet(isPresented: $showingAppIcon) {
+            if let appIcon {
+                NavigationStack {
+                    AppIconSettingsView(model: appIcon, scrolls: scrolls)
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showingAppIcon = false } } }
+                }
+                .frame(minWidth: 420, minHeight: 520)
+            }
         }
         .sheet(isPresented: $showingAcknowledgements) {
             AcknowledgementsView(onDone: { showingAcknowledgements = false })
@@ -447,6 +430,91 @@ public struct SettingsView: View {
             deleting = false
             if !deleted { deleteFailure = session.error ?? .providerUnavailable }
         }
+    }
+
+    /// How the app behaves: the first four rows, the rest behind "Show all", in place.
+    private var preferencesCard: some View {
+        var rows: [PreferenceRow] = []
+        if appIcon != nil { rows.append(.appIcon) }
+        rows += [.distance, .clock, .notifications]
+        if calendar != nil { rows.append(.calendar) }
+        rows.append(.precheck)
+        // One row behind "Show all" would take as much room as the row itself: then all of them show.
+        let folds = !showsAllPreferences && rows.count > Self.preferencesShown + 1
+        let shown = folds ? Array(rows.prefix(Self.preferencesShown)) : rows
+        let hidden = rows.count - shown.count
+        return SettingsSection {
+            ForEach(shown, id: \.self) { row in
+                preferenceRow(row, last: hidden == 0 && row == shown.last)
+            }
+            if hidden > 0 {
+                Button {
+                    withAnimation(reduceMotion ? nil : .smooth) { showsAllPreferences = true }
+                } label: {
+                    Text(UIText.localized("Show all") + " \(rows.count)")
+                        .scaledFont(17)
+                        .foregroundStyle(Theme.accent)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .scaledPadding(.horizontal, 16)
+                        .frame(minHeight: Theme.metric(48, scale))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(SettingsRowStyle())
+            }
+        }
+    }
+
+    @Environment(\.metricsScale) private var scale
+    /// Rows the first card shows before "Show all".
+    static let preferencesShown = 4
+
+    enum PreferenceRow: Hashable { case appIcon, distance, clock, notifications, calendar, precheck }
+
+    @ViewBuilder private func preferenceRow(_ row: PreferenceRow, last: Bool) -> some View {
+        switch row {
+        case .appIcon:
+            if let appIcon { AppIconRow(model: appIcon, last: last) { showingAppIcon = true } }
+        case .distance:
+            SettingsMenuRow(icon: "ruler.fill", title: "Distance", tint: SettingsStyle.teal, last: last,
+                            value: units.distance == .km ? "Kilometers" : "Miles") {
+                Picker("Distance", selection: $units.distance) {
+                    Text("Kilometers").tag(DistanceUnit.km)
+                    Text("Miles").tag(DistanceUnit.mi)
+                }
+            }
+        case .clock:
+            SettingsMenuRow(icon: "clock.fill", title: "Time", tint: SettingsStyle.blue, last: last,
+                            value: units.clock == .h24 ? "24-Hour" : "12-Hour") {
+                Picker("Time", selection: $units.clock) {
+                    Text("24-Hour").tag(TimeStyle.h24)
+                    Text("12-Hour").tag(TimeStyle.h12)
+                }
+            }
+        case .notifications:
+            SettingsRow(icon: "bell.badge.fill", title: "Notifications", tint: SettingsStyle.red, last: last,
+                        action: notifications == nil ? openNotificationSettings : { showingNotifications = true }) {
+                RowChevron()
+            }
+        case .calendar:
+            SettingsRow(icon: "calendar", title: "Calendar", tint: SettingsStyle.orange, last: last,
+                        action: { showingCalendar = true }) { RowChevron() }
+        case .precheck:
+            SettingsRow(icon: "checkmark.shield.fill", title: "TSA PreCheck", tint: SettingsStyle.green, last: last) {
+                Toggle("TSA PreCheck", isOn: $precheck).labelsHidden().tint(Theme.accent)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// The round shortcuts under the account: the traveller's own things, none repeated as a row.
+    private var shortcuts: [SettingsShortcuts.Item] {
+        var items: [SettingsShortcuts.Item] = []
+        if documents != nil {
+            items.append(.init(title: "Documents", symbol: "person.text.rectangle.fill") { showingDocuments = true })
+        }
+        if history != nil { items.append(.export) }
+        items.append(.init(title: "Help", symbol: "questionmark.circle.fill") { openURL(Self.supportURL) })
+        return items
     }
 
     /// "Kilometers · 24-Hour".
@@ -517,7 +585,6 @@ struct SettingsHero: View {
     var body: some View {
         let editable = session != nil && profile?.owner != nil
         let name = editable ? (profile?.displayName ?? "") : ""
-        let shape = RoundedRectangle(cornerRadius: Theme.metric(Theme.cardRadius, scale), style: .continuous)
         Group {
             if session == nil {
                 // Signed out (R6 board): the empty avatar and the line, then the one strong button.
@@ -536,47 +603,52 @@ struct SettingsHero: View {
                         .buttonStyle(.plain)
                         .accessibilityHint(UIText.localized("Sign in"))
                         .scaledPadding(.horizontal, 16)
-                        .scaledPadding(.bottom, 16)
+                        .scaledPadding(.top, 16)
                     }
                 }
             } else if let onProfile {
                 Button(action: onProfile) { card(name: name, opens: true) }
-                    .buttonStyle(SettingsRowStyle())
+                    .buttonStyle(.plain)
                     .accessibilityHint(UIText.localized("Shows your account and security"))
             } else {
                 card(name: name, opens: false)
             }
         }
-        .background(shape.fill(Theme.card))
-        .clipShape(shape)
         .scaledPadding(.horizontal, Theme.gutter)
-        .scaledPadding(.top, 4)
+        .scaledPadding(.top, 8)
         .accessibilityIdentifier("account.current")
     }
 
+    /// The account centred, as the Soma apps show it: the photo or initials, the name, one line under it.
+    /// A signed-in header opens the Profil; its chevron sits after the line.
     private func card(name: String, opens: Bool) -> some View {
-        HStack(spacing: 12) {
+        VStack(spacing: 0) {
             UserAvatar(photo: session != nil && profile?.owner != nil ? profile?.photo : nil,
                        name: name.isEmpty ? nil : name, id: profile?.owner ?? session?.userId,
-                       size: Theme.metric(48, scale))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(ui: title(name))
-                    .themeFont(.sectionTitle)
-                    .foregroundStyle(Theme.primary)
-                    // Wraps at large sizes instead of cutting the name (A12).
-                    .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
+                       size: Theme.metric(76, scale))
+            Text(ui: title(name))
+                .scaledFont(22, weight: .bold)
+                .foregroundStyle(Theme.primary)
+                // Wraps at large sizes instead of cutting the name (A12).
+                .lineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
+                .scaledPadding(.top, 12)
+            HStack(spacing: 4) {
                 Text(ui: detail)
-                    .themeFont(.label)
-                    .foregroundStyle(Theme.secondary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
+                if opens {
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .accessibilityHidden(true)
+                }
             }
-            Spacer(minLength: 8)
-            if opens { RowChevron() }
+            .themeFont(.label)
+            .foregroundStyle(Theme.secondary)
+            .scaledPadding(.top, 3)
         }
-        .multilineTextAlignment(.leading)
-        .scaledPadding(.all, 16)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -737,6 +809,95 @@ struct ExportRow: View {
         .buttonStyle(.plain)
         .accessibilityLabel(title)
         .accessibilityHint("Opens the share sheet")
+    }
+}
+
+/// A row whose value opens a menu in place (Soma News' Settings): the title, the value in grey and the
+/// up-and-down chevrons, no page to open.
+struct SettingsMenuRow<Choices: View>: View {
+    var icon: String
+    var title: String
+    var tint: Color
+    var last = false
+    var value: String
+    @ViewBuilder var choices: Choices
+
+    var body: some View {
+        Menu { choices } label: {
+            SettingsRow(icon: icon, title: title, tint: tint, last: last) {
+                HStack(spacing: 4) {
+                    Text(ui: value).foregroundStyle(Theme.secondary)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.secondary)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(UIText.localized(title))
+        .accessibilityValue(UIText.localized(value))
+    }
+}
+
+/// The round shortcuts under the account (Karla Health's Settings): a symbol on a disc, its name under it.
+struct SettingsShortcuts: View {
+    struct Item: Identifiable {
+        var title: String
+        var symbol: String
+        /// nil: the history export, a menu of the two formats.
+        var action: (() -> Void)?
+        var id: String { title }
+
+        init(title: String, symbol: String, action: (() -> Void)?) {
+            self.title = title; self.symbol = symbol; self.action = action
+        }
+
+        static var export: Item { Item(title: "Export", symbol: "square.and.arrow.up", action: nil) }
+    }
+
+    var items: [Item]
+    var history: (any HistoryService)?
+    @Environment(\.metricsScale) private var scale
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Theme.metric(28, scale)) {
+            ForEach(items) { item in
+                if item.action == nil, let history {
+                    Menu {
+                        ForEach([ExportFormat.json, .csv], id: \.self) { format in
+                            ShareLink(item: HistoryExport(format: format, history: history),
+                                      preview: SharePreview(HistoryExport.fileName(for: format, on: .now))) {
+                                Label(format == .json ? "JSON" : "CSV (Excel, Numbers)",
+                                      systemImage: format == .json ? "curlybraces" : "tablecells")
+                            }
+                        }
+                    } label: { disc(item) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Choose JSON or CSV, then share the file")
+                } else if let action = item.action {
+                    Button(action: action) { disc(item) }.buttonStyle(.plain)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func disc(_ item: Item) -> some View {
+        VStack(spacing: Theme.metric(8, scale)) {
+            Image(systemName: item.symbol)
+                .font(.system(size: Theme.metric(22, scale), weight: .medium))
+                .foregroundStyle(Theme.accent)
+                .frame(width: Theme.metric(56, scale), height: Theme.metric(56, scale))
+                .background(Circle().fill(Theme.card))
+            Text(ui: item.title)
+                .scaledFont(13, weight: .medium)
+                .foregroundStyle(Theme.primary)
+        }
+        .frame(minWidth: Theme.metric(64, scale))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }
 

@@ -4,7 +4,7 @@ import SwiftUI
 import Testing
 @testable import FlightKit
 
-/// Settings as the phone shows it, signed in with a profile, the App Icon picker and every row, dark and light,
+/// Settings as the phone shows it, signed in with a profile, the App Icon row and every row (the picker on its own page), dark and light,
 /// into docs/screens/screens/settings-<scheme>.png; then its Notifications page and the signed-out head.
 ///
 ///     SNAPSHOTS=1 swift test --package-path Packages/FlightKit --filter settingsScreens
@@ -23,6 +23,9 @@ extension ComponentSnapshotTests {
                 SettingsView(session: session, units: .constant(Units()), history: FakeHistoryService(),
                              onDeleteAccount: { _ in true }, notifications: notifications, profile: profile,
                              scrolls: false, dataNote: false, iconModel: icons)
+            }
+            try render("settings-app-icon-\(scheme)", to: Self.screensDir, light: light) {
+                AppIconSettingsView(model: icons, scrolls: false)
             }
             try render("settings-notifications-\(scheme)", to: Self.screensDir, light: light) {
                 NotificationSettingsView(store: notifications, onDone: nil, scrolls: false)

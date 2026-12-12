@@ -1402,6 +1402,26 @@
         }
       }
     },
+    "CSV (Excel, Numbers)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV (Excel, Numbers)"
+          }
+        }
+      }
+    },
+    "Choose JSON or CSV, then share the file": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis JSON ou CSV, puis partage le fichier"
+          }
+        }
+      }
+    },
     "Delete this status goal?": {
       "localizations": {
         "fr": {
@@ -1412,12 +1432,122 @@
         }
       }
     },
+    "Documents": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documents"
+          }
+        }
+      }
+    },
+    "Export": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter"
+          }
+        }
+      }
+    },
+    "Export History": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter l'historique"
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Général"
+          }
+        }
+      }
+    },
+    "Help": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aide"
+          }
+        }
+      }
+    },
     "Its name, airlines and goals go too. This can't be undone.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Son nom, ses compagnies et ses objectifs partent aussi. Action irréversible."
+          }
+        }
+      }
+    },
+    "JSON": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSON"
+          }
+        }
+      }
+    },
+    "JSON or CSV": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSON ou CSV"
+          }
+        }
+      }
+    },
+    "Show all": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout afficher"
+          }
+        }
+      }
+    },
+    "Support": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assistance"
+          }
+        }
+      }
+    },
+    "The icon on your Home Screen. Auto follows Light and Dark Mode.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'icône sur ton écran d'accueil. Auto suit le mode clair ou sombre."
+          }
+        }
+      }
+    },
+    "Travel": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voyage"
           }
         }
       }
