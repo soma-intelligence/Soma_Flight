@@ -23,9 +23,6 @@
   Reste : Commité 1d9325cf. Reste : essai sur simulateur (Pro, Documents, Calendrier visibles).
 - FL-35 P2 iPhone Duo plié : onglets en colonne sur le côté `since:2026-12-11`
   Reste : Commité f8e25a74. Reste : vérifier sur le simulateur iPhone Duo plié (colonne visible, touches qui passent).
-- FL-3 P0 Accord développeur Apple et profils de provisioning `since:2026-12-12`
-  Question : le titulaire du compte (Chloé) accepte le Program License Agreement, puis création des App IDs me.somalabs.flight et .widgets (Sign in with Apple, push, App Group) et des profils iOS et Mac.
-  Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications
@@ -40,6 +37,10 @@
 - FL-33 P0 Correctifs P0 S1, S2, B2 (suppression Passeport, Annuler après arrière-plan, objectif de statut) `since:2026-12-11`
   Reste : Commité 8ad4b71d, dans la build 202612112300. Reste : capture du dialogue B2 sur simulateur.
   Bloqué : aucune commande de test ; commits sur la branche nightboard/FL-33-20261212
+- FL-3 P0 Accord développeur Apple et profils de provisioning `since:2026-12-12`
+  Question : le titulaire du compte (Chloé) accepte le Program License Agreement, puis création des App IDs me.somalabs.flight et .widgets (Sign in with Apple, push, App Group) et des profils iOS et Mac.
+  Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
+  Bloqué : aucune commande de test ; commits sur la branche nightboard/FL-3-20261212
 
 ## Todo
 - FL-10 P1 Vérifications sur appareil réel
