@@ -19,8 +19,6 @@
   Reste : Corrigés et commités : S3, B1, F4, S4 (S14 S15 S16), F14, B20, X17, P-05, P-01 (0a4a2d41), S1 S2 B2 (8ad4b71d, FL-33). Tout est dans la build 202612112300. Restent : P-02 (grâce + URL notifications dans ASC), P-03, P-04, P-06, P-07 ; listing.md à pousser vers ASC ; passe visuelle simulateur
 - FL-32 P1 Onboarding v2 + Live Activity animée (maquette motion-onboarding/flight validée) `since:2026-12-08`
   Reste : Quentin réécrit la note du fondateur (DRAFT dans FounderPostcard.swift); essai sur un vrai iPhone (simulateur iPhone absent, testé sur iPhone Duo fermé)
-- FL-33 P0 Correctifs P0 S1, S2, B2 (suppression Passeport, Annuler après arrière-plan, objectif de statut) `since:2026-12-11`
-  Reste : Commité 8ad4b71d, dans la build 202612112300. Reste : capture du dialogue B2 sur simulateur.
 - FL-34 P2 Réglages minimalistes : icônes dans une page, export en un menu `since:2026-12-11`
   Reste : Commité 1d9325cf. Reste : essai sur simulateur (Pro, Documents, Calendrier visibles).
 - FL-35 P2 iPhone Duo plié : onglets en colonne sur le côté `since:2026-12-11`
@@ -36,6 +34,9 @@
 - FL-27 P1 SMTP Supabase prod pour les liens de connexion email `since:2026-12-01`
   Sans SMTP configuré, Supabase n'envoie les liens de connexion qu'aux membres de l'org. Bloque la connexion par email pour les testeurs et la review.
   Bloqué : choisir un fournisseur d'emails (Resend conseillé, gratuit jusqu'à 3000 mails par mois), créer le compte, vérifier le domaine somalabs.me (DNS), puis me donner la clé SMTP. Aucun projet Supabase n'a de SMTP aujourd'hui.
+- FL-33 P0 Correctifs P0 S1, S2, B2 (suppression Passeport, Annuler après arrière-plan, objectif de statut) `since:2026-12-11`
+  Reste : Commité 8ad4b71d, dans la build 202612112300. Reste : capture du dialogue B2 sur simulateur.
+  Bloqué : aucune commande de test ; commits sur la branche nightboard/FL-33-20261212
 
 ## Todo
 - FL-10 P1 Vérifications sur appareil réel
