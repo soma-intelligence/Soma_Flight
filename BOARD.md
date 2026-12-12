@@ -23,6 +23,9 @@
   Reste : Commité 1d9325cf. Reste : essai sur simulateur (Pro, Documents, Calendrier visibles).
 - FL-35 P2 iPhone Duo plié : onglets en colonne sur le côté `since:2026-12-11`
   Reste : Commité f8e25a74. Reste : vérifier sur le simulateur iPhone Duo plié (colonne visible, touches qui passent).
+- FL-6 P0 Clé AeroAPI Standard et conditions B2C `since:2026-12-12`
+  Question : lire les conditions commerciales, souscrire le niveau Standard, poser AEROAPI_KEY dans Supabase, puis dire quand basculer SCHEDULES_ENABLED et BOARD_PROVIDER. Sans clé, horaires et prévisions restent sur fausses données.
+  Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications
@@ -53,9 +56,6 @@
   E14 (pushs backend sans date de péremption), phrases NOTAM et météo Rust encore en anglais, verre absent des snapshots macOS.
 - FL-15 P2 Couche proactive : connexion en danger et heure de départ
   Croiser retard entrant, temps de correspondance minimum et distance entre portes ; calcul de "leave now" avec trajet MapKit et attente sécurité.
-- FL-6 P0 Clé AeroAPI Standard et conditions B2C
-  Question : lire les conditions commerciales, souscrire le niveau Standard, poser AEROAPI_KEY dans Supabase, puis dire quand basculer SCHEDULES_ENABLED et BOARD_PROVIDER. Sans clé, horaires et prévisions restent sur fausses données.
-  Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
 - FL-28 P2 Connexion Google : fournisseur absent en prod, bouton masqué en Release `since:2026-12-01`
   Fournisseur pas activé dans Supabase prod. Décider : l'activer ou garder le bouton masqué. Google retiré des notes de review.
 
