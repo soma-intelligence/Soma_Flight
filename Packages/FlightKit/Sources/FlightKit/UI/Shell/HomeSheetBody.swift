@@ -12,6 +12,9 @@ public struct HomeSheetBody<Content: View, Toast: View>: View {
     var scrollSignals: [HomeTab: Int]
     var content: (HomeTab) -> Content
     var toast: Toast
+    /// False when the tab pill lives outside the sheet (the folded Duo's side rail): the list runs to the
+    /// sheet's foot and the toast floats there on its own.
+    var showsPill: Bool
     /// The pill's height above the sheet's bottom safe area, where the list is masked off.
     @State private var pillHeight = SheetGeometry.tabBarHeight
 
@@ -22,10 +25,10 @@ public struct HomeSheetBody<Content: View, Toast: View>: View {
     ///   - content: a tab's screen, its header first.
     ///   - toast: floats 12 pt over the pill.
     public init(tab: Binding<HomeTab>, onSearch: @escaping () -> Void, onReselect: (() -> Void)? = nil,
-                scrollSignals: [HomeTab: Int] = [:], @ViewBuilder content: @escaping (HomeTab) -> Content,
-                @ViewBuilder toast: () -> Toast) {
+                scrollSignals: [HomeTab: Int] = [:], showsPill: Bool = true,
+                @ViewBuilder content: @escaping (HomeTab) -> Content, @ViewBuilder toast: () -> Toast) {
         _tab = tab; self.onSearch = onSearch; self.onReselect = onReselect; self.scrollSignals = scrollSignals
-        self.content = content; self.toast = toast()
+        self.showsPill = showsPill; self.content = content; self.toast = toast()
     }
 
     /// One screen for the selected tab (snapshots, previews): the same view whatever the tab.
@@ -47,15 +50,19 @@ public struct HomeSheetBody<Content: View, Toast: View>: View {
                 .clipped()
                 // A long soft fade that starts above the pill and is gone by the pill's middle: the last rows
                 // melt into the sheet, nothing reads through the glass, and no edge shows.
-                .pillFade(pillHeight: pillHeight, reachesIntoInset: true)
+                .pillFade(pillHeight: showsPill ? pillHeight : 0, reachesIntoInset: showsPill)
                 .ignoresSafeArea(.container, edges: .bottom)
-            // The pill reaches 14 pt into the home indicator inset (34 pt on Face ID iPhones), so it sits
-            // 20 pt above the sheet's bottom edge as in the reference.
-            HomeTabPill(tab: $tab, bottom: -14, onSearch: onSearch, onReselect: onReselect)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pillHeight = $0 }
-                .overlay(alignment: .top) {
-                    toast.alignmentGuide(.top) { $0[.bottom] + 12 }
-                }
+            if showsPill {
+                // The pill reaches 14 pt into the home indicator inset (34 pt on Face ID iPhones), so it sits
+                // 20 pt above the sheet's bottom edge as in the reference.
+                HomeTabPill(tab: $tab, bottom: -14, onSearch: onSearch, onReselect: onReselect)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pillHeight = $0 }
+                    .overlay(alignment: .top) {
+                        toast.alignmentGuide(.top) { $0[.bottom] + 12 }
+                    }
+            } else {
+                toast.padding(.bottom, 12)
+            }
         }
     }
 }

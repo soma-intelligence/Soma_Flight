@@ -36,6 +36,22 @@ struct RootTabView: View {
     /// The window's size, measured behind the home. It is zero until the first frame, which resolves to the
     /// sheet on an iPhone.
     @State private var windowSize: CGSize = .zero
+    /// The window's trailing safe area in the sheet layout: the folded iPhone Duo keeps a column free beside
+    /// the sheet (its status column), where the tabs stand as a rail.
+    @State private var trailingInset: CGFloat = 0
+    @State private var bottomInset: CGFloat = 0
+    /// Where the sheet's right edge sits in the window; the folded Duo's sheet stops short of the edge.
+    @State private var sheetMaxX: CGFloat = 0
+    /// A free column this wide, upright, takes the tabs as a side rail (owner's call, 2026-12-11): the folded
+    /// iPhone Duo. A full-width iPhone sheet leaves none; a phone on its side is never upright.
+    static let sideRailWidths: ClosedRange<CGFloat> = 56...140
+    /// The free column beside the sheet: the trailing safe area, or the gap the system sheet leaves.
+    private var sideColumn: CGFloat {
+        max(trailingInset, sheetMaxX > 0 ? windowSize.width - sheetMaxX : 0)
+    }
+    private var sideRail: Bool {
+        windowSize.height > windowSize.width && Self.sideRailWidths.contains(sideColumn)
+    }
     /// Search is being presented again (`presentSearch` while it is open): the close in between is not a close.
     @State private var reopeningSearch = false
     /// Per tab, bumped when the selected tab is tapped again with no card open: that list scrolls to its top (I10).
@@ -169,7 +185,24 @@ struct RootTabView: View {
                     } action: { geometry = $0 }
                     .ignoresSafeArea()
             }
+            .background {
+                Color.clear
+                    .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: {
+                        trailingInset = $0.trailing; bottomInset = $0.bottom
+                    }
+                    .ignoresSafeArea()
+            }
             .overlay(alignment: .topTrailing) { mapButtons(hidden: home.shell.detent == .expanded) }
+            // The folded Duo: the tabs and Search stand in the free column beside the sheet, at its foot.
+            .overlay(alignment: .bottomTrailing) {
+                if sideRail {
+                    @Bindable var home = home
+                    HomeTabPill(tab: $home.tab, axis: .vertical, onSearch: { presentSearch() }, onReselect: reselectTab)
+                        .frame(width: sideColumn)
+                        .padding(.bottom, max(bottomInset, 12) + 8)
+                        .ignoresSafeArea()
+                }
+            }
             .mapScope(mapScope)
             .sheet(isPresented: .constant(true)) { sheet }
     }
@@ -212,6 +245,7 @@ struct RootTabView: View {
             HomeDestination(home: home, route: route)
         }
         .environment(\.fullPageZoom, pageZoom)
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxX } action: { sheetMaxX = $0 }
         .presentationDetents(geometry.presentationDetents, selection: Binding(
             get: { geometry.presentationDetent(for: shell.detent) },
             set: { shell.detent = geometry.detent(for: $0) }))
@@ -295,7 +329,7 @@ struct RootTabView: View {
     private var tabRoot: some View {
         @Bindable var home = home
         return HomeSheetBody(tab: $home.tab, onSearch: { presentSearch() }, onReselect: reselectTab,
-                             scrollSignals: scrollSignals) { tab in
+                             scrollSignals: scrollSignals, showsPill: !sideRail) { tab in
             tabScreen(tab)
                 // Only on the tab roots: the modal sheets (Settings, Search) have titles of their own.
                 .environment(\.sheetDetentActions, detentActions)

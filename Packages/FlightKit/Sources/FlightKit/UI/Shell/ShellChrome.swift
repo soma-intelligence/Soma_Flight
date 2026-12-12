@@ -175,6 +175,8 @@ public struct HomeTabPill: View {
     var onSearch: () -> Void
     var onReselect: (() -> Void)?
     var bottom: CGFloat
+    /// `.vertical` stacks the tabs and Search in a column: the folded iPhone Duo's side rail.
+    var axis: Axis
     @Namespace private var selectionSpace
     @Environment(\.metricsScale) private var scale
 
@@ -184,24 +186,45 @@ public struct HomeTabPill: View {
     /// - Parameters:
     ///   - bottom: space under the pill; negative reaches into a home indicator inset.
     ///   - onReselect: the selected tab was tapped again (I10): pop the open cards, else scroll to the top.
-    public init(tab: Binding<HomeTab>, bottom: CGFloat = 0, onSearch: @escaping () -> Void,
+    ///   - axis: `.vertical` for the side rail (no outer padding: the caller places it).
+    public init(tab: Binding<HomeTab>, bottom: CGFloat = 0, axis: Axis = .horizontal, onSearch: @escaping () -> Void,
                 onReselect: (() -> Void)? = nil) {
-        _tab = tab; self.bottom = bottom; self.onSearch = onSearch; self.onReselect = onReselect
+        _tab = tab; self.bottom = bottom; self.axis = axis; self.onSearch = onSearch; self.onReselect = onReselect
     }
 
     public var body: some View {
-        HStack(spacing: Theme.metric(10, scale)) {
-            HStack(spacing: 0) {
-                // Outlined at rest, filled for the selected tab only: the one exception to one icon style.
-                item(.flights, title: "My Flights", systemImage: "airplane.circle")
-                item(.friends, title: "Friends", systemImage: "person.2")
-                item(.passport, title: "Passport", systemImage: "person.text.rectangle")
+        if axis == .vertical {
+            VStack(spacing: Theme.metric(10, scale)) {
+                tabs
+                searchButton
             }
-            .scaledPadding(.all, 4)
-            .glassEffect(.regular.tint(Self.tint), in: .capsule)
-            // The lightest tick on a tab change; a reselect (scroll to top) stays silent.
-            .sensoryFeedback(Haptics.select, trigger: tab)
+        } else {
+            HStack(spacing: Theme.metric(10, scale)) {
+                tabs
+                searchButton
+            }
+            .scaledPadding(.horizontal, 20)
+            .scaledPadding(.top, 8)
+            .scaledPadding(.bottom, bottom)
+        }
+    }
 
+    /// The three tabs on one glass capsule, in a row or a column.
+    private var tabs: some View {
+        let layout = axis == .vertical ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        return layout {
+            // Outlined at rest, filled for the selected tab only: the one exception to one icon style.
+            item(.flights, title: "My Flights", systemImage: "airplane.circle")
+            item(.friends, title: "Friends", systemImage: "person.2")
+            item(.passport, title: "Passport", systemImage: "person.text.rectangle")
+        }
+        .scaledPadding(.all, 4)
+        .glassEffect(.regular.tint(Self.tint), in: .capsule)
+        // The lightest tick on a tab change; a reselect (scroll to top) stays silent.
+        .sensoryFeedback(Haptics.select, trigger: tab)
+    }
+
+    private var searchButton: some View {
             Button(action: onSearch) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: Theme.metric(22, scale), weight: .semibold))
@@ -217,10 +240,6 @@ public struct HomeTabPill: View {
             .accessibilityShowsLargeContentViewer {
                 Label("Search", systemImage: "magnifyingglass")
             }
-        }
-        .scaledPadding(.horizontal, 20)
-        .scaledPadding(.top, 8)
-        .scaledPadding(.bottom, bottom)
     }
 
     private func item(_ value: HomeTab, title: String, systemImage: String) -> some View {
@@ -235,11 +254,14 @@ public struct HomeTabPill: View {
                     .font(.system(size: Theme.metric(21, scale), weight: .medium))
                     .frame(height: Theme.metric(25, scale))
                 Text(ui: title)
-                    .font(.system(size: Theme.fontSize(11, scale), weight: .semibold))
+                    .font(.system(size: Theme.fontSize(axis == .vertical ? 9 : 11, scale), weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             .foregroundStyle(selected ? Theme.accent : Theme.primary)
-            .frame(maxWidth: .infinity)
-            .frame(height: Theme.metric(51, scale))
+            .frame(maxWidth: axis == .vertical ? nil : .infinity)
+            .frame(width: axis == .vertical ? Theme.metric(59, scale) : nil,
+                   height: Theme.metric(axis == .vertical ? 56 : 51, scale))
             .background {
                 if selected {
                     Capsule()
