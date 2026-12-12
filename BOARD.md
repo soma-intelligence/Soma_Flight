@@ -10,11 +10,11 @@
   Reste : Commits poussés sur main, rien déployé. Vérifier la connexion email réelle, le décodage du 503 de flight-lookup, les tests Deno des fonctions enveloppées.
 - FL-11 P1 Compte démo pour la review Apple `since:2026-11-27`
   Compte email avec quelques vols suivis, à mettre dans les notes de review.
-  Reste : le compte live.fr utilisé pour la vidéo est vide et sera supprimé dans la vidéo, il ne sert pas de démo. Créer un compte avec quelques vols suivis et mettre ses identifiants dans les notes de review.
+  Reste : Compte appreview@somalabs.me prêt en prod (mot de passe vérifié, suit UA1, BA286, DL1 depuis le 2026-12-12 ; ils auront atterri au moment de la review, l'app les montre en vols passés). Notes de review à jour dans listing.md. Reste : cocher Sign-in required et remplir identifiant et mot de passe dans App Store Connect (bloqué par l'accord Apple, voir FL-30).
 - FL-29 P2 Live Activity + Dynamic Island redesign (carte du trajet, progression sur le bord) `since:2026-12-02`
   Reste : Commité 61f66e49. Reste : test sur iPhone physique (hauteur de l'île), champs ceinture bagages et embarquement côté push-sender.
 - FL-30 P2 Règles app premium (vidéo 8 règles) `since:2026-12-06`
-  Reste : achat intégré Soma Flight Pro fait (StoreKit 2, paywall, appstore-sync, notifications v2). Backend en prod : migration 20261206000001 appliquée, appstore-sync et appstore-notifications déployées, les 28 fonctions redéployées depuis main le 2026-12-06. En attente de Quentin : créer dans App Store Connect les 3 produits (me.somalabs.flight.pro.monthly 3,99, .annual 34,99 avec essai 1 semaine, .lifetime 149,99, groupe Soma Flight Pro), activer la période de grâce, mettre l'URL des notifications v2 (https://qhzglupzzrnixfvkepze.supabase.co/functions/v1/appstore-notifications) ; 429 sans heure exacte de reprise côté backend ; Upgrade absent du web (pas d'achat web)
+  Reste : Bloqué côté App Store Connect le 2026-12-12 : l'API répond FORBIDDEN.REQUIRED_AGREEMENTS_MISSING_OR_EXPIRED, un accord est à accepter par le titulaire du compte (Business > Agreements, voir FL-3). Ensuite : 3 produits (me.somalabs.flight.pro.monthly 3,99, .annual 34,99 avec essai 1 semaine, .lifetime 149,99, groupe Soma Flight Pro), période de grâce, URL notifications v2 (https://qhzglupzzrnixfvkepze.supabase.co/functions/v1/appstore-notifications). Faisable par l'API une fois l'accord signé.
 - FL-31 P1 Revue premium complète de l'app (checklist, 2026-12-06) `since:2026-12-06`
   Reste : Corrigés et commités : S3, B1, F4, S4 (S14 S15 S16), F14, B20, X17, P-05, P-01 (0a4a2d41), S1 S2 B2 (8ad4b71d, FL-33). Tout est dans la build 202612112300. Restent : P-02 (grâce + URL notifications dans ASC), P-03, P-04, P-06, P-07 ; listing.md à pousser vers ASC ; passe visuelle simulateur
 - FL-32 P1 Onboarding v2 + Live Activity animée (maquette motion-onboarding/flight validée) `since:2026-12-08`
@@ -33,6 +33,9 @@
   Bloqué : choisir le fournisseur (Airhex pour les logos, Logostream ou Airliners Illustrated pour les profils), signer, et trancher la question marque déposée avec un juriste. Les images IA montrent des marques de compagnies.
 - FL-9 P2 Clé MapKit JS pour la version web
   Bloqué : créer la clé MapKit JS, valider le projet Vercel, le DNS flight.somalabs.me et le oui pour déployer les fonctions avec CORS et mapkit-token.
+- FL-27 P1 SMTP Supabase prod pour les liens de connexion email `since:2026-12-01`
+  Sans SMTP configuré, Supabase n'envoie les liens de connexion qu'aux membres de l'org. Bloque la connexion par email pour les testeurs et la review.
+  Bloqué : choisir un fournisseur d'emails (Resend conseillé, gratuit jusqu'à 3000 mails par mois), créer le compte, vérifier le domaine somalabs.me (DNS), puis me donner la clé SMTP. Aucun projet Supabase n'a de SMTP aujourd'hui.
 
 ## Todo
 - FL-10 P1 Vérifications sur appareil réel
@@ -51,8 +54,6 @@
 - FL-6 P0 Clé AeroAPI Standard et conditions B2C
   Question : lire les conditions commerciales, souscrire le niveau Standard, poser AEROAPI_KEY dans Supabase, puis dire quand basculer SCHEDULES_ENABLED et BOARD_PROVIDER. Sans clé, horaires et prévisions restent sur fausses données.
   Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
-- FL-27 P1 SMTP Supabase prod pour les liens de connexion email `since:2026-12-01`
-  Sans SMTP configuré, Supabase n'envoie les liens de connexion qu'aux membres de l'org. Bloque la connexion par email pour les testeurs et la review.
 - FL-28 P2 Connexion Google : fournisseur absent en prod, bouton masqué en Release `since:2026-12-01`
   Fournisseur pas activé dans Supabase prod. Décider : l'activer ou garder le bouton masqué. Google retiré des notes de review.
 

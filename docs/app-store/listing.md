@@ -71,13 +71,15 @@ First release.
 
 ## App Review information
 
-- **Sign-in required**: unchecked. No demo account: the reviewer signs in with their own Apple ID (owner's choice, 2026-11-05). Email sign-in is a magic link, so it cannot serve as a demo login.
+- **Sign-in required**: checked. Demo account appreview@somalabs.me (prod, follows UA1, BA286 and DL1 since 2026-12-12). Its password is in `store/review/demo-account.local` (not in git) and goes in the Sign-in information fields (`ASC_DEMO_USER`, `ASC_DEMO_PASSWORD` for `push_listing.py`). Typing this address on the sign-in screen shows a password field instead of sending a magic link.
 - **Contact**: Quentin Caron, quentin@somalabs.me, phone set in App Store Connect.
 - **Notes**:
 
-  No demo account is needed. Sign in with Apple (or Google) using any account: Soma Flight creates the account on first sign-in. A new account starts empty: search a flight number, route or airport (for example SFO AUS) and tap Add to follow it.
+  Demo account: on the sign-in screen, type the demo address from Sign-in information in the Email address field. A password field appears; enter the password given there and tap Sign In. This account already follows a few flights. You can also Sign in with Apple using any account: Soma Flight creates the account on first sign-in, and a new account starts empty. To follow a flight, search a flight number, route or airport (for example SFO AUS) and tap Add.
 
-  Flight data comes from FlightAware AeroAPI through our backend. Location is asked only from "Leave by" on a flight, to compute the drive time; it never leaves the device. The camera is used only to scan a boarding pass. Calendar access is asked only when the user turns on Calendar in Settings.
+  Soma Flight Pro is an auto-renewable subscription (monthly or annual, with a one-week free trial on annual) or a one-time lifetime purchase, offered from Settings and from Pro features. Purchases can be tested in the sandbox; Restore Purchases is on the same screen.
+
+  Flight data comes from our flight data providers through our backend. Location is asked only from "Leave by" on a flight, to compute the drive time; it never leaves the device. The camera is used only to scan a boarding pass. Calendar access is asked only when the user turns on Calendar in Settings.
 
   Account deletion: Settings, Account, Delete Account.
 

@@ -26,3 +26,4 @@ store/visuals/sources/bg/calls.log
 store/visuals/sources/scripts/gen_bg.py
 store/visuals/contact-sheet.png
 store/review/*.local
+store/review/*.log
