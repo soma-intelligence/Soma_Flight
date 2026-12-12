@@ -1,5 +1,5 @@
 # Board
-<!-- board v1 prefix:FL next:33 -->
+<!-- board v1 prefix:FL next:36 -->
 
 ## Roadmap
 
@@ -16,9 +16,15 @@
 - FL-30 P2 Règles app premium (vidéo 8 règles) `since:2026-12-06`
   Reste : achat intégré Soma Flight Pro fait (StoreKit 2, paywall, appstore-sync, notifications v2). Backend en prod : migration 20261206000001 appliquée, appstore-sync et appstore-notifications déployées, les 28 fonctions redéployées depuis main le 2026-12-06. En attente de Quentin : créer dans App Store Connect les 3 produits (me.somalabs.flight.pro.monthly 3,99, .annual 34,99 avec essai 1 semaine, .lifetime 149,99, groupe Soma Flight Pro), activer la période de grâce, mettre l'URL des notifications v2 (https://qhzglupzzrnixfvkepze.supabase.co/functions/v1/appstore-notifications) ; 429 sans heure exacte de reprise côté backend ; Upgrade absent du web (pas d'achat web)
 - FL-31 P1 Revue premium complète de l'app (checklist, 2026-12-06) `since:2026-12-06`
-  Reste : Corrigés et commités (0a4a2d41) : S3, B1, F4, S4 complet (S14 S15 S16), F14, B20, X17, P-05, P-01 (listing.md pas encore poussé vers ASC). Restent : P0 S1, S2, B2 ; audit Pro P-02 (grâce + URL notifications dans ASC), P-03, P-04, P-06, P-07 ; nouvelle build avant soumission ; passe visuelle simulateur
+  Reste : Corrigés et commités (0a4a2d41) : S3, B1, F4, S4 complet (S14 S15 S16), F14, B20, X17, P-05, P-01 (listing.md pas encore poussé vers ASC). S1, S2, B2 corrigés dans FL-33 (pas encore commités). Restent : audit Pro P-02 (grâce + URL notifications dans ASC), P-03, P-04, P-06, P-07 ; nouvelle build avant soumission ; passe visuelle simulateur
 - FL-32 P1 Onboarding v2 + Live Activity animée (maquette motion-onboarding/flight validée) `since:2026-12-08`
   Reste : Quentin réécrit la note du fondateur (DRAFT dans FounderPostcard.swift); essai sur un vrai iPhone (simulateur iPhone absent, testé sur iPhone Duo fermé)
+- FL-33 P0 Correctifs P0 S1, S2, B2 (suppression Passeport, Annuler après arrière-plan, objectif de statut) `since:2026-12-11`
+  Reste : Commité 8ad4b71d. Reste : capture du dialogue B2 sur simulateur, nouvelle build.
+- FL-34 P2 Réglages minimalistes : icônes dans une page, export en un menu `since:2026-12-11`
+  Reste : Commité 1d9325cf. Reste : essai sur simulateur (Pro, Documents, Calendrier visibles).
+- FL-35 P2 iPhone Duo plié : onglets en colonne sur le côté `since:2026-12-11`
+  Reste : Commité f8e25a74. Reste : vérifier sur le simulateur iPhone Duo plié (colonne visible, touches qui passent).
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications
@@ -27,9 +33,6 @@
   Bloqué : choisir le fournisseur (Airhex pour les logos, Logostream ou Airliners Illustrated pour les profils), signer, et trancher la question marque déposée avec un juriste. Les images IA montrent des marques de compagnies.
 - FL-9 P2 Clé MapKit JS pour la version web
   Bloqué : créer la clé MapKit JS, valider le projet Vercel, le DNS flight.somalabs.me et le oui pour déployer les fonctions avec CORS et mapkit-token.
-- FL-4 P1 Pages vie privée et support en 404
-  Question : débloquer le déploiement Vercel de somalabs.me (Git deploys bloqués), puis fusionner les PR landing /legal/soma-flight-privacy et /support. Les deux URLs sont obligatoires dans App Store Connect.
-  Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
 
 ## Todo
 - FL-10 P1 Vérifications sur appareil réel
@@ -61,6 +64,9 @@
   Question ouverte : pour le propriétaire seulement ou pour tous les utilisateurs.
 
 ## Done
+- FL-4 P1 Pages vie privée et support en 404 `done:2026-12-11`
+  Question : débloquer le déploiement Vercel de somalabs.me (Git deploys bloqués), puis fusionner les PR landing /legal/soma-flight-privacy et /support. Les deux URLs sont obligatoires dans App Store Connect.
+  Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
 - FL-5 P1 Révocation du jeton Apple à la suppression de compte `done:2026-11-30`
 - FL-26 P2 Icône principale : jet blanc sur fond sombre `since:2026-11-30` `done:2026-11-30`
 - FL-25 P0 Contrôle Nightboard de bout en bout `since:2026-11-27` `done:2026-11-27`
