@@ -87,18 +87,27 @@ public struct GlobeContent: Sendable, Equatable {
 
     /// The airports whose label the globe hides: walking the list in order (busiest first), an airport
     /// within `labelSpacingKm` of one already labelled keeps its dot but loses its label.
+    ///
+    /// The map asks on every redraw, so a pair costs one dot product: two places are closer than `km` when the
+    /// cosine of the angle between them is over the cosine of `km` on the sphere.
     public static func labelHidden(_ airports: [Airport], within km: Double = labelSpacingKm) -> Set<String> {
-        var shown: [Airport] = []
+        let near = cos(km / earthRadiusKm)
+        var shown: [SIMD3<Double>] = []
         var hidden: Set<String> = []
         for a in airports {
-            if shown.contains(where: { distanceKm($0.coordinate, a.coordinate) < km }) {
+            let la = a.lat * .pi / 180, lo = a.lon * .pi / 180
+            let place = SIMD3(cos(la) * cos(lo), cos(la) * sin(lo), sin(la))
+            if shown.contains(where: { ($0 * place).sum() > near }) {
                 hidden.insert(a.id)
             } else {
-                shown.append(a)
+                shown.append(place)
             }
         }
         return hidden
     }
+
+    /// The core's sphere (geo.rs), so both agree on a distance.
+    static let earthRadiusKm = 6371.0088
 }
 
 public extension Airport {

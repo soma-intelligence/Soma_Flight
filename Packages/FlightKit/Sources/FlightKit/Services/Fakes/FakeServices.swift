@@ -141,6 +141,13 @@ public actor FakeFlightService: FlightService {
         if let e = nextError { nextError = nil; throw e }
     }
 
+    /// For the reads a flight page sends beside `flight(_:)`: they fail with the next error too, as they would on
+    /// a lost connection, and leave it for the flight, whichever call comes first.
+    private func checkBeside() throws(APIError) {
+        if let e = nextError { throw e }
+        try check()
+    }
+
     private func checkSave() throws(APIError) {
         #if DEBUG
         if let error = scenario.writeError { throw error }
@@ -195,7 +202,7 @@ public actor FakeFlightService: FlightService {
     }
 
     public func notifies(_ id: Flight.ID) async throws(APIError) -> Bool? {
-        try check()
+        try checkBeside()
         return followedIDs.contains(id) ? notify[id] ?? true : nil
     }
 
@@ -207,7 +214,7 @@ public actor FakeFlightService: FlightService {
     }
 
     public func followDetails(_ id: Flight.ID) async throws(APIError) -> FollowDetails? {
-        try check()
+        try checkBeside()
         return followedIDs.contains(id) ? details[id] ?? .empty : nil
     }
 
@@ -244,7 +251,7 @@ public actor FakeFlightService: FlightService {
     }
 
     public func events(_ id: Flight.ID) async throws(APIError) -> [FlightEvent] {
-        try check()
+        try checkBeside()
         #if DEBUG
         if scenario == .partial { throw .providerUnavailable }
         #endif

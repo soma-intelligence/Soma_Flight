@@ -25,29 +25,42 @@ public struct AirportDirectory: Sendable {
     /// built by `Scripts/build_airport_directory.py` from the seed migration). Read once per process.
     public static func bundled() -> AirportDirectory { shared }
 
-    private static let shared: AirportDirectory = {
-        let text = readBundled()
-        return AirportDirectory(parse(text), formerCodes: formerCodes(text))
-    }()
+    private static let shared = loadBundled()
+
+    /// Reads and indexes the bundled list again; `bundled()` keeps the one the app uses.
+    static func loadBundled() -> AirportDirectory {
+        let rows = rows(readBundled())
+        return AirportDirectory(airports(rows), formerCodes: formerCodes(rows))
+    }
 
     /// One line per airport, tab separated: ICAO, IATA, name, city, country, lat, lon, time zone, then an
     /// optional former code. An empty field is a missing value; a line the app cannot read is left out.
-    static func parse(_ text: String) -> [Airport] {
-        text.split(whereSeparator: \.isNewline).compactMap { line in
-            let f = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
-            guard f.count >= 8, f[0].count == 4, let lat = Double(f[5]), let lon = Double(f[6]) else { return nil }
-            return Airport(id: f[0], iata: f[1].isEmpty ? nil : f[1], name: f[2], city: f[3].isEmpty ? f[2] : f[3],
-                           country: f[4], lat: lat, lon: lon, tz: f[7])
+    static func parse(_ text: String) -> [Airport] { airports(rows(text)) }
+
+    /// Former code to current ICAO code, from the optional ninth field ("SPIM" to "SPJC").
+    static func formerCodes(_ text: String) -> [String: String] { formerCodes(rows(text)) }
+
+    /// The fields of each line, cut on bytes: every launch reads the 3,975 lines before the home shows, and
+    /// cutting on characters, once per question asked of them, took several times longer.
+    private static func rows(_ text: String) -> [[Substring.UTF8View]] {
+        text.utf8.split { $0 == 0x0A || $0 == 0x0D }.map { $0.split(separator: 0x09, omittingEmptySubsequences: false) }
+    }
+
+    private static func airports(_ rows: [[Substring.UTF8View]]) -> [Airport] {
+        rows.compactMap { row in
+            guard row.count >= 8, row[0].count == 4 else { return nil }
+            func field(_ i: Int) -> String { String(Substring(row[i])) }
+            guard let lat = Double(Substring(row[5])), let lon = Double(Substring(row[6])) else { return nil }
+            let iata = field(1), name = field(2), city = field(3)
+            return Airport(id: field(0), iata: iata.isEmpty ? nil : iata, name: name, city: city.isEmpty ? name : city,
+                           country: field(4), lat: lat, lon: lon, tz: field(7))
         }
     }
 
-    /// Former code to current ICAO code, from the optional ninth field ("SPIM" to "SPJC").
-    static func formerCodes(_ text: String) -> [String: String] {
+    private static func formerCodes(_ rows: [[Substring.UTF8View]]) -> [String: String] {
         var out: [String: String] = [:]
-        for line in text.split(whereSeparator: \.isNewline) {
-            let f = line.split(separator: "\t", omittingEmptySubsequences: false)
-            guard f.count >= 9, f[0].count == 4, f[8].count == 4 else { continue }
-            out[String(f[8]).uppercased()] = String(f[0]).uppercased()
+        for row in rows where row.count >= 9 && row[0].count == 4 && row[8].count == 4 {
+            out[String(Substring(row[8])).uppercased()] = String(Substring(row[0])).uppercased()
         }
         return out
     }

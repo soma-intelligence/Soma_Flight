@@ -144,14 +144,20 @@ public final class SupabaseProfileService: ProfileService {
             signed = try await backend.client.storage.from(Self.bucket)
                 .createSignedURLs(paths: Array(byPath.keys), expiresIn: Self.signedURLSeconds)
         } catch { throw SupabaseBackend.map(error) }
-        var out: [UUID: Data] = [:]
-        for result in signed {
-            guard case .success(let path, let url) = result, let id = byPath[path],
-                  let (data, response) = try? await session.data(from: url),
-                  (response as? HTTPURLResponse)?.statusCode == 200 else { continue }
-            out[id] = data
+        let session = session
+        return await withTaskGroup(of: (UUID, Data)?.self) { group in
+            for result in signed {
+                guard case .success(let path, let url) = result, let id = byPath[path] else { continue }
+                group.addTask {
+                    guard let (data, response) = try? await session.data(from: url),
+                          (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+                    return (id, data)
+                }
+            }
+            var out: [UUID: Data] = [:]
+            for await case let (id, data)? in group { out[id] = data }
+            return out
         }
-        return out
     }
 
     /// Downloads the provider's picture once (https only, 5 MB at most).

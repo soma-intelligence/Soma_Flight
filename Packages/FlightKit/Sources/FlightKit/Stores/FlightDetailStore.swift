@@ -195,8 +195,15 @@ public final class FlightDetailStore {
             if destination == nil { destination = pack.destination }
             if details == nil, !isSavingDetails { details = pack.details; confirmedDetails = pack.details }
         }
+        // Asked together: the page waits for the slowest answer, not for the sum of the four.
+        let flights = flights, id = id
+        let notifyBefore = notify, detailsBefore = detailsGeneration
+        async let flightAnswer = Self.answer { () async throws(APIError) in try await flights.flight(id) }
+        async let notifyAnswer = Self.answer { () async throws(APIError) in try await flights.notifies(id) }
+        async let detailsAnswer = Self.answer { () async throws(APIError) in try await flights.followDetails(id) }
+        async let eventsAnswer = Self.answer { () async throws(APIError) in try await flights.events(id) }
         let f: Flight
-        do { f = try await flights.flight(id) } catch {
+        do { f = try await flightAnswer.get() } catch {
             self.error = error
             // Offline: the bundled airports still place the plane and name the time zones.
             if let cached = flight {
@@ -207,18 +214,16 @@ public final class FlightDetailStore {
         }
         flight = f
         error = nil
-        // The switch only: a failure hides it rather than covering the flight with an error.
-        if !isSavingNotify, let n = try? await flights.notifies(id), !isSavingNotify { notify = n }
+        // The switch only: a failure hides it rather than covering the flight with an error. A switch the user
+        // moved since it was asked wins over the answer.
+        if case .success(let n) = await notifyAnswer, let n, !isSavingNotify, notify == notifyBefore { notify = n }
         // The tiles likewise: a failure keeps what they show. An answer of nil means the flight is not followed.
-        if !isSavingDetails {
-            do {
-                let d = try await flights.followDetails(id)
-                if !isSavingDetails { details = d; confirmedDetails = d }
-            } catch {}
+        if case .success(let d) = await detailsAnswer, !isSavingDetails, detailsGeneration == detailsBefore {
+            details = d; confirmedDetails = d
         }
 
         var eventsFailed = false
-        do { events = try await flights.events(id) } catch { failed[.events] = error; eventsFailed = true }
+        do { events = try await eventsAnswer.get() } catch { failed[.events] = error; eventsFailed = true }
 
         var destCode: String? = f.destinationIcao
         if f.status == .diverted {
@@ -236,6 +241,11 @@ public final class FlightDetailStore {
         }
         sectionErrors = failed
         await keepOfflinePack(f, now: .now)
+    }
+
+    private nonisolated static func answer<T: Sendable>(_ ask: @Sendable () async throws(APIError) -> T) async
+        -> Result<T, APIError> {
+        do { return .success(try await ask()) } catch { return .failure(error) }
     }
 
     /// From a day before departure until the flight is over, keeps what the sheet needs to show the flight

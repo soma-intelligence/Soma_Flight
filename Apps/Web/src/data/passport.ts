@@ -110,23 +110,35 @@ export function saveFailureCopy(e: unknown): string {
   return SAVE_FAILED;
 }
 
+/** Rows per read: the most the server returns in one answer (`max_rows` in supabase/config.toml). */
+const PAGE_SIZE = 1000;
+
 /** The signed-in user's past flights, newest first. A row that cannot be read is left out. */
 export async function fetchPastFlights(): Promise<PastFlight[]> {
   if (useFakes() && import.meta.env.DEV) {
     const { fakePastFlights } = await import("@/fakes/passport");
     return fakePastFlights();
   }
-  const { data, error } = await getSupabase().from("past_flights").select(COLUMNS).order("date", { ascending: false });
-  if (error) throw pgError(error, "flight");
   const out: PastFlight[] = [];
-  for (const row of (data ?? []) as unknown[]) {
-    try {
-      out.push(decodePastFlight(row));
-    } catch {
-      // one bad row never fails the list
+  for (let start = 0; ; start += PAGE_SIZE) {
+    // The id settles flights of the same instant, so no row moves between two pages.
+    const { data, error } = await getSupabase()
+      .from("past_flights")
+      .select(COLUMNS)
+      .order("date", { ascending: false })
+      .order("id")
+      .range(start, start + PAGE_SIZE - 1);
+    if (error) throw pgError(error, "flight");
+    const rows = (data ?? []) as unknown[];
+    for (const row of rows) {
+      try {
+        out.push(decodePastFlight(row));
+      } catch {
+        // one bad row never fails the list
+      }
     }
+    if (rows.length < PAGE_SIZE) return out;
   }
-  return out;
 }
 
 /** Deletes a past flight; a delete that matches no row (gone, someone else's) is `not_found`. */

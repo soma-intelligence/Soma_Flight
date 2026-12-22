@@ -66,7 +66,7 @@ public final class ProfileStore {
         if let appleName { self.appleName = appleName }
         guard let owner else { gate = .hidden; return }
         gate = doneHere(owner) ? .hidden : (gate == .show ? .show : .unknown)
-        await reload()
+        let read = await readProfile()
         guard self.owner == owner else { return }
         if let profile {
             let named = !DisplayName.resolve(typed: profile.displayName, identity: nil).isEmpty
@@ -76,27 +76,40 @@ public final class ProfileStore {
         } else if gate == .unknown {
             gate = .hidden
         }
+        // After the gate: a first launch on this device waits for the answer above, never for a download.
+        if read { await readPhoto() }
     }
 
     /// Reads the profile, the provider identity and the photo again.
     public func reload() async {
-        guard let owner else { return }
+        if await readProfile() { await readPhoto() }
+    }
+
+    /// Reads the profile and the provider identity; true when the server answered for the account still here.
+    private func readProfile() async -> Bool {
+        guard let owner else { return false }
         identity = await service.identity()?.adding(appleName: appleName)
         do {
             let p = try await service.load()
-            guard self.owner == owner else { return }
+            guard self.owner == owner else { return false }
             profile = p
             error = nil
-            if p.avatarPath != nil {
-                photo = try? await service.avatar()
-            } else {
-                photo = nil
-            }
+            if p.avatarPath == nil { photo = nil }
             revision += 1
+            return true
         } catch {
             Self.log.error("Profile read failed: \(String(describing: error), privacy: .public)")
             self.error = error
+            return false
         }
+    }
+
+    private func readPhoto() async {
+        guard let owner, profile?.avatarPath != nil else { return }
+        let read = try? await service.avatar()
+        guard self.owner == owner else { return }
+        photo = read
+        revision += 1
     }
 
     /// Reads which friends have a photo and downloads the new or changed ones.

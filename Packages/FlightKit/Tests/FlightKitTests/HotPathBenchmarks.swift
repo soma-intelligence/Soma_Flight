@@ -75,6 +75,51 @@ struct HotPathBenchmarks {
         }
     }
 
+    /// The labels as they were worked out until 22 December 2026: one call into the core per pair.
+    static func labelHiddenBefore(_ airports: [Airport]) -> Set<String> {
+        var shown: [Airport] = []
+        var hidden: Set<String> = []
+        for a in airports {
+            if shown.contains(where: { distanceKm($0.coordinate, a.coordinate) < GlobeContent.labelSpacingKm }) {
+                hidden.insert(a.id)
+            } else {
+                shown.append(a)
+            }
+        }
+        return hidden
+    }
+
+    /// What the globe costs on the main thread: the arcs of a tab, one map body, the camera on an open flight.
+    @Test(arguments: [41, 1000]) func globe(_ count: Int) {
+        let lookup = AirportDirectory.bundled().lookup, flights = Self.history(count)
+        let content = GlobeContent.past(flights, lookup: lookup)
+        print("BENCH Globe \(count): \(content.routes.count) arcs, \(content.airports.count) airports")
+        Self.median("Globe \(count): build the Passport's arcs") { _ = GlobeContent.past(flights, lookup: lookup) }
+        Self.median("Globe \(count): labels before") { _ = Self.labelHiddenBefore(content.airports) }
+        Self.median("Globe \(count): labels after") { _ = GlobeContent.labelHidden(content.airports) }
+        Self.median("Globe \(count): one map body, nothing open") {
+            _ = GlobeLayers(routes: content.routes, planes: [], airports: content.airports, isolation: nil, fade: 1)
+        }
+        let iso = GlobeIsolation(route: content.routes[0], airports: Array(content.airports.prefix(2)))
+        Self.median("Globe \(count): one map body, fading") {
+            _ = GlobeLayers(routes: content.routes, planes: [], airports: content.airports, isolation: iso, fade: 0.5)
+        }
+    }
+
+    @Test func openFlight() throws {
+        let lookup = AirportDirectory.bundled().lookup
+        let sfo = try #require(lookup("KSFO")), cdg = try #require(lookup("LFPG"))
+        Self.median("Route SFO-CDG") { _ = Route(from: sfo.coordinate, to: cdg.coordinate, level: .onTime, isPast: false) }
+        let route = Route(from: sfo.coordinate, to: cdg.coordinate, level: .onTime, isPast: false)
+        Self.median("Camera SFO-CDG") { _ = GlobeMap.camera(for: .route(route), in: .phone) }
+    }
+
+    /// The tables a launch reads before the home can show.
+    @Test func launchTables() {
+        Self.median("Launch: airports.tsv", runs: 5) { _ = AirportDirectory.loadBundled() }
+        Self.median("Launch: reference lists", runs: 5) { _ = ReferenceData.load() }
+    }
+
     @Test func reference() {
         let r = ReferenceData.bundled()
         Self.median("airline by name x1000") { for _ in 0..<1000 { _ = r.airline("Air France") } }

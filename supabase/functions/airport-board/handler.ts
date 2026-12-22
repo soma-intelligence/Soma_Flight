@@ -6,6 +6,7 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import type { AeroApi } from "../_shared/aeroapi.ts";
 import { resolveAirport } from "../_shared/airports.ts";
+import { afterAnswer } from "../_shared/background.ts";
 import { boardRowsFrom } from "../_shared/board_rows.ts";
 import { AeroApiProvider } from "../_shared/providers/aeroapi.ts";
 import type { BoardProvider } from "../_shared/providers/types.ts";
@@ -162,13 +163,13 @@ export async function serve(
   const { db } = deps;
   const existing = await read(db, icao, kind);
   if (existing && isFresh(existing.fetchedAt, kind, now)) {
-    await touch(db, icao, kind, now);
+    await afterAnswer(touch(db, icao, kind, now));
     return { ...existing, stale: false };
   }
 
   if (!await claim(db, icao, kind)) {
     if (existing) {
-      await touch(db, icao, kind, now);
+      await afterAnswer(touch(db, icao, kind, now));
       return { ...existing, stale: true };
     }
     const sleep = deps.sleep ??
@@ -177,7 +178,7 @@ export async function serve(
       await sleep(POLL_MS);
       const got = await read(db, icao, kind);
       if (got) {
-        await touch(db, icao, kind, now);
+        await afterAnswer(touch(db, icao, kind, now));
         return { ...got, stale: !isFresh(got.fetchedAt, kind, now) };
       }
     }
@@ -192,7 +193,7 @@ export async function serve(
   const again = await read(db, icao, kind);
   if (again && isFresh(again.fetchedAt, kind, now)) {
     await release(db, icao, kind);
-    await touch(db, icao, kind, now);
+    await afterAnswer(touch(db, icao, kind, now));
     return { ...again, stale: false };
   }
   const old = again ?? existing;
@@ -211,7 +212,7 @@ export async function serve(
     console.error(`refresh ${icao} ${kind} failed`, e);
     if (old) {
       // Keep the lease: it doubles as a short back-off against a provider that is down.
-      await touch(db, icao, kind, now);
+      await afterAnswer(touch(db, icao, kind, now));
       return { ...old, stale: true };
     }
     await release(db, icao, kind);
@@ -229,7 +230,7 @@ export async function serve(
     await release(db, icao, kind);
     throw e;
   }
-  await release(db, icao, kind);
+  await afterAnswer(release(db, icao, kind));
   return { payload, fetchedAt, stale: false };
 }
 
@@ -250,7 +251,7 @@ async function serveStats(
   const { db } = deps;
   const existing = await read(db, icao, "stats");
   if (existing && isFresh(existing.fetchedAt, "stats", now)) {
-    await touch(db, icao, "stats", now);
+    await afterAnswer(touch(db, icao, "stats", now));
     return { ...existing, stale: false };
   }
   try {
@@ -286,14 +287,14 @@ async function serveStats(
       ? dep.fetchedAt
       : arr.fetchedAt;
     if (existing?.fetchedAt === fetchedAt) {
-      await touch(db, icao, "stats", now);
+      await afterAnswer(touch(db, icao, "stats", now));
     } else {
       await write(db, icao, "stats", payload, fetchedAt, now);
     }
     return { payload, fetchedAt, stale: dep.stale || arr.stale };
   } catch (e) {
     if (existing && isProviderError(e)) {
-      await touch(db, icao, "stats", now);
+      await afterAnswer(touch(db, icao, "stats", now));
       return { ...existing, stale: true };
     }
     throw e;

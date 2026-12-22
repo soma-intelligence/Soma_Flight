@@ -21,6 +21,8 @@ public final class SupabaseFlightService: FlightService {
     private let boardRows = Mutex<[UUID: Flight]>([:])
     /// Board row id to the `flights.id` it resolved to.
     private let resolved = Mutex<[UUID: UUID]>([:])
+    /// Lookups of a board row still running, by its v5 id.
+    private let resolving = Mutex<[UUID: Task<Result<Flight.ID, APIError>, Never>]>([:])
 
     /// - Parameters:
     ///   - airport: the bundled directory (ICAO or IATA), for an origin's time zone.
@@ -113,9 +115,24 @@ public final class SupabaseFlightService: FlightService {
     func resolve(_ id: Flight.ID) async throws(APIError) -> Flight.ID {
         if let known = resolved.withLock({ $0[id] }) { return known }
         guard let row = boardRows.withLock({ $0[id] }) else { return id }
-        let real = try await flightsRow(for: row)
-        resolved.withLock { $0[id] = real.id }
-        return real.id
+        return try await shared(id) { [self] () async throws(APIError) in try await flightsRow(for: row).id }
+    }
+
+    /// Runs `find` once for the calls that ask for `id` at the same time: a flight page sends four together, and
+    /// the lookup behind a board row is billed by the provider.
+    func shared(_ id: Flight.ID, find: @escaping @Sendable () async throws(APIError) -> Flight.ID) async throws(APIError) -> Flight.ID {
+        let task = resolving.withLock { running in
+            if let task = running[id] { return task }
+            let task = Task { [self] in
+                let answer = await Self.capture(find)
+                if case .success(let real) = answer { resolved.withLock { $0[id] = real } }
+                resolving.withLock { $0[id] = nil }
+                return answer
+            }
+            running[id] = task
+            return task
+        }
+        return try await task.value.get()
     }
 
     /// The table first (someone may have looked it up already, free); else `flight-lookup` of the row's

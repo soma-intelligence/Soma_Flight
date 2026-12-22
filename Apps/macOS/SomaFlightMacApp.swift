@@ -57,6 +57,7 @@ struct SomaFlightMacApp: App {
     @StoredUnits private var units: Units
 
     init() {
+        BundledTables.prepareLaunch()
         // The one-time hints (TipKit); hidden on screenshot runs.
         FlightTips.configure()
     }
@@ -112,6 +113,7 @@ struct SomaFlightMacApp: App {
                     store.start()
                     pro = store
                     home = built
+                    BundledTables.warm()
                     if let url = pendingURL {
                         pendingURL = nil
                         await Self.open(url, in: built)

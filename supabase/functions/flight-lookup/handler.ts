@@ -241,8 +241,10 @@ export async function handler(req: Request, deps: Deps): Promise<Response> {
       });
     }
 
-    const origin = await resolveAirport(db, body.origin);
-    const destination = await resolveAirport(db, body.destination);
+    const [origin, destination] = await Promise.all([
+      resolveAirport(db, body.origin),
+      resolveAirport(db, body.destination),
+    ]);
     if (origin === destination) {
       throw new ApiError(
         "invalid_request",

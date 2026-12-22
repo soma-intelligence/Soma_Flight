@@ -179,6 +179,21 @@ final class QualityLabUITests: XCTestCase {
         capture("After interrupted navigation")
     }
 
+    /// A cold launch, splash included, until the first frame and until the app answers a touch. Budget: 400 ms to
+    /// the first frame. Real iPhone only: the simulator's own library loader takes over two seconds and hides the app.
+    func testColdLaunchTime() throws {
+        #if targetEnvironment(simulator)
+        throw XCTSkip("Needs a real iPhone")
+        #endif
+        app.launchArguments = ["-useFakes", "YES", "-AppleLanguages", "(en)"]
+        let options = XCTMeasureOptions()
+        options.iterationCount = 10
+        measure(metrics: [XCTApplicationLaunchMetric(), XCTApplicationLaunchMetric(waitUntilResponsive: true)], options: options) {
+            app.launch()
+        }
+        XCTAssertTrue(button("AF 84,").waitForExistence(timeout: 15))
+    }
+
     func testFlightScrollPerformance() {
         launch("normal")
         tap(button("AF 84,"))

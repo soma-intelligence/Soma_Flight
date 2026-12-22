@@ -26,9 +26,27 @@ public final class SupabaseHistoryService: HistoryService {
         try FlightJSON.decoder.decode([PastFlight].self, from: data)
     }
 
+    /// Rows per read: the most the server returns in one answer (`max_rows` in supabase/config.toml).
+    static let pageSize = 1000
+
+    /// Reads page after page (first and last row, both included) until one comes back short.
+    static func allPages<Row>(_ page: (Int, Int) async throws(APIError) -> [Row]) async throws(APIError) -> [Row] {
+        var all: [Row] = []
+        while true {
+            let rows = try await page(all.count, all.count + pageSize - 1)
+            all += rows
+            if rows.count < pageSize { return all }
+        }
+    }
+
     public func pastFlights() async throws(APIError) -> [PastFlight] {
-        let data = try await backend.rows { $0.from("past_flights").select(Self.columns).order("date", ascending: false) }
-        do { return try Self.decode(data) } catch { throw SupabaseBackend.map(error) }
+        try await Self.allPages { from, to throws(APIError) in
+            // The id settles flights of the same instant, so no row moves between two pages.
+            let data = try await backend.rows {
+                $0.from("past_flights").select(Self.columns).order("date", ascending: false).order("id").range(from: from, to: to)
+            }
+            do { return try Self.decode(data) } catch { throw SupabaseBackend.map(error) }
+        }
     }
 
     public func export(_ format: ExportFormat) async throws(APIError) -> Data {

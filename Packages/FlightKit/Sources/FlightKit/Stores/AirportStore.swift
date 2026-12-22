@@ -29,16 +29,19 @@ public final class AirportStore {
     private let securityService: any SecurityWaitService
     private let faaService: any FAAService
     private let overviewService: any AirportOverviewService
+    private let patience: Duration
 
     /// - Parameters:
     ///   - security: the security wait; the default asks nothing and shows no Security section.
     ///   - faa: FAA programs and NOTAMs; the default asks nothing and shows none.
+    ///   - patience: how long a slow part may hold back the others.
     public init(code: String, airports: any AirportService,
                 security: any SecurityWaitService = UnavailableSecurityWaitService(),
                 faa: any FAAService = UnavailableFAAService(),
-                overview: any AirportOverviewService = UnavailableAirportOverviewService()) {
+                overview: any AirportOverviewService = UnavailableAirportOverviewService(),
+                patience: Duration = .seconds(3)) {
         self.code = code; self.service = airports; self.securityService = security; self.faaService = faa
-        self.overviewService = overview
+        self.overviewService = overview; self.patience = patience
     }
 
     /// The overall status from the FAA programs, the weather and the provider's numbers.
@@ -56,46 +59,94 @@ public final class AirportStore {
     /// True once the first load has finished: the card waits for it, then shows every part at once.
     public private(set) var hasLoaded = false
 
+    /// The answers of one load, as they come; nil until a part has answered.
+    private struct Answers {
+        var airport: Result<Airport, APIError>?
+        var live: AirportLiveStats?
+        var overview: AirportOverview?
+        var regulars: [RunwayRegular]?
+        var departures: Result<AirportBoard, APIError>?
+        var arrivals: Result<AirportBoard, APIError>?
+        var stats: Result<(fetchedAt: Date, stale: Bool, departures: DelayStats, arrivals: DelayStats), APIError>?
+        var weather: Result<(fetchedAt: Date, stale: Bool, weather: Weather), APIError>?
+        var security: SecurityWait?
+        var programs: AirportPrograms?
+        var notams: NotamReport?
+    }
+
     /// Loads every part at the same time and shows them together, so the card fills in one go rather than
-    /// section after section. A failing part keeps its previous value and sets `error`.
+    /// section after section. A failing part keeps its previous value and sets `error`. A part that keeps the
+    /// others waiting past `patience` (a board being rebuilt can take many seconds) is left behind: the card
+    /// shows without it, and it joins when it answers.
     public func load() async {
         let code = self.code, service = self.service, overviewService = self.overviewService
-        let securityService = self.securityService, faaService = self.faaService
+        let securityService = self.securityService, faaService = self.faaService, patience = self.patience
         @Sendable func result<T>(_ work: () async throws(APIError) -> T) async -> Result<T, APIError> {
             do { return .success(try await work()) } catch { return .failure(error) }
         }
-        // Asked with the rest: without a board provider the boards fail quietly and are dropped below.
-        async let airportR = result { () async throws(APIError) in try await service.airport(code) }
-        async let liveR = try? await overviewService.liveStats(code)
-        async let overviewR = try? await overviewService.overviews([code]).first
-        async let depR = result { () async throws(APIError) in try await service.board(code, .departures) }
-        async let arrR = result { () async throws(APIError) in try await service.board(code, .arrivals) }
-        async let statsR = result { () async throws(APIError) in try await service.stats(code) }
-        async let weatherR = result { () async throws(APIError) in try await service.weather(code) }
-        async let securityR = try? await securityService.securityWait(airport: code)
-        async let programsR = try? await faaService.programs(airport: code)
-        async let notamsR = try? await faaService.notams(airport: code)
+        typealias Fill = @Sendable (inout Answers) -> Void
+        var got = Answers()
+        await withTaskGroup(of: Fill?.self) { group in
+            // Asked with the rest: without a board provider the boards fail quietly and are dropped below.
+            let parts: [@Sendable () async -> Fill] = [
+                { let r = await result { () async throws(APIError) in try await service.airport(code) }; return { $0.airport = r } },
+                { let r = try? await overviewService.liveStats(code); return { $0.live = r } },
+                { let r = try? await overviewService.overviews([code]).first; return { $0.overview = r } },
+                {
+                    let icao = (try? await service.airport(code))?.id ?? code
+                    let r = try? await overviewService.regulars(icao)
+                    return { $0.regulars = r }
+                },
+                { let r = await result { () async throws(APIError) in try await service.board(code, .departures) }; return { $0.departures = r } },
+                { let r = await result { () async throws(APIError) in try await service.board(code, .arrivals) }; return { $0.arrivals = r } },
+                { let r = await result { () async throws(APIError) in try await service.stats(code) }; return { $0.stats = r } },
+                { let r = await result { () async throws(APIError) in try await service.weather(code) }; return { $0.weather = r } },
+                { let r = try? await securityService.securityWait(airport: code); return { $0.security = r } },
+                { let r = try? await faaService.programs(airport: code); return { $0.programs = r } },
+                { let r = try? await faaService.notams(airport: code); return { $0.notams = r } },
+            ]
+            for part in parts { group.addTask { await part() } }
+            group.addTask { try? await Task.sleep(for: patience); return nil }
+            var waiting = parts.count, late = false
+            for await fill in group {
+                if let fill { fill(&got); waiting -= 1 } else { late = true }
+                if waiting == 0 { break }
+                if late { show(got, complete: false) }
+            }
+            group.cancelAll()
+        }
+        show(got, complete: true)
+    }
 
-        let (a, live, o, dep, arr, st, w, sec, prog, nots) =
-            await (airportR, liveR, overviewR, depR, arrR, statsR, weatherR, securityR, programsR, notamsR)
-        let regularsR = try? await overviewService.regulars((try? a.get())?.id ?? code)
-
+    /// Puts the answers on the card. Before every part has answered no error shows: the live numbers decide
+    /// whether a board that failed matters at all.
+    private func show(_ got: Answers, complete: Bool) {
         var firstError: APIError?
         func note(_ e: APIError) { if firstError == nil { firstError = e } }
-        switch a { case .success(let v): airport = v; case .failure(let e): note(e) }
-        if let live { liveStats = live }
-        if let o { overview = o }
-        if let regularsR { regulars = regularsR }
-        switch w {
-        case .success(let v): weather = v.weather; fetchedAt[.weather] = v.fetchedAt
-        case .failure(let e): note(e)
+        switch got.airport { case .success(let v)?: airport = v; case .failure(let e)?: note(e); case nil: break }
+        if let live = got.live { liveStats = live }
+        if let o = got.overview { overview = o }
+        if let r = got.regulars { regulars = r }
+        switch got.weather {
+        case .success(let v)?: weather = v.weather; fetchedAt[.weather] = v.fetchedAt
+        case .failure(let e)?: note(e)
+        case nil: break
         }
         if !needsDataPlan {
-            switch dep { case .success(let b): departures = b; fetchedAt[.departures] = b.fetchedAt; case .failure(let e): note(e) }
-            switch arr { case .success(let b): arrivals = b; fetchedAt[.arrivals] = b.fetchedAt; case .failure(let e): note(e) }
-            switch st {
-            case .success(let v): stats = (v.departures, v.arrivals); fetchedAt[.stats] = v.fetchedAt
-            case .failure(let e): note(e)
+            switch got.departures {
+            case .success(let b)?: departures = b; fetchedAt[.departures] = b.fetchedAt
+            case .failure(let e)?: note(e)
+            case nil: break
+            }
+            switch got.arrivals {
+            case .success(let b)?: arrivals = b; fetchedAt[.arrivals] = b.fetchedAt
+            case .failure(let e)?: note(e)
+            case nil: break
+            }
+            switch got.stats {
+            case .success(let v)?: stats = (v.departures, v.arrivals); fetchedAt[.stats] = v.fetchedAt
+            case .failure(let e)?: note(e)
+            case nil: break
             }
             // The provider's summary stands in for board stats it could not give (an airport without a board).
             if stats == nil, let d = liveStats?.departures, let a = liveStats?.arrivals {
@@ -105,10 +156,10 @@ public final class AirportStore {
             }
         }
         // Niceties: a failure keeps what the section shows and sets no error.
-        if let sec { security = sec }
-        if let prog { programs = prog }
-        if let nots { notams = nots }
-        error = firstError
+        if let sec = got.security { security = sec }
+        if let prog = got.programs { programs = prog }
+        if let nots = got.notams { notams = nots }
+        if complete { error = firstError }
         hasLoaded = true
     }
 }

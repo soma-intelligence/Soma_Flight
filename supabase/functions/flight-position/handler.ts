@@ -55,8 +55,11 @@ export async function handler(req: Request, deps: Deps): Promise<Response> {
       throw new ApiError("invalid_request", 400, "flightId must be a uuid");
     }
 
-    const got = await db.from("flights").select().eq("id", flightId)
-      .maybeSingle();
+    const [got, follow] = await Promise.all([
+      db.from("flights").select().eq("id", flightId).maybeSingle(),
+      db.from("user_flights").select("flight_id")
+        .eq("user_id", userId).eq("flight_id", flightId).maybeSingle(),
+    ]);
     if (got.error) throw new Error(`flight read failed: ${got.error.message}`);
     if (!got.data) throw new ApiError("not_found", 404, "Unknown flight");
     const flight = got.data as Record<string, unknown> & {
@@ -65,8 +68,6 @@ export async function handler(req: Request, deps: Deps): Promise<Response> {
     };
     if (!AIRBORNE.has(flight.status)) return json({ flight });
 
-    const follow = await db.from("user_flights").select("flight_id")
-      .eq("user_id", userId).eq("flight_id", flightId).maybeSingle();
     if (follow.error) {
       throw new Error(`follow read failed: ${follow.error.message}`);
     }

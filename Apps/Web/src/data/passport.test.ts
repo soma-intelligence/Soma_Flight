@@ -8,7 +8,9 @@ const insert = vi.fn((_body: unknown) => ({ select: insertSelect }));
 const deleteSelect = vi.fn();
 const eq = vi.fn((_c: string, _v: string) => ({ select: deleteSelect }));
 const del = vi.fn(() => ({ eq }));
-const order = vi.fn();
+const range = vi.fn();
+const orderId = vi.fn((_c: string) => ({ range }));
+const order = vi.fn((_c: string, _o: unknown) => ({ order: orderId }));
 const select = vi.fn((_cols: string) => ({ order }));
 const from = vi.fn((_t: string) => ({ select, insert, delete: del }));
 let fakes = false;
@@ -122,15 +124,23 @@ describe("passport stats", () => {
 
 describe("fetchPastFlights", () => {
   it("reads past_flights newest first and skips a bad row", async () => {
-    order.mockResolvedValueOnce({ data: [row, { id: "bad" }], error: null });
+    range.mockResolvedValueOnce({ data: [row, { id: "bad" }], error: null });
     const out = await fetchPastFlights();
     expect(from).toHaveBeenCalledWith("past_flights");
     expect(select.mock.calls[0]![0]).toContain("origin_icao");
     expect(order).toHaveBeenCalledWith("date", { ascending: false });
+    expect(orderId).toHaveBeenCalledWith("id");
+    expect(range.mock.calls).toEqual([[0, 999]]);
     expect(out).toHaveLength(1);
   });
+  it("reads on past the server's 1,000 row cap, bad rows counted", async () => {
+    range.mockResolvedValueOnce({ data: [{ id: "bad" }, ...Array(999).fill(row)], error: null });
+    range.mockResolvedValueOnce({ data: [row, row], error: null });
+    expect(await fetchPastFlights()).toHaveLength(1001);
+    expect(range.mock.calls).toEqual([[0, 999], [1000, 1999]]);
+  });
   it("throws an ApiError when the read fails", async () => {
-    order.mockResolvedValueOnce({ data: null, error: { code: "PGRST301", message: "jwt" } });
+    range.mockResolvedValueOnce({ data: null, error: { code: "PGRST301", message: "jwt" } });
     await expect(fetchPastFlights()).rejects.toMatchObject({ code: "unauthorized" });
   });
 });

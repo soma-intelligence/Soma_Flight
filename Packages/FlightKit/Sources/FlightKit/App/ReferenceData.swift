@@ -36,7 +36,7 @@ public struct ReferenceData: Sendable {
     /// The bundled lists, decoded once.
     public static func bundled() -> ReferenceData { sharedBundled }
 
-    private static func load() -> ReferenceData {
+    static func load() -> ReferenceData {
         ReferenceData(airlines: read("airlines"), types: read("aircraft_types"), countries: read("countries"))
     }
 

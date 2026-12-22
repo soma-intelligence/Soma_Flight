@@ -83,3 +83,29 @@ Local Swift Debug measurements, 21 December 2026, CPU time, 1000 past flights.
 | Search, per keystroke (off the main thread) | 5 to 19 ms | 5 to 19 ms | none |
 
 The two largest figures come from keeping a result instead of computing it again. They are not the speed of the whole app.
+
+### Network waits, launch and globe
+
+Changed on 22 December 2026. What a screen waits for on a phone is mostly round trips to the server, so those are counted rather than timed. `LoadWavesTests` fails if one of the first four comes back.
+
+| Screen | Before | After |
+| --- | --- | --- |
+| Open a flight: flight, alerts, booking details, updates | 4 round trips, one after another | 1, all together |
+| Open an airport | 10 calls together, then 1 more | 11 together |
+| Open an airport while one source is slow | waits for the slowest | shows after 3 s at most, the slow part joins later |
+| First launch on a phone, account with a photo | home waits for the photo's download | home opens on the profile's answer |
+| Friends' photos | one after another | together |
+
+CPU time of the launch and globe work, same Mac:
+
+| Operation | Before | After |
+| --- | ---: | ---: |
+| Read the airport list at launch, optimised build | 17.3 ms | 2.5 ms |
+| Airport labels on one globe redraw, 82 airports, Debug | 2.5 ms | 0.37 ms |
+| Airport labels on one globe redraw, 1,743 airports, Debug | 957 ms | 125 ms |
+
+The 1,743 airports are a worst case built for the test (1,000 past flights, no route flown twice). In an optimised build the same pass takes 0.5 ms.
+
+At launch the airport and airline lists are now read at the same time as the cache opens, and the flight page's tables wait until the home is up.
+
+A simulator cannot judge a launch. Profiled on 22 December 2026 (Debug), 2,085 ms of the 2,284 ms spent on the main thread were the simulator's own library loader (`dyld_sim`), which works differently on a phone. The app's startup took 197 ms, UIKit included, and its own initialisers about 10 ms. `QualityLabUITests/testColdLaunchTime` measures the launch and runs on a real iPhone only.

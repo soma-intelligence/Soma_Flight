@@ -30,7 +30,7 @@ struct SomaFlightApp: App {
     }
 
     init() {
-        BundledTables.warm()
+        BundledTables.prepareLaunch()
         // The one-time hints (TipKit); hidden on screenshot runs.
         FlightTips.configure()
     }
@@ -123,6 +123,7 @@ struct SomaFlightApp: App {
                     store.start()
                     pro = store
                     home = built
+                    BundledTables.warm()
                     if let url = pendingURL {
                         pendingURL = nil
                         if let query = FlightLink.searchQuery(from: url) {
