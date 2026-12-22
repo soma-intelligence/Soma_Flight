@@ -42,6 +42,16 @@ The app has two moments: the trip, then the Passport to remember it. Repeats are
 - **This week, years ago**: a past flight whose anniversary is within three days comes back on the Passport, under the passport card. "1 year ago this week, Paris to San Francisco", with its first journal photo. Not shown when there is none.
 - **Trip photos**: the travel journal's photos were only inside each flight. The Passport now shows one per flight, with the city. A tap opens the flight. Photos still never leave the device.
 
+## A more elegant Passport (22 December 2026)
+
+The owner asked for it with a recording of a competitor's yearly passport. What was kept from it is the idea, one object you open and one figure per page. The object, the drawings, the colors and the words are ours.
+
+- **A shelf of booklets**: one per year, on the Passport. The gold lines on a cover are that year's real routes, so no two covers are alike. The year in review was in Settings only; it still opens from there.
+- **Pages that turn** under the finger, one per swipe or tap, with the arrow keys too. With Reduce Motion they fade.
+- **One drawing per page**: routes on a dotted map that closes in on them, twelve months as a dial, a stamp per airport dated the first landing, the longest flight, the time lost on a twelve-hour clock, the most flown aircraft in line.
+- **Calmer cards**: the three "All ... stats" bars are gone, a chevron says the card opens. Lower contrast red, fine printed waves on the passport card.
+- **French**: the delays card, the sort chips, the flight counts and the days ("10 j 9 h") were still in English on this tab.
+
 ## Found by the tests
 
 - A quick flick that started on a flight in My Flights did not scroll the page: the row's slide to delete took the touch. Fixed, with a UI test.

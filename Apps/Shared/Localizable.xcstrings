@@ -2,6 +2,12 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    "%lldd %lldh": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%1$lld j %2$lld h"}}}},
+    "hour lost to delays": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"heure perdue en retards"}}}},
+    "hours lost to delays": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"heures perdues en retards"}}}},
+    "minute lost to delays": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"minute perdue en retards"}}}},
+    "Delayed flights arrived %@ late on average": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%@ de retard en moyenne"}}}},
+    "Share Page": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Partager la page"}}}},
     "1 year ago this week": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Il y a 1 an cette semaine"}}}},
     "%lld years ago this week": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Il y a %lld ans cette semaine"}}}},
     "Friends since %@": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Amis depuis %@"}}}},
@@ -532,16 +538,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld kt"
-          }
-        }
-      }
-    },
-    "%lld long haul": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld long-courriers"
           }
         }
       }
@@ -2456,42 +2452,12 @@
         }
       }
     },
-    "All aircraft stats": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toutes les stats des avions"
-          }
-        }
-      }
-    },
     "All checkpoints": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Tous les points de contrôle"
-          }
-        }
-      }
-    },
-    "All delay stats": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toutes les stats de retard"
-          }
-        }
-      }
-    },
-    "All flight stats": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toutes les stats de vol"
           }
         }
       }
@@ -9981,7 +9947,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avions les plus utilisés"
+            "value": "Avion le plus utilisé"
           }
         }
       }
@@ -10762,16 +10728,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun vol sur ce trajet"
-          }
-        }
-      }
-    },
-    "No flights this year yet.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas encore de vol cette année."
           }
         }
       }
@@ -13662,16 +13618,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tout partager (%lld)"
-          }
-        }
-      }
-    },
-    "Share Card": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Partager la carte"
           }
         }
       }

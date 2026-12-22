@@ -39,6 +39,13 @@ public struct YearInReview: Sendable, Equatable {
         public var flights: Int
     }
 
+    /// An airport's stamp: the day the traveller first landed there that year (or first left it, when they
+    /// never landed), in the airport's own time when it is known.
+    public struct Stamp: Sendable, Equatable {
+        public var icao: String
+        public var date: Date
+    }
+
     public var year: Int
     /// True for the current year: its figures are "so far".
     public var isSoFar: Bool
@@ -50,10 +57,14 @@ public struct YearInReview: Sendable, Equatable {
     public var earthLaps: Double
     /// Time flown, gate to gate where known (the Passport's flight time).
     public var flightMinutes: Int
+    /// The same, January to December.
+    public var minutesByMonth: [Int]
     /// Countries visited, ISO 3166-1 alpha-2, most flown first.
     public var countries: [String]
     /// Airports visited, ICAO, most visited first.
     public var airports: [String]
+    /// One per airport, in the same order.
+    public var stamps: [Stamp]
     public var longest: Longest?
     /// Minutes the late arrivals were late, summed (`DelayReport.lostMinutes`).
     public var delayLostMinutes: Int
@@ -70,6 +81,7 @@ public struct YearInReview: Sendable, Equatable {
     public static func == (a: Self, b: Self) -> Bool {
         a.year == b.year && a.isSoFar == b.isSoFar && a.flights == b.flights && a.longHaul == b.longHaul
             && a.distanceKm == b.distanceKm && a.earthLaps == b.earthLaps && a.flightMinutes == b.flightMinutes
+            && a.minutesByMonth == b.minutesByMonth && a.stamps == b.stamps
             && a.countries == b.countries && a.airports == b.airports && a.longest == b.longest
             && a.delayLostMinutes == b.delayLostMinutes && a.timedFlights == b.timedFlights
             && a.punctual == b.punctual && a.routes == b.routes
@@ -125,14 +137,29 @@ public struct YearInReview: Sendable, Equatable {
             guard parts.count == 2 else { return nil }
             return Route(originIcao: parts[0], destinationIcao: parts[1], flights: Int(t.flights))
         }
+        let months = (1...12).map { month -> Int in
+            let own = inYear.filter { $0.localMonth == month }.map(\.coreFlight)
+            return own.isEmpty ? 0 : Int(FlightCore.computePassportDetail(flights: own, year: Int32(year), countries: []).flightMinutes)
+        }
+        let airports = detail.airports.map(\.icao)
         return YearInReview(
             year: year, isSoFar: calendar.component(.year, from: now) == year, flights: stats.flights,
             longHaul: stats.longHaul, distanceKm: stats.distanceKm, earthLaps: detail.earthRatio,
-            flightMinutes: Int(detail.flightMinutes), countries: detail.countries.map(\.iso2),
-            airports: detail.airports.map(\.icao), longest: longest,
+            flightMinutes: Int(detail.flightMinutes), minutesByMonth: months, countries: detail.countries.map(\.iso2),
+            airports: airports, stamps: stamps(airports, inYear), longest: longest,
             delayLostMinutes: delays.lostMinutes, timedFlights: delays.withTimes,
             punctual: punctual(delays), routes: routes,
             topAircraft: stats.mostFlownAircraft.map { (type: $0.type, flights: $0.count) })
+    }
+
+    private static func stamps(_ airports: [String], _ flights: [PastFlight]) -> [Stamp] {
+        let flown = flights.filter { $0.status != .canceled }.sorted { $0.date < $1.date }
+        var landed: [String: Date] = [:], left: [String: Date] = [:]
+        for f in flown {
+            if landed[f.destinationIcao] == nil { landed[f.destinationIcao] = f.date }
+            if left[f.originIcao] == nil { left[f.originIcao] = f.date }
+        }
+        return airports.compactMap { icao in (landed[icao] ?? left[icao]).map { Stamp(icao: icao, date: $0) } }
     }
 
     /// The airline with the best share of flights on time or early, among those with two timed flights or
@@ -147,6 +174,35 @@ public struct YearInReview: Sendable, Equatable {
             return a.share.of != b.share.of ? a.share.of > b.share.of : a.key < b.key
         }
         return best.map { Punctual(airline: $0.key, onTimePercent: 100 - $0.share.percent, flights: $0.share.of) }
+    }
+}
+
+/// One year on the Passport's shelf: the year and the lines its cover draws. Light on purpose: the shelf shows
+/// every year, and the figures (`YearInReview`) are worked out only for the book that is opened.
+public struct YearCover: Sendable, Equatable, Identifiable {
+    /// Two airports flown between, either way.
+    public struct Line: Sendable, Hashable {
+        public var a: String
+        public var b: String
+    }
+
+    public var year: Int
+    /// Most flown first.
+    public var routes: [Line]
+    public var id: Int { year }
+
+    /// A cover per year with a flight that was not canceled, newest first.
+    public static func all(_ flights: [PastFlight]) -> [YearCover] {
+        var years: [Int: [Line: Int]] = [:]
+        for f in flights where f.status != .canceled {
+            let ends = [f.originIcao, f.destinationIcao].sorted()
+            years[f.localYear, default: [:]][Line(a: ends[0], b: ends[1]), default: 0] += 1
+        }
+        return years.map { year, lines in
+            YearCover(year: year, routes: lines.sorted { $0.value != $1.value ? $0.value > $1.value
+                : ($0.key.a, $0.key.b) < ($1.key.a, $1.key.b) }.map(\.key))
+        }
+        .sorted { $0.year > $1.year }
     }
 }
 

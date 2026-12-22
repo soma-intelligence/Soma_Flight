@@ -100,6 +100,43 @@ import Testing
         #expect(all.allSatisfy { !$0.contains("\u{2014}") })
     }
 
+    /// The dial of the "In the air" page: the year's flight time, month by month.
+    @Test func timeByMonthAddsUpToTheYear() throws {
+        let r = try #require(YearInReview.make(Self.year2025, year: 2025, now: Self.in2026, timeZone: .gmt))
+        #expect(r.minutesByMonth.count == 12)
+        // 10 and 20 March, 19 and 23 April, 29 May; the canceled flight of July counts for nothing.
+        #expect(r.minutesByMonth[2] == 640 + 680)
+        #expect(r.minutesByMonth[3] == 330 + 380)
+        #expect(r.minutesByMonth[4] == 650)
+        #expect(r.minutesByMonth.reduce(0, +) == r.flightMinutes)
+    }
+
+    /// One stamp per airport, in the Passport's order, dated the day the traveller first landed there, or
+    /// first left it when they never landed.
+    @Test func stampsAreDatedTheFirstLanding() throws {
+        let r = try #require(YearInReview.make(Self.year2025, year: 2025, now: Self.in2026, timeZone: .gmt))
+        #expect(r.stamps.map(\.icao) == r.airports)
+        func day(_ icao: String) -> Date? { r.stamps.first { $0.icao == icao }?.date }
+        #expect(day("LFPG") == Self.day(0))
+        #expect(day("KSFO") == Self.day(10), "landed there on the second flight, left it on the first")
+        #expect(day("KJFK") == Self.day(40))
+        #expect(!r.stamps.contains { $0.icao == "RJTT" }, "a canceled flight stamps nothing")
+        let one = try #require(YearInReview.make([Self.leg("KSFO", "LFPG", day: 0, km: 8_950)], year: 2025,
+                                                 now: Self.in2026, timeZone: .gmt))
+        #expect(one.stamps.first { $0.icao == "KSFO" }?.date == Self.day(0))
+    }
+
+    /// The shelf: a cover per year, newest first, with the year's routes, each way once.
+    @Test func aCoverPerYearWithItsRoutes() {
+        let next = Self.leg("KSFO", "KJFK", day: 400, km: 4_150)
+        let covers = YearCover.all(Self.year2025 + [next])
+        #expect(covers.map(\.year) == [2026, 2025])
+        #expect(covers[0].routes.count == 1)
+        #expect(covers[1].routes.count == 2, "SFO to CDG and SFO to JFK, both ways as one line")
+        #expect(YearCover.all([]).isEmpty)
+        #expect(YearCover.all(Self.year2025.filter { $0.status == .canceled }).isEmpty)
+    }
+
     @MainActor @Test func eachCardRendersAtStorySize() throws {
         let r = try #require(YearInReview.make(Self.year2025, year: 2025, now: Self.in2026, timeZone: .gmt))
         for card in r.cards {

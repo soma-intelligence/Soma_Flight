@@ -82,19 +82,19 @@ import Testing
         for (iso, ident) in [("2025-03-01", "AF84"), ("2026-05-01", "UA990"), ("2026-06-01", "BA1")] {
             #expect(await store.add(Self.flight(iso, ident)))
         }
-        #expect(await store.covers().isEmpty)
+        #expect(await store.photoCovers().isEmpty)
         let image = TravelJournalTests.photo(width: 600, height: 400)
         func id(_ ident: String) throws -> UUID { try #require(store.flights.first { $0.ident == ident }).id }
         let first = try await journal.add(image, to: id("AF84"))
         _ = try await journal.add(image, to: id("AF84"))
         _ = try await journal.add(image, to: id("UA990"))
-        let covers = await store.covers()
+        let covers = await store.photoCovers()
         #expect(covers.map(\.flight.ident) == ["UA990", "AF84"])
         #expect(covers.last?.photo == first.id, "the trip's first photo")
         #expect(covers.map(\.count) == [1, 2])
-        #expect(await store.covers(limit: 1).count == 1)
+        #expect(await store.photoCovers(limit: 1).count == 1)
         store.year = 2025
-        #expect(await store.covers().map(\.flight.ident) == ["AF84"])
+        #expect(await store.photoCovers().map(\.flight.ident) == ["AF84"])
     }
 
     @Test func theDiskJournalListsItsFlights() async throws {

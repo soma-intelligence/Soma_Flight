@@ -1,5 +1,5 @@
 # Board
-<!-- board v1 prefix:FL next:39 -->
+<!-- board v1 prefix:FL next:41 -->
 
 ## Roadmap
 
@@ -22,6 +22,8 @@
   Reste : Essai sur un vrai iPhone.
 - FL-38 P2 Vitesse de tout le système : lancement, globe, web, backend `since:2026-12-22`
   Reste : Mesurer le lancement sur un vrai iPhone (QualityLabUITests/testColdLaunchTime). Nettoyer le disque Docker (liste montrée à Quentin), lancer les tests base de données de airport-board, flight-lookup et flight-position, puis les déployer (oui donné le 2026-12-22, si les tests passent).
+- FL-39 P2 Passport plus élégant : carnets par année, cartes plus calmes `since:2026-12-22`
+  Reste : Essai sur un vrai iPhone (fluidité des pages qui tournent).
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications

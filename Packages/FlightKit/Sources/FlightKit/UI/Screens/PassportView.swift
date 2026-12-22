@@ -116,7 +116,7 @@ public struct PassportView: View {
         .background(Theme.background)
         .onReceive(NotificationCenter.default.publisher(for: .travelJournalChanged)) { _ in journalChanges += 1 }
         .task(id: [store.revision, journalChanges]) {
-            let found = await store.covers()
+            let found = await store.photoCovers()
             var memory: JournalCover?
             if let flight = store.thisWeek(on: fixedNow ?? .now) { memory = await store.cover(of: flight) }
             guard !Task.isCancelled else { return }
@@ -190,6 +190,15 @@ public struct PassportView: View {
                     MemoryCard(flight: flight, from: city(flight.originIcao), to: city(flight.destinationIcao),
                                image: memoryCover?.id == flight.id ? memoryCover?.image : nil, now: now) { onOpenFlight(flight) }
                 }
+                if let year = store.year, let cover = store.covers.first(where: { $0.year == year }) {
+                    YearBookRow(cover: cover, title: YearInReviewFacts.entry(year: year, soFar: year == PassportView.year(of: now)),
+                                lookup: lookup) { onOpen(.yearBook(year)) }
+                } else if store.year == nil, !store.covers.isEmpty {
+                    YearShelf(covers: store.covers, lookup: lookup) { onOpen(.yearBook($0)) }
+                        .contentMargins(.horizontal, 16, for: .scrollContent)
+                        .scaledPadding(.horizontal, -16)
+                        .scaledPadding(.vertical, 6)
+                }
                 DelaysCard(report: store.delayReport) { onOpen(.delays) }
                     .fullPageSource(.delays)
                 if let most = store.aircraft.mostFlown {
@@ -214,6 +223,8 @@ public struct PassportView: View {
     }
 
     private func city(_ icao: String) -> String { lookup(icao)?.city ?? icao }
+
+    private static func year(of date: Date) -> Int { Calendar(identifier: .gregorian).component(.year, from: date) }
 
     private var emptyState: some View {
         VStack(spacing: 6) {

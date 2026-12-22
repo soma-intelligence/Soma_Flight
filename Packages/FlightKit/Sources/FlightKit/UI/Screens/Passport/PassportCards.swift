@@ -8,10 +8,12 @@ struct PassportCard: View {
 
     static let ink = Color.white
     static let soft = Color(red: 0.88, green: 0.89, blue: 1.0).opacity(0.92)
+    /// Every card on the Passport tab.
+    static let radius: CGFloat = 20
 
     var body: some View {
         Button(action: onOpen) { face() }
-            .buttonStyle(CardPressStyle(cornerRadius: 20))
+            .buttonStyle(CardPressStyle(cornerRadius: PassportCard.radius))
             .accessibilityLabel("Soma Flight Passport, all flight stats")
             .accessibilityValue("\(stats.flights) flights, \(TravelFacts.distance(stats.distanceKm, units.distance))")
     }
@@ -51,24 +53,20 @@ struct PassportCard: View {
                 }
             }
             .scaledPadding(.top, 12)
-            if row {
-                CardRow(title: "All flight stats", fill: .white.opacity(0.12), ink: Self.ink)
-                    .scaledPadding(.top, 18)
-            }
         }
         .monospacedDigit()
         .rollingDigits()
-        .scaledPadding(.horizontal, 18)
-        .scaledPadding(.top, 20)
-        .scaledPadding(.bottom, row ? 16 : 22)
+        .scaledPadding(.horizontal, 20)
+        .scaledPadding(.vertical, 22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { if framed { Self.background } }
         .clipShape(shape)
         .overlay { if framed { shape.strokeBorder(.white.opacity(0.12), lineWidth: 1) } }
+        .overlay(alignment: .topTrailing) { if row { CardChevron(ink: Self.ink) } }
     }
 
     private func flightsStat(caption: Bool) -> some View {
-        stat("Flights", "\(stats.flights)", big: true, caption: caption && stats.longHaul > 0 ? String(localized: "\(stats.longHaul) long haul", bundle: .main) : nil,
+        stat("Flights", "\(stats.flights)", big: true, caption: caption ? YearInReviewFacts.longHauls(stats.longHaul) : nil,
              value: Double(stats.flights))
     }
 
@@ -80,12 +78,9 @@ struct PassportCard: View {
 
     static var background: some View {
         ZStack {
-            LinearGradient(colors: [Color(red: 0.07, green: 0.04, blue: 0.30), Color(red: 0.11, green: 0.13, blue: 0.47)],
+            LinearGradient(colors: [Color(red: 0.07, green: 0.05, blue: 0.24), Color(red: 0.10, green: 0.11, blue: 0.36)],
                            startPoint: .top, endPoint: .bottom)
-            RadialGradient(colors: [Color(red: 0.33, green: 0.40, blue: 0.78).opacity(0.75), .clear],
-                           center: UnitPoint(x: 0.95, y: 1.05), startRadius: 0, endRadius: 260)
-            RadialGradient(colors: [Color(red: 0.20, green: 0.10, blue: 0.55).opacity(0.6), .clear],
-                           center: UnitPoint(x: 0.0, y: 0.0), startRadius: 0, endRadius: 220)
+            SecurityPrint().stroke(.white.opacity(0.07), lineWidth: 0.6)
         }
     }
 
@@ -96,8 +91,9 @@ struct PassportCard: View {
             Text(verbatim: UIText.localized(label).uppercased())
                 .scaledFont(14)
                 .foregroundStyle(Self.soft)
+                .fixedSize(horizontal: true, vertical: false)
             Text(ui: value)
-                .scaledFont(big ? 34 : 24, weight: .bold)
+                .scaledFont(big ? 34 : 24, weight: .semibold)
                 .foregroundStyle(Self.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -124,7 +120,7 @@ struct DelaysCard: View {
     var body: some View {
         let lost = TravelFacts.delayLost(.seconds(Int64(report.lostMinutes) * 60))
         Button(action: onOpen) { face() }
-            .buttonStyle(CardPressStyle(cornerRadius: 20))
+            .buttonStyle(CardPressStyle(cornerRadius: PassportCard.radius))
             .accessibilityLabel("Delays, all delay stats")
             .accessibilityValue("\(lost.value) \(lost.caption)")
     }
@@ -134,42 +130,35 @@ struct DelaysCard: View {
         let lost = TravelFacts.delayLost(.seconds(Int64(report.lostMinutes) * 60))
         return VStack(alignment: .leading, spacing: 0) {
             Text(ui: lost.value)
-                .scaledFont(64, weight: .bold)
+                .scaledFont(row ? 46 : 64, weight: .semibold)
                 .monospacedDigit()
                 .rollingDigits(Double(report.lostMinutes))
                 .foregroundStyle(.white)
-                .scaledPadding(.bottom, -4)
+                .scaledPadding(.bottom, -2)
             Text(ui: lost.caption)
-                .scaledFont(20, weight: .semibold)
+                .scaledFont(17, weight: .semibold)
                 .rollingDigits()
                 .foregroundStyle(.white)
             Text(TravelFacts.delayedAverageLine(report.averageLateMinutes, delayed: report.lateArrivals.late))
-                .scaledFont(17)
+                .scaledFont(15)
                 .monospacedDigit()
                 .rollingDigits()
                 .foregroundStyle(Self.soft)
                 .scaledPadding(.top, 4)
-            if row {
-                CardRow(title: "All delay stats", fill: .white.opacity(0.13), ink: .white)
-                    .scaledPadding(.top, 18)
-            }
         }
-        .scaledPadding(.horizontal, 18)
+        .scaledPadding(.horizontal, 20)
         .scaledPadding(.top, 14)
-        .scaledPadding(.bottom, row ? 16 : 22)
+        .scaledPadding(.bottom, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Self.background)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(.white.opacity(0.10), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: PassportCard.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: PassportCard.radius, style: .continuous).strokeBorder(.white.opacity(0.10), lineWidth: 1))
+        .overlay(alignment: .topTrailing) { if row { CardChevron(ink: .white) } }
     }
 
     static var background: some View {
-        ZStack {
-            LinearGradient(colors: [Color(red: 0.62, green: 0.13, blue: 0.11), Color(red: 0.36, green: 0.07, blue: 0.08)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
-            RadialGradient(colors: [Color(red: 0.75, green: 0.30, blue: 0.24).opacity(0.5), .clear],
-                           center: UnitPoint(x: 1.0, y: 1.1), startRadius: 0, endRadius: 240)
-        }
+        LinearGradient(colors: [Color(red: 0.46, green: 0.10, blue: 0.11), Color(red: 0.29, green: 0.06, blue: 0.08)],
+                       startPoint: .top, endPoint: .bottom)
     }
 }
 
@@ -186,46 +175,42 @@ struct AircraftCard: View {
 
     var body: some View {
         Button(action: onOpen) { face() }
-            .buttonStyle(CardPressStyle(cornerRadius: 20))
+            .buttonStyle(CardPressStyle(cornerRadius: PassportCard.radius))
             .accessibilityLabel("Most flown aircraft, all aircraft stats")
             .accessibilityValue("\(name), \(flightsText)")
     }
 
     private var name: String { type?.name ?? TravelFacts.aircraftName(typeCode) }
-    private var flightsText: String { count == 1 ? "1 flight" : "\(count) flights" }
+    private var flightsText: String { YearInReviewFacts.times(count) }
 
     /// The card without its button, also the aircraft page's hero.
     func face(row: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Most flown aircraft")
-                .scaledFont(20, weight: .semibold)
-                .foregroundStyle(Self.ink)
+                .scaledFont(15, weight: .medium)
+                .foregroundStyle(Self.ink.opacity(0.75))
             Text(ui: name)
-                .scaledFont(32)
+                .scaledFont(30)
                 .foregroundStyle(Self.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .scaledPadding(.top, 2)
             Text(ui: flightsText)
-                .scaledFont(17)
+                .scaledFont(15)
                 .monospacedDigit()
                 .rollingDigits(Double(count))
-                .foregroundStyle(Self.ink.opacity(0.6))
+                .foregroundStyle(Self.ink.opacity(0.75))
                 .scaledPadding(.top, 2)
             AircraftImage(type: type, airline: airline, height: 72)
                 .frame(maxWidth: .infinity)
                 .scaledPadding(.top, 14)
-            if row {
-                CardRow(title: "All aircraft stats", fill: Self.ink.opacity(0.07), ink: Self.ink)
-                    .scaledPadding(.top, 14)
-            }
         }
-        .scaledPadding(.horizontal, 18)
-        .scaledPadding(.top, 20)
-        .scaledPadding(.bottom, row ? 16 : 22)
+        .scaledPadding(.horizontal, 20)
+        .scaledPadding(.vertical, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Self.background)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: PassportCard.radius, style: .continuous))
+        .overlay(alignment: .topTrailing) { if row { CardChevron(ink: Self.ink) } }
     }
 
     static var background: some View {
@@ -234,23 +219,36 @@ struct AircraftCard: View {
     }
 }
 
-/// The row at the foot of a Passport card: "All flight stats" and a chevron on a tinted bar. Part of
-/// the card's one button, not a button of its own.
-struct CardRow: View {
-    var title: String
-    var fill: Color
+/// A Passport card opens its page: a chevron in its corner says so, the whole card is the button.
+struct CardChevron: View {
     var ink: Color
 
     var body: some View {
-        HStack {
-            Text(ui: title).scaledFont(17, weight: .medium)
-            Spacer(minLength: 8)
-            Image(systemName: "chevron.right").scaledFont(15, weight: .semibold).opacity(0.8)
+        Image(systemName: "chevron.right")
+            .scaledFont(15, weight: .semibold)
+            .foregroundStyle(ink.opacity(0.7))
+            .scaledPadding(.all, 20)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The fine waves printed under the figures of a passport's page.
+struct SecurityPrint: Shape {
+    static let lines = 26
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        for i in 0..<Self.lines {
+            let k = Double(i) / Double(Self.lines - 1)
+            for (n, x) in stride(from: rect.minX, through: rect.maxX, by: 4).enumerated() {
+                let t = Double((x - rect.minX) / rect.width)
+                // The waves pinch and open along the card, and lean a little from one line to the next.
+                let swell = 0.5 + 0.5 * sin(t * .pi * 2.2 + 0.6)
+                let y = rect.minY + rect.height * (k * 1.2 - 0.1) + 13 * swell * sin(t * .pi * 5 + k * 3.4)
+                n == 0 ? path.move(to: CGPoint(x: x, y: y)) : path.addLine(to: CGPoint(x: x, y: y))
+            }
         }
-        .foregroundStyle(ink)
-        .scaledPadding(.horizontal, 14)
-        .frame(minHeight: 44)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(fill))
+        return path
     }
 }
 
@@ -287,7 +285,7 @@ struct PastFlightsSection: View {
                 HStack(spacing: 2) {
                     ForEach(TravelFacts.Sort.allCases, id: \.self) { s in
                         Button { sort = s } label: {
-                            Text(s == .date && sort == .date ? "Date \u{2193}" : s.title)
+                            Text(verbatim: UIText.localized(s.title) + (s == .date && sort == .date ? " \u{2193}" : ""))
                                 .scaledFont(15, weight: sort == s ? .semibold : .medium)
                                 .foregroundStyle(sort == s ? Theme.primary : Theme.secondary)
                                 .scaledPadding(.horizontal, 13)
@@ -310,7 +308,7 @@ struct PastFlightsSection: View {
                     HStack {
                         Text(ui: group.title).scaledFont(17, weight: .bold).foregroundStyle(Theme.primary)
                         Spacer()
-                        Text((group.flights.count == 1 ? "1 flight" : "\(group.flights.count) flights").uppercased())
+                        Text(verbatim: YearInReviewFacts.times(group.flights.count).uppercased())
                             .scaledFont(13, weight: .semibold)
                             .foregroundStyle(Theme.secondary)
                     }

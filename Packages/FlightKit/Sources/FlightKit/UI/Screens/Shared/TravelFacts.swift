@@ -61,7 +61,7 @@ enum TravelFacts {
     static func flightTime(_ d: Duration) -> String {
         let m = Int(d.components.seconds / 60)
         let days = m / 1440, hours = (m % 1440) / 60, minutes = m % 60
-        if days > 0 { return "\(days)d \(hours)h" }
+        if days > 0 { return Format.words("\(days)d \(hours)h") }
         return hours > 0 ? "\(hours)h \(minutes)m" : "\(minutes)m"
     }
 
@@ -91,14 +91,16 @@ enum TravelFacts {
         let m = Int(d.components.seconds / 60)
         if m >= 60 {
             let h = m / 60
-            return ("\(h)", h == 1 ? "hour lost to delays" : "hours lost to delays")
+            return ("\(h)", h == 1 ? Format.words("hour lost to delays") : Format.words("hours lost to delays"))
         }
-        return ("\(m)", m == 1 ? "minute lost to delays" : "minutes lost to delays")
+        return ("\(m)", m == 1 ? Format.words("minute lost to delays") : Format.words("minutes lost to delays"))
     }
 
     /// The delays card's line under the hours: how late the delayed flights arrived on average (arrival delay; any minute after schedule counts as late, as in the Delay Report).
     static func delayedAverageLine(_ minutes: Int, delayed: Int) -> String {
-        delayed == 0 ? "None of your flights arrived late" : "Delayed flights arrived \(Format.minutes(minutes)) late on average"
+        guard delayed > 0 else { return Format.words("None of your flights arrived late") }
+        let late = Format.minutes(minutes)
+        return Format.words("Delayed flights arrived \(late) late on average")
     }
 
     // MARK: Past flights list

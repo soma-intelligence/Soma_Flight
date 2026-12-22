@@ -22,8 +22,6 @@ struct MemoryCard: View {
     var now: Date
     var onOpen: () -> Void
     @ScaledMetric(relativeTo: .body) private var side: CGFloat = 56
-    /// The other Passport cards' corners.
-    private static let radius: CGFloat = 20
 
     var body: some View {
         Button(action: onOpen) {
@@ -46,9 +44,9 @@ struct MemoryCard: View {
             .scaledPadding(.all, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.card)
-            .clipShape(RoundedRectangle(cornerRadius: Self.radius, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: PassportCard.radius, style: .continuous))
         }
-        .buttonStyle(CardPressStyle(cornerRadius: Self.radius))
+        .buttonStyle(CardPressStyle(cornerRadius: PassportCard.radius))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("passport.memory")
     }

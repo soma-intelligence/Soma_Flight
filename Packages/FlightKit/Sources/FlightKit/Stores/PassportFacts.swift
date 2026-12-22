@@ -60,7 +60,7 @@ enum PassportFacts {
 
     /// "7.0", "0.7", "0.06": one decimal from 0.1 up, two below.
     static func multiple(_ value: Double) -> String {
-        String(format: value >= 0.1 || value == 0 ? "%.1f" : "%.2f", value)
+        String(format: value >= 0.1 || value == 0 ? "%.1f" : "%.2f", locale: FlightActivityDisplay.uiLocale, value)
     }
 
     /// The three distance comparisons, from the core's ratios: "7.0x" around the Earth and so on.

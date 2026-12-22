@@ -248,6 +248,6 @@ private func flight(_ day: Int, airline: String? = "United", type: String? = "B7
         home.applyLaunchArguments(args)
         #expect(home.tab == .passport)
         #expect(home.fullPage == .delays)
-        #expect(FullPage.allCases.map(\.title) == ["Soma Flight Passport", "Delay Report", "Aircraft stats"])
+        #expect(FullPage.cards.map(\.title) == ["Soma Flight Passport", "Delay Report", "Aircraft stats"])
     }
 }

@@ -256,6 +256,9 @@ final class QualityRequirementsUITests: XCTestCase {
         launch("normal")
         let flight = button("AF 84,")
         XCTAssertTrue(waitUntil(60) { onScreen(flight) })
+        // The sheet may still be sliding up: the place to come back to is where the row rests.
+        var last = CGRect.null
+        XCTAssertTrue(waitUntil(10) { defer { last = flight.frame }; return flight.frame == last })
         let before = flight.frame.minY
         flight.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             .press(forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)),
@@ -372,5 +375,47 @@ final class QualityRequirementsUITests: XCTestCase {
         launch("normal", "-tab", "passport")
         XCTAssertTrue(waitUntil(60) { onScreen(app.buttons["Soma Flight Passport, all flight stats"]) })
         XCTAssertFalse(app.scrollViews["passport.photos"].exists)
+    }
+
+    // MARK: The year's booklet
+
+    private func page(_ n: Int) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: "yearBook.page.\(n)").firstMatch
+    }
+
+    /// A cover on the Passport opens, its pages turn with a swipe or a tap, both ways, and it closes back.
+    func testAYearOpensAndItsPagesTurn() {
+        launch("normal", "-tab", "passport")
+        let cover = app.buttons["passport.year.2025"].firstMatch
+        XCTAssertTrue(waitUntil(60) { onScreen(cover) })
+        tap(cover)
+        XCTAssertTrue(page(0).waitForExistence(timeout: 15))
+        page(0).swipeLeft()
+        XCTAssertTrue(page(1).waitForExistence(timeout: 5), "The cover did not open")
+        XCTAssertTrue(waitUntil(5) { page(1).label.contains("flights") }, page(1).label)
+        capture("Year book, first page")
+        page(1).tap()
+        XCTAssertTrue(page(2).waitForExistence(timeout: 5), "A tap did not turn the page")
+        page(2).swipeRight()
+        XCTAssertTrue(page(1).waitForExistence(timeout: 5), "The page did not turn back")
+        for n in 1..<6 { page(n).swipeLeft() }
+        XCTAssertTrue(page(6).waitForExistence(timeout: 5), "The last page never came")
+        page(6).swipeLeft()
+        XCTAssertTrue(waitUntil(3) { page(6).exists }, "The book went past its end")
+        capture("Year book, last page")
+        app.buttons["Close"].firstMatch.tap()
+        XCTAssertTrue(waitUntil(10) { onScreen(cover) })
+    }
+
+    /// Under a chosen year the shelf is that year's one booklet.
+    func testAChosenYearShowsItsBookletAlone() {
+        launch("normal", "-tab", "passport", "-year", "2024")
+        let row = app.buttons["passport.year.2024"].firstMatch
+        XCTAssertTrue(waitUntil(60) { onScreen(row) })
+        XCTAssertFalse(app.buttons["passport.year.2025"].exists)
+        tap(row)
+        XCTAssertTrue(page(0).waitForExistence(timeout: 15))
+        app.buttons["Close"].firstMatch.tap()
+        XCTAssertTrue(waitUntil(10) { onScreen(row) })
     }
 }

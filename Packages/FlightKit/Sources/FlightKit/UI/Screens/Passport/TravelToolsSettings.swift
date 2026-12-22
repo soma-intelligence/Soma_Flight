@@ -92,8 +92,11 @@ struct TravelToolsSection: View {
             case .edit(let p): StatusProgramEditor(store: statusPrograms, program: p, unit: units.distance)
             }
         }
-        .sheet(item: $review) {
-            YearInReviewSheet(flights: store.allFlights, unit: units.distance, year: $0.year)
+        .sheet(item: $review) { item in
+            YearBookView(store: store, year: item.year, lookup: source.lookup) { self.review = nil }
+                #if os(macOS)
+                .frame(width: 460, height: 760)
+                #endif
         }
         .sheet(isPresented: $showingPoster) {
             RoutePosterSheet(flights: store.allFlights, name: source.travellerName, unit: units.distance,
