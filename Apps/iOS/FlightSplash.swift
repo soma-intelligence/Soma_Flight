@@ -4,13 +4,16 @@ import UIKit
 
 /// The first loading screen. It carries on from the launch screen (`LaunchPlane` on `LaunchBackground`, both in
 /// the phone's light or dark look) without a jump: the jet holds still while the app loads, with a spinner under
-/// it after a second, and flies off to the upper right once the app is ready. The jet leaving is what says so.
-/// A tap skips the flight. Reduce Motion: a short fade. Skipped with `-noSplash YES` (Debug screenshot runs).
+/// it after a second, and flies off to the upper right once the app is ready and on screen. The jet
+/// leaving is what says so. A tap skips the flight. Reduce Motion: a short fade. Skipped with `-noSplash YES`
+/// (Debug screenshot runs).
 struct FlightSplash: View {
     /// The app under it still shows its launch placeholder.
     let waiting: Bool
     let finished: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// A fast launch is ready before iOS shows the app: the jet waits for `.active`, or nobody sees it leave.
+    @Environment(\.scenePhase) private var scenePhase
     /// Tapped: no flight, the app as soon as it is ready.
     @State private var skipped = false
 
@@ -23,7 +26,7 @@ struct FlightSplash: View {
     }
 
     var body: some View {
-        SplashJet(leaving: !waiting && !skipped, reduceMotion: reduceMotion, finished: finished)
+        SplashJet(leaving: !waiting && !skipped && scenePhase == .active, reduceMotion: reduceMotion, finished: finished)
             .ignoresSafeArea()
             .contentShape(.rect)
             .onTapGesture {
