@@ -350,19 +350,31 @@ public struct CloseButton: View {
     }
 }
 
+/// True while a `LaunchPlaceholder` without a failure is on screen: the app is still loading.
+public struct LaunchWaiting: PreferenceKey {
+    public static let defaultValue = false
+    public static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
+extension HomeModel {
+    /// The session or the profile is still being read, so `SignInGate` shows its placeholder. Read from the model,
+    /// so the loading screen leaves in the same pass as the home appears; `LaunchWaiting` comes a pass later.
+    public var isLaunching: Bool { !needsSignIn && (awaitingSession || profile.gate == .unknown) }
+}
+
 /// What shows for the moment the environment takes to build, or the reason it could not.
 public struct LaunchPlaceholder: View {
     var failure: String?
     var showsProgress: Bool
     var onRetry: (() -> Void)?
-    /// The black screen has lasted `progressDelay`: the spinner shows (E16).
+    /// The plain screen has lasted `progressDelay`: the spinner shows (E16).
     @State private var waited = false
 
-    /// How long the plain black screen lasts before a spinner says the app is still working (E16).
+    /// How long the plain screen lasts before a spinner says the app is still working (E16).
     public static let progressDelay: Duration = .seconds(1)
 
     /// - Parameters:
-    ///   - showsProgress: a spinner at once while there is no failure. False (iOS) keeps the black screen
+    ///   - showsProgress: a spinner at once while there is no failure. False (iOS) keeps the plain screen
     ///     for `progressDelay`, then shows the spinner, so a slow launch never looks frozen (E16).
     ///   - onRetry: adds a Try Again button under the failure.
     public init(failure: String?, showsProgress: Bool = false, onRetry: (() -> Void)? = nil) {
@@ -381,7 +393,7 @@ public struct LaunchPlaceholder: View {
 
     public var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Theme.background.ignoresSafeArea()
             if let failure {
                 VStack(spacing: 16) {
                     Text(ui: failure)
@@ -395,10 +407,10 @@ public struct LaunchPlaceholder: View {
                 .padding(32)
             } else if showsProgress || waited {
                 ProgressView()
-                    .tint(.white)
                     .accessibilityLabel(Text(ui: "Loading"))
             }
         }
+        .preference(key: LaunchWaiting.self, value: failure == nil)
         .task {
             guard !showsProgress else { return }
             try? await Task.sleep(for: Self.progressDelay)

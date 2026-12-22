@@ -12,8 +12,10 @@ struct SomaFlightApp: App {
     @State private var pendingURL: URL?
     /// The device's own reminders; the passport one re-plans when the expiry in the travel documents changes.
     @State private var reminders: ReminderScheduler?
-    /// The animated splash of a cold launch (`FlightSplash`), once per process.
+    /// The loading screen of a cold launch (`FlightSplash`), once per process.
     @State private var splashing = FlightSplash.enabled
+    /// The launch placeholder is up: the home, the session or the profile is still loading.
+    @State private var waiting = true
     /// Soma Flight Pro (StoreKit 2), made with the home; the paywall and Settings read it from the environment.
     @State private var pro: ProStore?
     @Environment(\.scenePhase) private var scenePhase
@@ -48,9 +50,13 @@ struct SomaFlightApp: App {
                     LaunchPlaceholder(failure: failure)
                 }
             }
+            .onPreferenceChange(LaunchWaiting.self) { [$waiting] in $waiting.wrappedValue = $0 }
             .overlay {
                 if splashing {
-                    FlightSplash { splashing = false }
+                    FlightSplash(waiting: waiting && (home?.isLaunching ?? true)) {
+                        withAnimation(.smooth(duration: 0.15)) { splashing = false }
+                    }
+                    .transition(.opacity)
                 }
             }
             #if DEBUG

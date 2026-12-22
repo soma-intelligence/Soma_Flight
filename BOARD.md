@@ -21,7 +21,7 @@
 - FL-36 P2 Exigences de qualité UI : tests sur simulateur et corrections (chargement, hors ligne, saisies, accessibilité) `since:2026-12-21`
   Reste : Essai sur un vrai iPhone.
 - FL-38 P2 Vitesse de tout le système : lancement, globe, web, backend `since:2026-12-22`
-  Reste : Mesurer le lancement sur un vrai iPhone (QualityLabUITests/testColdLaunchTime). Tests base de données de airport-board, flight-lookup et flight-position : disque Docker (Colima) plein, 432 Mo libres, il faut le nettoyer avant `supabase start`. Puis oui de Quentin pour les déployer. Passeport au-delà de 1 000 vols : corrigé (iPhone, Mac, web). Tout est local, non commité.
+  Reste : Mesurer le lancement sur un vrai iPhone (QualityLabUITests/testColdLaunchTime). Nettoyer le disque Docker (liste montrée à Quentin), lancer les tests base de données de airport-board, flight-lookup et flight-position, puis les déployer (oui donné le 2026-12-22, si les tests passent).
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications

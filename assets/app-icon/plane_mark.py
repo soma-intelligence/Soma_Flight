@@ -5,7 +5,8 @@ icon's plane.
     python3 assets/app-icon/plane_mark.py
 
 Writes:
-- Apps/iOS/Assets.xcassets/LaunchPlane.imageset (128 pt at @1x, @2x, @3x): the launch screen and the splash;
+- Apps/iOS/Assets.xcassets/LaunchPlane.imageset (128 pt at @1x, @2x, @3x): the launch screen and the splash,
+  black in light mode and white in dark mode;
 - FlightKit Resources/AppIconPreviews.xcassets/PlaneMark.imageset (300 px): the sign-in screen, the black jet
   in light mode (as the light app icon paints it) and the white jet in dark mode.
 """
@@ -53,5 +54,6 @@ def imageset(path, files):
 
 if __name__ == "__main__":
     imageset(ROOT / "Apps/iOS/Assets.xcassets/LaunchPlane.imageset",
-             [("launch-plane@1x.png", 128, "1x"), ("launch-plane@2x.png", 256, "2x"), ("launch-plane@3x.png", 384, "3x")])
+             [(f"launch-plane{suffix}@{n}x.png", 128 * n, f"{n}x", look)
+              for look, suffix in [("light", ""), ("dark", "-dark")] for n in (1, 2, 3)])
     imageset(F.PREVIEWS / "PlaneMark.imageset", [("planemark.png", 300, None, "light"), ("planemark-dark.png", 300, None, "dark")])
