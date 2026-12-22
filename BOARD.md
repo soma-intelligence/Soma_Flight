@@ -24,6 +24,8 @@
   Reste : Mesurer le lancement sur un vrai iPhone (QualityLabUITests/testColdLaunchTime). Nettoyer le disque Docker (liste montrée à Quentin), lancer les tests base de données de airport-board, flight-lookup et flight-position, puis les déployer (oui donné le 2026-12-22, si les tests passent).
 - FL-39 P2 Passport plus élégant : carnets par année, cartes plus calmes `since:2026-12-22`
   Reste : Essai sur un vrai iPhone (fluidité des pages qui tournent).
+- FL-40 P2 Clavier, textes et animation d'entrée `since:2026-12-22`
+  Reste : Écran d'entrée, transitions, clavier et textes faits et vérifiés sur simulateur iPhone (1700 tests Swift verts, crash de test corrigé par `nonisolated`), non commités. Reste : Quentin valide la vidéo de l'entrée (entree.mp4, scratchpad, peut disparaître), essai sur un vrai iPhone avec le clavier à l'écran et les textes français, commit au oui de Quentin.
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications
