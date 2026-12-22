@@ -3,29 +3,31 @@ import SwiftUI
 import UIKit
 #endif
 
-/// The onboarding's springs: one for screens and cards, one with a little bounce for checks and chips.
+/// The onboarding's motion: one spring for screens and cards, a shorter one for checks and chips, a fade for
+/// colours. None bounces: every one of them answers a tap.
 enum OnboardingMotion {
-    static let screen = Animation.spring(duration: 0.6, bounce: 0.12)
-    static let pop = Animation.spring(duration: 0.45, bounce: 0.35)
-    static let calm = Animation.easeInOut(duration: 0.25)
+    static let screen = Animation.smooth(duration: 0.4)
+    static let pop = Animation.smooth(duration: 0.3)
+    static let calm = Animation.smooth(duration: 0.2)
+    /// Things that arrive on their own: quick at first, then settling.
+    static let arrive = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.45)
 
     static func spring(_ reduceMotion: Bool) -> Animation { reduceMotion ? calm : screen }
 }
 
-/// Staggered entry: each element rises 22 pt and fades in, 70 ms after the one before it (mockup `.st`).
-/// With Reduce Motion it only fades.
+/// An arrival: the element rises 14 pt and fades in, once, after `delay`. For the first screen and the plan's
+/// rows only; a question's content is in place when its page slides in. With Reduce Motion it only fades, at once.
 struct Rise: ViewModifier {
-    var index: Int
+    var delay: Double
     @State private var shown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
             .opacity(shown ? 1 : 0)
-            .offset(y: shown || reduceMotion ? 0 : 22)
+            .offset(y: shown || reduceMotion ? 0 : 14)
             .onAppear {
-                withAnimation(reduceMotion ? OnboardingMotion.calm
-                              : .spring(duration: 0.75, bounce: 0.12).delay(Double(index) * 0.07 + 0.14)) {
+                withAnimation(reduceMotion ? OnboardingMotion.calm : OnboardingMotion.arrive.delay(delay)) {
                     shown = true
                 }
             }
@@ -33,7 +35,7 @@ struct Rise: ViewModifier {
 }
 
 extension View {
-    func rise(_ index: Int) -> some View { modifier(Rise(index: index)) }
+    func rise(delay: Double = 0) -> some View { modifier(Rise(delay: delay)) }
 }
 
 /// The onboarding's big question title.

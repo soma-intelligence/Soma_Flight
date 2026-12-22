@@ -30,29 +30,30 @@ extension OnboardingFlow {
     var entryStep: some View {
         VStack(spacing: 0) {
             GeometryReader { geo in
+                // The pill names the plane once it has reached its place on the arc.
                 livePill
-                    .rise(1)
+                    .opacity(planeArrived ? 1 : 0)
+                    .offset(y: planeArrived || reduceMotion ? 0 : 14)
+                    .animation(reduceMotion ? OnboardingMotion.calm : OnboardingMotion.arrive, value: planeArrived)
                     .frame(maxWidth: .infinity)
                     .position(x: geo.size.width / 2, y: geo.size.height * 0.88)
             }
-            VStack(spacing: 6) {
+            VStack(spacing: 0) {
                 Text(verbatim: "Soma Flight")
                     .scaledFont(40, weight: .bold, relativeTo: .largeTitle)
                     .tracking(-1)
                     .foregroundStyle(.white)
-                    .rise(2)
                 Text("Every flight you care about, live.")
                     .scaledFont(19, weight: .semibold)
                     .foregroundStyle(Color(white: 0.84))
                     .multilineTextAlignment(.center)
-                    .rise(2)
+                    .padding(.top, 6)
+                OnboardingButton(title: "Get Started") { next() }
+                    .padding(.top, 28)
+                OnboardingLink(title: "Sign In", action: onSignIn)
+                    .padding(.top, 6)
             }
-            OnboardingButton(title: "Get Started") { next() }
-                .padding(.top, 28)
-                .rise(3)
-            OnboardingLink(title: "Sign In", action: onSignIn)
-                .padding(.top, 6)
-                .rise(4)
+            .rise()
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 12)
@@ -86,7 +87,7 @@ extension OnboardingFlow {
 
     var frequencyStep: some View {
         StepPage {
-            OnboardingTitle(text: "How often do you fly?").rise(0)
+            OnboardingTitle(text: "How often do you fly?")
             VStack(spacing: 10) {
                 ForEach(Array(OnboardingAnswers.Frequency.allCases.enumerated()), id: \.element) { i, f in
                     AnswerRow(title: Self.title(f), selected: answers.frequency == f) {
@@ -94,7 +95,6 @@ extension OnboardingFlow {
                     } action: {
                         withAnimation(OnboardingMotion.spring(reduceMotion)) { answers.frequency = f }
                     }
-                    .rise(i + 1)
                 }
             }
             .padding(.top, 26)
@@ -135,7 +135,7 @@ extension OnboardingFlow {
 
     var followsStep: some View {
         StepPage {
-            OnboardingTitle(text: "What do you follow?").rise(0)
+            OnboardingTitle(text: "What do you follow?")
             HStack(spacing: 8) {
                 previewTile(.trips) { ArcMini(color: Color(red: 0.23, green: 0.51, blue: 0.96)) }
                 previewTile(.family) { ArcMini(color: Theme.friend) }
@@ -145,7 +145,6 @@ extension OnboardingFlow {
                 }
             }
             .padding(.top, 22)
-            .rise(1)
             VStack(spacing: 10) {
                 ForEach(Array(OnboardingAnswers.Follows.allCases.enumerated()), id: \.element) { i, f in
                     AnswerRow(title: Self.title(f), selected: answers.follows.contains(f), multi: true) {
@@ -153,7 +152,6 @@ extension OnboardingFlow {
                     } action: {
                         withAnimation(OnboardingMotion.pop) { answers.follows.formSymmetricDifference([f]) }
                     }
-                    .rise(i + 2)
                 }
             }
             .padding(.top, 22)
@@ -198,17 +196,15 @@ extension OnboardingFlow {
 
     var seatStep: some View {
         StepPage {
-            OnboardingTitle(text: "Where do you like to sit?").rise(0)
+            OnboardingTitle(text: "Where do you like to sit?")
             SeatMap(seat: answers.seat)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 22)
-                .rise(1)
             VStack(spacing: 10) {
                 ForEach(Array(OnboardingAnswers.Seat.allCases.enumerated()), id: \.element) { i, s in
                     AnswerRow(title: Self.title(s), selected: answers.seat == s) {
                         withAnimation(OnboardingMotion.pop) { answers.seat = s }
                     }
-                    .rise(i + 2)
                 }
             }
             .padding(.top, 22)
@@ -231,20 +227,19 @@ extension OnboardingFlow {
 
     var favouriteStep: some View {
         StepPage {
-            OnboardingTitle(text: "Any favourite aircraft?").rise(0)
+            OnboardingTitle(text: "Any favorite aircraft?")
             BundledSideViewImage(key: "AFR-A359")
                 .frame(width: 230, height: 58)
                 .frame(maxWidth: .infinity)
                 .opacity(answers.favourites.contains("A350") ? 1 : 0)
                 .offset(x: answers.favourites.contains("A350") || reduceMotion ? 0 : 30)
-                .animation(.spring(duration: 0.8, bounce: 0.15), value: answers.favourites)
+                .animation(OnboardingMotion.screen, value: answers.favourites)
                 .padding(.top, 20)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                 ForEach(Array(OnboardingAnswers.aircraft.enumerated()), id: \.element) { i, a in
                     AnswerRow(title: a, selected: answers.favourites.contains(a), multi: true, height: 56) {
                         withAnimation(OnboardingMotion.pop) { answers.favourites.formSymmetricDifference([a]) }
                     }
-                    .rise(i + 2)
                 }
             }
             .padding(.top, 22)
@@ -258,11 +253,11 @@ extension OnboardingFlow {
 
     var changeStep: some View {
         StepPage {
-            OnboardingTitle(text: "Stop watching the board.").rise(0)
+            OnboardingTitle(text: "Stop watching the board.")
             ChangeStack()
                 .padding(.top, 30)
         } footer: {
-            OnboardingButton(title: "Continue") { next() }.rise(2)
+            OnboardingButton(title: "Continue") { next() }
         }
     }
 
@@ -271,7 +266,7 @@ extension OnboardingFlow {
     var planStep: some View {
         StepPage(top: 80) {
             OnboardingTitle(text: answers.name.isEmpty ? UIText.localized("Your plan")
-                            : String(localized: "\(answers.name)'s plan", bundle: .main)).rise(0)
+                            : String(localized: "\(answers.name)'s plan", bundle: .main))
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("Built from your")
                 CountUp(value: answers.answerCount)
@@ -282,7 +277,6 @@ extension OnboardingFlow {
             .scaledFont(16, weight: .semibold)
             .foregroundStyle(Theme.secondary)
             .padding(.top, 10)
-            .rise(1)
             ChipFlow(spacing: 6) {
                 ForEach(Array(planChips.enumerated()), id: \.offset) { i, c in
                     PlanChip(text: c, index: i)
@@ -292,7 +286,7 @@ extension OnboardingFlow {
             PlanRows(rows: planRows)
                 .padding(.top, 18)
         } footer: {
-            OnboardingButton(title: "Continue") { next() }.rise(3)
+            OnboardingButton(title: "Continue") { next() }
         }
     }
 
@@ -337,7 +331,7 @@ extension OnboardingFlow {
             rows.append(.init(icon: .symbol("chair.fill"), tint: SettingsStyle.indigo, title: "Aisle seat", value: UIText.localized("Boarding alert first")))
         }
         if !answers.favourites.isEmpty {
-            rows.append(.init(icon: .symbol("airplane"), tint: Color(red: 0.96, green: 0.71, blue: 0.27), title: "Favourites",
+            rows.append(.init(icon: .symbol("airplane"), tint: Color(red: 0.96, green: 0.71, blue: 0.27), title: "Favorites",
                               value: OnboardingAnswers.aircraft.filter(answers.favourites.contains).joined(separator: ", ")))
         }
         return rows
@@ -347,13 +341,12 @@ extension OnboardingFlow {
 
     var signStep: some View {
         VStack(alignment: .leading, spacing: 0) {
-            OnboardingTitle(text: "One promise").rise(0)
+            OnboardingTitle(text: "One promise")
             Text("I'll let Soma Flight watch my flights, and I'll stop refreshing the board.")
                 .scaledFont(22, weight: .semibold)
                 .foregroundStyle(Color(white: 0.91))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 26)
-                .rise(1)
             Spacer()
             HoldToSignButton(signed: answers.signedAt != nil) {
                 answers.signedAt = .now
@@ -363,11 +356,9 @@ extension OnboardingFlow {
                 }
             }
             .frame(maxWidth: .infinity)
-            .rise(2)
             HoldLabel(signedAt: answers.signedAt)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 14)
-                .rise(3)
         }
         .padding(.top, 92)
         .padding(.horizontal, 20)
@@ -379,20 +370,19 @@ extension OnboardingFlow {
     var accountStep: some View {
         VStack(alignment: .leading, spacing: 0) {
             OnboardingTitle(text: answers.name.isEmpty ? UIText.localized("Save your plan")
-                            : String(localized: "Save \(answers.name)'s plan", bundle: .main)).rise(0)
+                            : String(localized: "Save \(answers.name)'s plan", bundle: .main))
             PlanRows(rows: [
                 .init(icon: nil, tint: .clear, title: "Home airport", value: homeIATA),
                 .init(icon: nil, tint: .clear, title: "Following", value: OnboardingDemo.shownIdent),
                 .init(icon: nil, tint: .clear, title: "Answers", value: "\(answers.answerCount)"),
             ])
             .padding(.top, 22)
-            .rise(1)
             Spacer()
             if let error = home.session.error {
                 ErrorBanner(error: error, message: SignInView.failureMessage(error))
                     .padding(.bottom, 10)
             }
-            appleButton.rise(2)
+            appleButton
             OnboardingButton(title: "Continue with Email", kind: .dark) {
                 if home.env.requiresSignIn {
                     emailSheet = true
@@ -401,7 +391,6 @@ extension OnboardingFlow {
                 }
             }
             .padding(.top, 10)
-            .rise(3)
         }
         .padding(.top, 92)
         .padding(.horizontal, 20)
@@ -430,7 +419,6 @@ extension OnboardingFlow {
                     .padding(.top, 92)
                     .padding(.horizontal, 20)
                     .padding(.bottom, 16)
-                    .rise(0)
             }
             .scrollBounceBehavior(.basedOnSize)
             VStack(spacing: 10) {
@@ -441,8 +429,7 @@ extension OnboardingFlow {
                         .frame(maxWidth: .infinity, minHeight: 56)
                         .background(Capsule().fill(Theme.card))
                 }
-                .rise(2)
-                OnboardingButton(title: "Continue") { next() }.rise(3)
+                OnboardingButton(title: "Continue") { next() }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 12)
@@ -477,58 +464,86 @@ struct HomeAirportStep: View {
     var env: AppEnvironment
     var onNext: () -> Void
     @State private var query = ""
+    @State private var suggestions: [Airport] = []
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var stats: (onTime: Int?, moderate: Bool?, tempC: Double?) = (nil, nil, nil)
     @FocusState private var focused: Bool
 
     /// Big airports, the first three in the device's time zone are offered.
-    static let hubs = ["KSFO", "KSJC", "KOAK", "KLAX", "KSEA", "KLAS", "KPHX", "KDEN", "KDFW", "KORD", "KMSP", "KATL",
+    nonisolated static let hubs = ["KSFO", "KSJC", "KOAK", "KLAX", "KSEA", "KLAS", "KPHX", "KDEN", "KDFW", "KORD", "KMSP", "KATL",
                        "KJFK", "KEWR", "KBOS", "KIAD", "KMIA", "KDTW", "CYYZ", "CYVR", "EGLL", "EGKK", "LFPG", "LFPO",
                        "LFMN", "LFLL", "EDDF", "EDDM", "EHAM", "LEMD", "LEBL", "LIRF", "LSZH", "LOWW", "EKCH", "ESSA",
                        "ENGM", "EIDW", "LPPT", "OMDB", "VIDP", "WSSS", "VHHH", "RJTT", "RJAA", "RKSI", "ZBAA", "ZSPD",
                        "YSSY", "NZAA", "SBGR", "MMMX", "FAOR"]
 
-    private var suggestions: [Airport] {
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        if q.isEmpty {
-            let tz = TimeZone.current.identifier
-            let near = Self.hubs.compactMap(env.lookup).filter { $0.tz == tz }
-            return Array((near.isEmpty ? ["KSFO", "KSJC", "KOAK"].compactMap(env.lookup) : near).prefix(3))
+    /// Nothing typed: the airports near the device. Typed: Search's own ranking, so accents, codes, other names
+    /// and small typos all find their airport.
+    nonisolated static func suggestions(for query: String, lookup: (String) -> Airport?, timeZone: String = TimeZone.current.identifier,
+                                        suggester: @autoclosure () -> SearchSuggester = .bundled()) -> [Airport] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard q.isEmpty else {
+            return Array(suggester().airports(matching: q, limit: 12).filter { $0.iata != nil }.prefix(4))
         }
-        return Array(env.directory.all.filter {
-            $0.iata?.lowercased() == q || $0.id.lowercased() == q || $0.city.lowercased().hasPrefix(q)
-                || $0.name.lowercased().contains(q)
-        }.filter { $0.iata != nil }.prefix(4))
+        let near = hubs.compactMap(lookup).filter { $0.tz == timeZone }
+        return Array((near.isEmpty ? ["KSFO", "KSJC", "KOAK"].compactMap(lookup) : near).prefix(3))
+    }
+
+    private func pick(_ a: Airport) {
+        focused = false
+        withAnimation(OnboardingMotion.spring(reduceMotion)) { answers.homeAirport = a.id }
+    }
+
+    /// Return takes the first match. With none, the keyboard stays up to fix the word.
+    private func submit() {
+        guard !query.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        if let first = suggestions.first { pick(first) } else { focused = true }
     }
 
     var body: some View {
         StepPage {
-            OnboardingTitle(text: "Your home airport").rise(0)
+            OnboardingTitle(text: "Your home airport")
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Theme.secondary)
                 TextField("", text: $query, prompt: Text("Airport or city").foregroundStyle(Color(white: 0.42)))
                     .focused($focused)
                     .autocorrectionDisabled()
-                    .submitLabel(.search)
+                    #if os(iOS)
+                    .textInputAutocapitalization(.words)
+                    #endif
+                    .submitLabel(.done)
+                    .onSubmit(submit)
+                    .accessibilityLabel(Text("Airport or city"))
+                if !query.isEmpty {
+                    Button { query = ""; focused = true } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.secondary)
+                            .padding(14).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(-14)
+                    .accessibilityLabel("Clear")
+                }
             }
             .scaledFont(17)
             .padding(.horizontal, 14)
             .frame(height: 50)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.card))
             .padding(.top, 24)
-            .rise(1)
             VStack(spacing: 10) {
                 ForEach(Array(suggestions.enumerated()), id: \.element.id) { i, a in
                     AnswerRow(title: a.city, selected: answers.homeAirport == a.id) {
                         IconTile { Text(verbatim: a.iata ?? a.id).font(.system(size: 12, weight: .heavy)).foregroundStyle(.white) }
                     } action: {
-                        focused = false
-                        withAnimation(OnboardingMotion.spring(false)) { answers.homeAirport = a.id }
+                        pick(a)
                     }
-                    .rise(i + 2)
                 }
             }
             .padding(.top, 12)
             .sensoryFeedback(.selection, trigger: answers.homeAirport)
+            if suggestions.isEmpty, !query.trimmingCharacters(in: .whitespaces).isEmpty {
+                Text("No airport found")
+                    .scaledFont(15)
+                    .foregroundStyle(Theme.secondary)
+            }
             if let code = answers.homeAirport, let a = env.lookup(code) {
                 card(a)
                     .id(code)
@@ -539,6 +554,7 @@ struct HomeAirportStep: View {
         } footer: {
             OnboardingButton(title: "Continue", enabled: answers.homeAirport != nil) { onNext() }
         }
+        .onChange(of: query, initial: true) { suggestions = Self.suggestions(for: query, lookup: env.lookup) }
         .task(id: answers.homeAirport) { await loadStats() }
     }
 
@@ -616,7 +632,6 @@ struct LiveFlightStep: View {
         VStack(alignment: .leading, spacing: 0) {
             OnboardingTitle(text: picked || answers.followed ? OnboardingDemo.shownIdent : landingTitle)
                 .contentTransition(.opacity)
-                .rise(0)
             if !(picked || answers.followed) {
                 VStack(spacing: 10) {
                     Button(action: pick) {
@@ -625,9 +640,8 @@ struct LiveFlightStep: View {
                     }
                     .buttonStyle(CardPressStyle(cornerRadius: 16))
                     .overlay(HintRing())
-                    .rise(1)
-                    row(tail: false, ident: "LH 454", from: "from Frankfurt", left: "6h 30m").rise(2)
-                    row(tail: false, ident: "BA 287", from: "from London", left: "2h 05m").rise(3)
+                    row(tail: false, ident: "LH 454", from: "from Frankfurt", left: "6h 30m")
+                    row(tail: false, ident: "BA 287", from: "from London", left: "2h 05m")
                 }
                 .padding(.top, 14)
                 .transition(.opacity)
@@ -683,11 +697,9 @@ struct LiveFlightStep: View {
     private func pick() {
         withAnimation(OnboardingMotion.spring(reduceMotion)) { picked = true }
         Task {
-            // The globe spins (1.5 s) and draws (1.3 s); the card comes in as the arc reaches the plane.
-            try? await Task.sleep(for: .seconds(reduceMotion ? 0 : 2.4))
-            withAnimation(.spring(duration: 0.8, bounce: 0.15)) { cardShown = true }
-            try? await Task.sleep(for: .seconds(reduceMotion ? 0 : 0.7))
-            withAnimation(.spring(duration: 0.7, bounce: 0.15)) { followShown = true }
+            // The card and its button come in together, as the arc reaches the plane.
+            try? await Task.sleep(for: .seconds(reduceMotion ? 0 : OnboardingGlobe.arrival))
+            withAnimation(OnboardingMotion.spring(reduceMotion)) { cardShown = true; followShown = true }
         }
     }
 
@@ -773,7 +785,7 @@ struct NameStep: View {
 
     var body: some View {
         StepPage {
-            OnboardingTitle(text: "What's your first name?").rise(0)
+            OnboardingTitle(text: "What's your first name?")
             TextField("", text: Binding(get: { answers.firstName }, set: { answers.firstName = String($0.prefix(24)) }),
                       prompt: Text("First name").foregroundStyle(Color(white: 0.42)))
                 .textContentType(.givenName)
@@ -783,14 +795,14 @@ struct NameStep: View {
                 #endif
                 .submitLabel(.next)
                 .focused($focused)
-                .onSubmit { if !answers.name.isEmpty { onNext() } }
+                .accessibilityLabel(Text("First name"))
+                .onSubmit { if answers.name.isEmpty { focused = true } else { onNext() } }
                 .scaledFont(20, weight: .semibold)
                 .padding(.horizontal, 16)
                 .frame(height: 56)
                 .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.card))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(focused ? Theme.accent : .clear, lineWidth: 1.5))
                 .padding(.top, 26)
-                .rise(1)
             if !answers.name.isEmpty {
                 Text("Hi, \(answers.name).")
                     .scaledFont(28, weight: .bold)
@@ -802,10 +814,8 @@ struct NameStep: View {
             OnboardingButton(title: "Continue", enabled: !answers.name.isEmpty) { onNext() }
         }
         .animation(OnboardingMotion.screen, value: answers.name.isEmpty)
-        .task {
-            try? await Task.sleep(for: .seconds(0.6))
-            focused = true
-        }
+        // At once: the keyboard rises with the page, as one movement.
+        .onAppear { focused = true }
     }
 }
 
@@ -859,7 +869,7 @@ struct AlertsStep: View {
 
     var body: some View {
         StepPage {
-            OnboardingTitle(text: "Tell me when").rise(0)
+            OnboardingTitle(text: "Tell me when")
             ZStack(alignment: .top) {
                 let (t, m) = Self.push(shown)
                 PushBanner(title: t, message: m)
@@ -870,7 +880,6 @@ struct AlertsStep: View {
             }
             .frame(height: 66, alignment: .top)
             .padding(.top, 22)
-            .rise(1)
             VStack(spacing: 10) {
                 ForEach(Array(OnboardingAnswers.Alert.allCases.enumerated()), id: \.element) { i, a in
                     AnswerRow(title: Self.title(a), selected: answers.alerts.contains(a), multi: true) {
@@ -880,7 +889,6 @@ struct AlertsStep: View {
                         withAnimation(OnboardingMotion.pop) { answers.alerts.formSymmetricDifference([a]) }
                         if on { drop(a) }
                     }
-                    .rise(i + 2)
                 }
             }
             .padding(.top, 22)
@@ -894,7 +902,7 @@ struct AlertsStep: View {
     }
 
     private func drop(_ a: OnboardingAnswers.Alert) {
-        withAnimation(.spring(duration: 0.7, bounce: 0.2)) {
+        withAnimation(OnboardingMotion.spring(reduceMotion)) {
             shown = a
             serial += 1
         }
@@ -919,8 +927,8 @@ private struct ChangeStack: View {
         }
         .task {
             for i in 0..<Self.items.count {
-                try? await Task.sleep(for: .seconds(reduceMotion ? 0 : (i == 0 ? 0.4 : 0.65)))
-                withAnimation(.spring(duration: 0.7, bounce: 0.2)) { count = i + 1 }
+                try? await Task.sleep(for: .seconds(reduceMotion ? 0 : (i == 0 ? 0.3 : 0.5)))
+                withAnimation(OnboardingMotion.spring(reduceMotion)) { count = i + 1 }
             }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: count)
@@ -1003,10 +1011,10 @@ private struct PlanChip: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(Capsule().fill(Color(white: 0.14)))
-            .scaleEffect(shown || reduceMotion ? 1 : 0.6)
+            .scaleEffect(shown || reduceMotion ? 1 : 0.92)
             .opacity(shown ? 1 : 0)
             .onAppear {
-                withAnimation(reduceMotion ? OnboardingMotion.calm : OnboardingMotion.pop.delay(Double(index) * 0.06 + 0.25)) { shown = true }
+                withAnimation(reduceMotion ? OnboardingMotion.calm : OnboardingMotion.pop.delay(Double(index) * 0.03)) { shown = true }
             }
     }
 }
@@ -1050,7 +1058,7 @@ struct PlanRows: View {
                 }
                 .padding(.horizontal, 16)
                 .frame(minHeight: 56)
-                .rise(i + 3)
+                .rise(delay: Double(i) * 0.04)
                 .accessibilityElement(children: .combine)
             }
         }
@@ -1165,13 +1173,16 @@ struct AppArrival: View {
         }
         .ignoresSafeArea(edges: .bottom)
         .task {
-            if let code = home?.id { if let d = try? await overview.liveStats(code)?.departures, d.total > 0 { onTime = d.onTime * 100 / d.total } }
-            try? await Task.sleep(for: .seconds(0.3))
-            withAnimation(.spring(duration: 0.9, bounce: 0.1)) { sheetUp = true }
-            try? await Task.sleep(for: .seconds(reduceMotion ? 0.2 : 0.5))
-            withAnimation(.spring(duration: 0.9, bounce: 0.12)) { docked = true }
-            try? await Task.sleep(for: .seconds(2.2))
+            withAnimation(OnboardingMotion.spring(reduceMotion)) { sheetUp = true }
+            try? await Task.sleep(for: .seconds(0.25))
+            withAnimation(OnboardingMotion.spring(reduceMotion)) { docked = true }
+            try? await Task.sleep(for: .seconds(1.3))
             onDone()
+        }
+        // On its own: a slow answer never holds the arrival.
+        .task {
+            guard let code = home?.id, let d = try? await overview.liveStats(code)?.departures, d.total > 0 else { return }
+            withAnimation(OnboardingMotion.calm) { onTime = d.onTime * 100 / d.total }
         }
     }
 

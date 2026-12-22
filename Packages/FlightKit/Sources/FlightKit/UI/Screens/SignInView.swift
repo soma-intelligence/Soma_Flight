@@ -9,6 +9,10 @@ public struct SignInView: View {
     var session: SessionStore
     var onEmail: ((String) async -> Bool)?
     var onGoogle: (() async -> Void)?
+    var focusesEmail: Bool
+
+    private enum Field: Hashable { case email, password }
+    @FocusState private var focus: Field?
 
     /// `failed`: the link did not go out. `passwordFailed`: the App Review account's password was refused
     /// (the server said `.unauthorized`), which has its own words, not the link's (F4). Any other password
@@ -32,8 +36,10 @@ public struct SignInView: View {
     ///   - onEmail: sends a sign-in link to the (trimmed) address and returns whether it went out. The
     ///     button is disabled while it runs, and nil disables the email path.
     ///   - onGoogle: Google sign-in; nil hides the button (it stays hidden until the owner turns Google on).
-    public init(session: SessionStore, onEmail: ((String) async -> Bool)? = nil, onGoogle: (() async -> Void)? = nil) {
-        self.session = session; self.onEmail = onEmail; self.onGoogle = onGoogle
+    ///   - focusesEmail: opens with the keyboard on the email field, for a way in that already said "email".
+    public init(session: SessionStore, onEmail: ((String) async -> Bool)? = nil, onGoogle: (() async -> Void)? = nil,
+                focusesEmail: Bool = false) {
+        self.session = session; self.onEmail = onEmail; self.onGoogle = onGoogle; self.focusesEmail = focusesEmail
     }
 
     private var trimmed: String { email.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -69,7 +75,9 @@ public struct SignInView: View {
                 .frame(minHeight: geo.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .scrollDismissesKeyboard(.interactively)
         }
+        .onAppear { if focusesEmail, !staticControls { focus = .email } }
         .frame(maxWidth: 480)
         .frame(maxWidth: .infinity)
         .background { backdrop }
@@ -111,7 +119,7 @@ public struct SignInView: View {
             Text("Soma Flight")
                 .scaledFont(34, weight: .bold, relativeTo: .largeTitle)
                 .foregroundStyle(Theme.primary)
-            Text("Live status for the flights you follow, delays explained, and a record of everywhere you've flown.")
+            Text("Every flight you care about, live.")
                 .scaledFont(17)
                 .foregroundStyle(Theme.secondary)
                 .multilineTextAlignment(.center)
@@ -214,7 +222,10 @@ public struct SignInView: View {
             .scaledPadding(.vertical, 4)
             .frame(height: controlHeight)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.pill))
-            .onSubmit(sendEmail)
+            .focused($focus, equals: .email)
+            .accessibilityLabel(Text("Email address"))
+            .submitLabel(isReviewAccount ? .next : .send)
+            .onSubmit(submitEmail)
         if emailState == .failed {
             VStack(alignment: .leading, spacing: 0) {
                 Text(ui: Self.emailFailedMessage(online: Connectivity.shared.isOnline))
@@ -236,6 +247,9 @@ public struct SignInView: View {
                 .scaledPadding(.vertical, 4)
                 .frame(height: controlHeight)
                 .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.pill))
+                .focused($focus, equals: .password)
+                .accessibilityLabel(Text("Password"))
+                .submitLabel(.go)
                 .onSubmit(signInWithPassword)
                 .onChange(of: password) {
                     // Retyping answers the failure: neither its message nor the banner stays (B20).
@@ -276,7 +290,7 @@ public struct SignInView: View {
                 if emailState == .sending {
                     ProgressView().controlSize(.small)
                 } else {
-                    Text("Email Me a Sign-In Link").scaledFont(17, weight: .semibold)
+                    Text("Send Sign-In Link").scaledFont(17, weight: .semibold)
                 }
             }
             .foregroundStyle(canSend || emailState == .sending ? Color.white : Theme.secondary)
@@ -334,9 +348,16 @@ public struct SignInView: View {
         }
     }
 
+    /// Return: the password for the one address that has one, the link once the address reads as one, else
+    /// the keyboard stays up to finish it.
+    private func submitEmail() {
+        if isReviewAccount { focus = .password } else if canSend { sendEmail() } else { focus = .email }
+    }
+
     private func sendEmail() {
         guard canSend, !isReviewAccount, let onEmail else { return }
         let address = trimmed
+        focus = nil
         emailState = .sending
         Task {
             let ok = await onEmail(address)

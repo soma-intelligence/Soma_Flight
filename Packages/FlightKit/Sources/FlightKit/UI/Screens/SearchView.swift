@@ -114,6 +114,8 @@ public struct SearchView: View {
             .scaledPadding(.bottom, 8)
             understood
             ScreenScroll(scrolls: scrolls) { content }
+                // Reading the results needs the whole screen.
+                .scrollDismissesKeyboard(.immediately)
         }
         .background(Theme.background)
         .onAppear {

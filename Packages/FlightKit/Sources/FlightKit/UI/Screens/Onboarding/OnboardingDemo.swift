@@ -54,6 +54,15 @@ struct OnboardingDemo {
                                       longitude: p[i].longitude + (p[i + 1].longitude - p[i].longitude) * t)
     }
 
+    /// The part flown at `progress` as short pieces of the great circle. A piece never changes once the plane is
+    /// past it, so the map only adds new ones; the last, up to the plane itself, comes once it is `parked`.
+    func flown(at progress: Double, parked: Bool) -> [[CLLocationCoordinate2D]] {
+        let p = path, x = min(max(progress, 0), 1) * Double(p.count - 1), done = Int(x)
+        var pieces = (0..<done).map { [p[$0], p[$0 + 1]] }
+        if parked, x > Double(done) { pieces.append([p[done], position(at: progress)]) }
+        return pieces
+    }
+
     /// The plane's heading at `progress`, in degrees from north.
     func heading(at progress: Double) -> Double {
         let a = position(at: max(0, progress - 0.01)), b = position(at: min(1, progress + 0.01))

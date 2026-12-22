@@ -440,7 +440,9 @@ struct AddFriendSheet: View {
                             .autocorrectionDisabled()
                             #if os(iOS)
                             .textInputAutocapitalization(.characters)
+                            .keyboardType(.asciiCapable)
                             #endif
+                            .submitLabel(.send)
                             .onSubmit(send)
                         Button("Send", action: send)
                             .scaledFont(16, weight: .semibold)

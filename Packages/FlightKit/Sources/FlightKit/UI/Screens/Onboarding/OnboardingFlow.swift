@@ -12,9 +12,11 @@ import SwiftUI
 //   (Sign in with Apple, the email link sheet). Signed in already: the step is skipped.
 // - Paywall: `PaywallView(.onboarding)`; Not Now goes to the app and the paywall is skipped from then on,
 //   going back included. Skipped too when the user has Pro or there is no store.
-// - Motion: springs between steps (push from the side), staggered entry, numeric text, the wow card moving
-//   into My Flights with `matchedGeometryEffect`, haptics on picks, follow, hold and sign. Reduce Motion:
-//   cross-fades, no spin, no drawing.
+// - Motion: on the entry the globe comes closer while AF 84 flies its arc, then the pill names it (1.6 s, any
+//   button works from the first frame). Between steps the page pushes from the side in 0.4 s with its content
+//   in place. Numeric text, the wow card moving into My Flights with `matchedGeometryEffect`, haptics on
+//   picks, follow, hold and sign. Reduce Motion: cross-fades, no spin, no drawing.
+// - Keyboard: up with the name page, Return goes on; on Home airport Return takes the first match.
 
 /// One screen of the onboarding, in order.
 enum OnboardingStep: Int, CaseIterable, Comparable {
@@ -41,6 +43,8 @@ public struct OnboardingFlow: View {
     /// The flight card of the first live flight is on screen (the arc has been drawn).
     @State var routeShown = false
     @State var emailSheet = false
+    /// The entry's plane is in its place: the pill can name it.
+    @State var planeArrived = false
     @Namespace var flightCard
     @Environment(ProStore.self) var pro: ProStore?
     @Environment(\.accessibilityReduceMotion) var reduceMotion
@@ -81,7 +85,7 @@ public struct OnboardingFlow: View {
             if owner != nil, step == .account { emailSheet = false; next() }
         }
         .sheet(isPresented: $emailSheet) {
-            SignInView(session: home.session, onEmail: { await home.session.signInWithEmail($0) })
+            SignInView(session: home.session, onEmail: { await home.session.signInWithEmail($0) }, focusesEmail: true)
                 .presentationDetents([.large])
                 .presentationBackground(Theme.background)
         }
@@ -106,11 +110,10 @@ public struct OnboardingFlow: View {
         }
         return GeometryReader { geo in
             OnboardingGlobe(mode: mode, demo: demo, progress: demo?.progress(at: .now) ?? 0.4,
-                            showRoute: mode == .route)
+                            showRoute: mode != .hidden) { planeArrived = true }
                 .frame(height: geo.size.height * 0.62)
                 .mask(LinearGradient(stops: [.init(color: .black, location: 0.7), .init(color: .clear, location: 1)],
                                      startPoint: .top, endPoint: .bottom))
-                .offset(y: step == .live ? 40 : 0)
         }
         .ignoresSafeArea()
         .animation(OnboardingMotion.spring(reduceMotion), value: step)
@@ -137,7 +140,7 @@ public struct OnboardingFlow: View {
             }
             .frame(height: 4)
             .padding(.trailing, 58)
-            .animation(.spring(duration: 0.7, bounce: 0.1), value: step)
+            .animation(OnboardingMotion.spring(reduceMotion), value: step)
             .accessibilityElement()
             .accessibilityLabel(Text("Progress"))
             .accessibilityValue(Text(verbatim: "\(step.rawValue) / \(OnboardingStep.allCases.count - 2)"))
