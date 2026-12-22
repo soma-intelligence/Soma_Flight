@@ -39,12 +39,11 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
         #expect(FlightRowEnd.struck(time: f.actualOut, scheduled: f.scheduledOut) == f.scheduledOut)
         #expect(FlightRowEnd.struck(time: f.scheduledOut, scheduled: f.scheduledOut) == nil)
         #expect(FlightRowEnd.struck(time: f.scheduledOut!.addingTimeInterval(30), scheduled: f.scheduledOut) == nil)
-        let s = MyFlightRow.status(f, now: Self.now, origin: nil, destination: nil, clock: .h24, estimated: false)
-        #expect(MyFlightRow.timeTone(f, time: f.actualOut, scheduled: f.scheduledOut, status: s) == s.textTone)
-        #expect(MyFlightRow.timeTone(f, time: f.scheduledOut, scheduled: f.scheduledOut, status: s) == nil)
+        #expect(MyFlightRow.timeTone(f, time: f.actualOut, scheduled: f.scheduledOut) == Theme.lateText)
+        #expect(MyFlightRow.timeTone(f, time: f.scheduledOut, scheduled: f.scheduledOut) == nil)
         var canceled = f
         canceled.status = .canceled
-        #expect(MyFlightRow.timeTone(canceled, time: f.scheduledOut, scheduled: f.scheduledOut, status: s) == Theme.secondary)
+        #expect(MyFlightRow.timeTone(canceled, time: f.scheduledOut, scheduled: f.scheduledOut) == Theme.secondary)
     }
 
     @Test func examplesReadAsPromised() {

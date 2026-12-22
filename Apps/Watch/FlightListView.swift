@@ -116,7 +116,7 @@ struct WatchEmptyView: View {
 
 /// The flight sheet's colours for a time and for a countdown word.
 enum WatchTone {
-    /// Late in red, early or on time in green, white while only the schedule is known.
+    /// Late in amber then red, early or on time in green, white under 15 min late or with only the schedule.
     static func color(_ tone: FlightWidgetDisplay.Tone) -> Color {
         switch tone {
         case .neutral: ActivityPalette.primary
@@ -126,9 +126,10 @@ enum WatchTone {
         }
     }
 
-    /// Purple for diverted, else grey (canceled too), as in My Flights.
+    /// Red for canceled, purple for diverted, else grey, as in My Flights.
     static func unitColor(_ status: FlightStatus) -> Color {
         switch status {
+        case .canceled: ActivityPalette.canceled
         case .diverted: ActivityPalette.diverted
         default: ActivityPalette.secondary
         }

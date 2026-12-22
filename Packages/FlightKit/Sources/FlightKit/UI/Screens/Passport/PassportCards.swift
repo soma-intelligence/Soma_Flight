@@ -434,10 +434,10 @@ struct PastFlightRow: View {
                     if flight.status != .completed {
                         Text(flight.status == .canceled ? "CANCELED" : "DIVERTED")
                             .scaledFont(11, weight: .bold)
-                            .foregroundStyle(flight.status == .canceled ? Theme.secondary : Theme.diverted)
+                            .foregroundStyle(flight.status == .canceled ? Theme.canceledText : Theme.diverted)
                             .scaledPadding(.horizontal, 5)
                             .scaledPadding(.vertical, 2)
-                            .background(Capsule().strokeBorder(flight.status == .canceled ? Theme.secondary : Theme.diverted,
+                            .background(Capsule().strokeBorder(flight.status == .canceled ? Theme.canceledText : Theme.diverted,
                                                                lineWidth: 1))
                     }
                 }

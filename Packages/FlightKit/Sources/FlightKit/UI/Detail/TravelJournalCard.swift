@@ -110,6 +110,7 @@ struct TravelJournalCard: View {
         }
         picked = []
         importing = false
+        NotificationCenter.default.post(name: .travelJournalChanged, object: nil)
         await reload()
     }
 
@@ -117,6 +118,7 @@ struct TravelJournalCard: View {
         open = nil
         Task {
             await journal.remove(photo.id, from: flight)
+            NotificationCenter.default.post(name: .travelJournalChanged, object: nil)
             await reload()
         }
     }

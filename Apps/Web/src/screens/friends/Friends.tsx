@@ -36,6 +36,7 @@ import { FriendAvatar } from "./FriendAvatar";
 
 const TONE: Record<Tone, string> = {
   "on-time": "var(--sf-on-time-text)",
+  slight: "var(--sf-primary)",
   late: "var(--sf-late-text)",
   "very-late": "var(--sf-very-late-text)",
   diverted: "var(--sf-diverted-text)",

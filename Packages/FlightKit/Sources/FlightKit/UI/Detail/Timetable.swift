@@ -11,6 +11,8 @@ struct TimetableRow: Hashable, Sendable {
     var otherLabel: String
     /// How late the other time runs against the schedule; nil for spans and unknown times.
     var level: DelayLevel?
+    /// The same in minutes, for its colour (`DetailFacts.offsetTone`).
+    var offset: Int?
 }
 
 /// The detailed timetable: gate and runway times on both ends, the taxi spans between them, and the
@@ -40,13 +42,13 @@ enum Timetable {
             func local(_ date: Date) -> String {
                 Format.clock(date, tz ?? .gmt, clock) + (tz == nil ? " UTC" : "")
             }
-            let level = scheduled.flatMap { s in
-                other.map { DelayLevel.for(delay: .seconds($0.date.timeIntervalSince(s)), status: .scheduled) }
-            }
+            let delay = scheduled.flatMap { s in other.map { Duration.seconds($0.date.timeIntervalSince(s)) } }
             return TimetableRow(section: section, title: title,
                                 scheduled: scheduled.map(local) ?? unknown,
                                 other: other.map { local($0.date) } ?? unknown,
-                                otherLabel: other?.actual == true ? "Actual" : "Estimated", level: level)
+                                otherLabel: other?.actual == true ? "Actual" : "Estimated",
+                                level: delay.map { DelayLevel.for(delay: $0, status: .scheduled) },
+                                offset: delay.map(DelayLevel.wholeMinutes))
         }
         func span(_ section: TimetableRow.Section, _ title: String, scheduled: (Date?, Date?),
                   other: (Point?, Point?)) -> TimetableRow {
@@ -123,7 +125,7 @@ struct TimetableCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(alignment: .top, spacing: 18) {
                 cell("Scheduled", row.scheduled, color: row.scheduled == Timetable.unknown ? Theme.secondary : Theme.primary)
-                cell(row.otherLabel, row.other, color: row.level?.textColor ?? (row.other == Timetable.unknown ? Theme.secondary : Theme.primary))
+                cell(row.otherLabel, row.other, color: row.other == Timetable.unknown ? Theme.secondary : DetailFacts.offsetTone(row.offset))
             }
         }
         .scaledPadding(.vertical, 10)

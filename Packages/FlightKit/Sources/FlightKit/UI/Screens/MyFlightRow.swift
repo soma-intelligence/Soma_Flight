@@ -273,12 +273,12 @@ public struct MyFlightRow: View {
         return s
     }
 
-    /// The colour of a shown time: grey once canceled, the status colour when it moved later than scheduled,
-    /// primary otherwise.
-    static func timeTone(_ f: Flight, time: Date?, scheduled: Date?, status: FlightStatusSummary) -> Color? {
+    /// The colour of a shown time: grey once canceled, its own delay's colour from 15 min late, nil (plain)
+    /// otherwise.
+    static func timeTone(_ f: Flight, time: Date?, scheduled: Date?) -> Color? {
         if f.status == .canceled { return Theme.secondary }
-        guard let time, let scheduled, time.timeIntervalSince(scheduled) >= 60 else { return nil }
-        return status.textTone
+        guard let time, let scheduled, time.timeIntervalSince(scheduled) >= 15 * 60 else { return nil }
+        return DetailFacts.offsetTone(Int(time.timeIntervalSince(scheduled) / 60))
     }
 
     /// "Fri, Oct 30" ("ven. 30 oct." in French): the day it leaves as best known (the time shown beside the origin), in the origin's zone.
@@ -312,11 +312,11 @@ public struct MyFlightRow: View {
         } ends: {
             FlightRowEnd(icon: "arrow.up.right", code: flight.originCode, time: out, tz: origin?.timeZone,
                          marker: nil, scheduled: flight.scheduledOut,
-                         tone: Self.timeTone(flight, time: out, scheduled: flight.scheduledOut, status: status))
+                         tone: Self.timeTone(flight, time: out, scheduled: flight.scheduledOut))
             FlightRowEnd(icon: "arrow.down.right", code: flight.destinationCode, time: arr, tz: destination?.timeZone,
                          marker: Self.marker(flight, origin: origin, destination: destination),
                          scheduled: flight.scheduledIn,
-                         tone: Self.timeTone(flight, time: arr, scheduled: flight.scheduledIn, status: status),
+                         tone: Self.timeTone(flight, time: arr, scheduled: flight.scheduledIn),
                          estimated: estimated && status.progress != nil)
         } footer: {
             VStack(alignment: .leading, spacing: 8) {

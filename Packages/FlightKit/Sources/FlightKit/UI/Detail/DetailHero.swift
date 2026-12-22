@@ -21,8 +21,13 @@ struct HeroFacts: Equatable, Sendable {
     /// The gate grid shows for every flight but a canceled or diverted one (`GlanceFacts.isShown`).
     var showsGrid: Bool
 
-    /// The bar and headline colour (the delay colour, grey for canceled).
-    var tone: Color { FlightStatusSummary.tone(for: level) }
+    /// The headline names a delay of 1 to 14 min (`FlightStatusSummary.isSlightlyLate`).
+    var isSlightlyLate = false
+
+    /// The bar and progress colour (the delay colour, red for canceled, plain for a slight delay).
+    var tone: Color { isSlightlyLate ? Theme.primary : FlightStatusSummary.tone(for: level) }
+    /// The headline's colour.
+    var textTone: Color { isSlightlyLate ? Theme.primary : FlightStatusSummary.textTone(for: level) }
 
     static let canceledNote = "The airline canceled this flight. Check with them for a new booking."
 
@@ -69,7 +74,8 @@ struct HeroFacts: Equatable, Sendable {
         case .scheduled, .unknown: 0
         }
         return HeroFacts(headline: headline, subline: subline,
-                         note: note, level: summary.level, progress: progress, showsGrid: GlanceFacts.isShown(f))
+                         note: note, level: summary.level, progress: progress, showsGrid: GlanceFacts.isShown(f),
+                         isSlightlyLate: summary.isSlightlyLate)
     }
 
 }
@@ -117,7 +123,7 @@ struct DetailHeroCard: View {
                 Text(ui: facts.headline)
                     .scaledFont(19, weight: .semibold)
                     // The words take the text tone (A3); the bar and the progress keep `tone`.
-                    .foregroundStyle(FlightStatusSummary.textTone(for: facts.level))
+                    .foregroundStyle(facts.textTone)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }

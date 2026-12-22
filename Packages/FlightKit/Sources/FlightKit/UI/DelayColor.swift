@@ -24,6 +24,18 @@ public extension DelayLevel {
     }
 }
 
+public extension Flight {
+    /// The colour of this flight's words: its delay level's, or the plain text colour under 15 min late.
+    var delayTextColor: Color {
+        level == .onTime && DelayLevel.isSlight(levelDelay) ? Theme.primary : level.textColor
+    }
+
+    /// `delayTextColor` for a dot.
+    var delayColor: Color {
+        level == .onTime && DelayLevel.isSlight(levelDelay) ? Theme.primary : level.color
+    }
+}
+
 public extension APIError {
     /// User-facing copy for the error banner, written for a screen that still shows content (the last
     /// update stays on screen). Same as `message(hasContent: true)`.

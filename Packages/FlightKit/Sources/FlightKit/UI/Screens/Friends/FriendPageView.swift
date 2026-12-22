@@ -57,6 +57,7 @@ public struct FriendPageView: View {
                 FriendAvatar(name: friend.displayName, emoji: friend.emoji, size: 60, id: friend.id)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(ui: friend.name).scaledFont(28, weight: .bold).foregroundStyle(Theme.primary).lineLimit(2)
+                    Text(ui: FriendFacts.since(friend.since)).scaledFont(15).foregroundStyle(Theme.secondary)
                 }
                 Spacer(minLength: 8)
                 RoundButton(systemImage: "xmark", label: "Close", action: onClose)

@@ -32,9 +32,10 @@ describe("friends facts", () => {
     const scheduledIn = new Date("2026-10-31T01:39:00Z");
     const air = { status: "en_route" as const, scheduledIn, estimatedIn: null };
     expect(when(ua990(air), NOW, "Europe/Paris").text).toBe("Scheduled arrival 02:39");
-    expect(when(ua990({ ...air, estimatedIn: new Date("2026-10-31T01:50:00Z") }), NOW, "Europe/Paris").text).toBe(
-      "Arrives 02:50 · 11m late",
-    );
+    expect(when(ua990({ ...air, estimatedIn: new Date("2026-10-31T01:50:00Z") }), NOW, "Europe/Paris")).toEqual({
+      text: "Arrives 02:50 · 11m late",
+      tone: "slight",
+    });
   });
 
   it("puts friends in the air first, then upcoming by time, then the rest by name", () => {

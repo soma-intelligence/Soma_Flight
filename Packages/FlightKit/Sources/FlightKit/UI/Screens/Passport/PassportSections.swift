@@ -9,10 +9,12 @@ import FlightCore
 /// moment (the chosen year and chart tab).
 struct SectionShareButton<Content: View>: View {
     var title: String
+    /// Draws the glyph alone in this ink, for a Share on a drawing; nil draws the capsule.
+    var glyphInk: Color?
     var content: () -> Content
 
-    init(title: String, @ViewBuilder content: @escaping () -> Content) {
-        self.title = title; self.content = content
+    init(title: String, glyphInk: Color? = nil, @ViewBuilder content: @escaping () -> Content) {
+        self.title = title; self.glyphInk = glyphInk; self.content = content
     }
 
     @Environment(\.units) private var units
@@ -26,7 +28,18 @@ struct SectionShareButton<Content: View>: View {
             .accessibilityLabel("Share \(title)")
     }
 
-    private var label: some View {
+    @ViewBuilder private var label: some View {
+        if let glyphInk {
+            Image(systemName: "square.and.arrow.up").scaledFont(16, weight: .medium)
+                .foregroundStyle(glyphInk)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        } else {
+            capsule
+        }
+    }
+
+    private var capsule: some View {
         HStack(spacing: 7) {
             Image(systemName: "square.and.arrow.up").scaledFont(15, weight: .medium)
             Text("Share").scaledFont(16, weight: .semibold)
@@ -361,11 +374,11 @@ struct PassportDistanceSection: View {
         return VStack(alignment: .leading, spacing: 2) {
             SharedTotal {
                 UnitNumber(parts: [(main.number, " " + main.unit)], size: 46, unitSize: 32)
-                Text(TravelFacts.distance(km, other))
-                    .scaledFont(21)
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.secondary)
             }
+            Text(TravelFacts.distance(km, other))
+                .scaledFont(21)
+                .monospacedDigit()
+                .foregroundStyle(Theme.secondary)
             Text("Average distance: \(TravelFacts.distance(Int(detail.avgDistanceKm), units.distance))")
                 .scaledFont(16)
                 .monospacedDigit()

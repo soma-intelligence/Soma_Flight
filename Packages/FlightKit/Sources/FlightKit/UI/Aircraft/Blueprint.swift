@@ -264,10 +264,20 @@ public struct CabinPlan: View {
     }
     static func hasCockpit(_ p: PositionCounts) -> Bool { p.captain + p.pilot + p.jumpseat > 0 }
 
-    /// "Captain 2 · Pilot 1": the cockpit seats flown, nil when none.
+    /// Every seat flown, the cockpit's too: what a seat's share is taken of.
+    static func seatTotal(_ p: PositionCounts) -> UInt32 {
+        p.window + p.middle + p.aisle + p.captain + p.pilot + p.jumpseat
+    }
+
+    /// "54 (96%)".
+    static func countAndShare(_ n: UInt32, of total: UInt32) -> String {
+        "\(PassportFacts.count(n)) (\(AircraftStatsCopy.percent(n, of: total))%)"
+    }
+
+    /// "Captain 2 (67%) · Pilot 1 (33%)": the cockpit seats flown, nil when none.
     static func cockpitLine(_ p: PositionCounts) -> String? {
         let parts = [("Captain", p.captain), ("Pilot", p.pilot), ("Jumpseat", p.jumpseat)]
-            .filter { $0.1 > 0 }.map { "\($0.0) \(PassportFacts.count($0.1))" }
+            .filter { $0.1 > 0 }.map { "\($0.0) \(countAndShare($0.1, of: seatTotal(p)))" }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
@@ -309,12 +319,13 @@ public struct CabinPlan: View {
     /// One segment per class, wider the more it was flown; from xxxLarge a row per class instead.
     @ViewBuilder private var classBar: some View {
         if Self.stacksClasses(typeSize) {
+            let total = rows.reduce(0) { $0 + $1.1 }
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(rows, id: \.0) { name, count in
                     HStack {
                         Text(ui: name).scaledFont(14)
                         Spacer(minLength: 8)
-                        Text(PassportFacts.count(count)).scaledFont(14, weight: .semibold).monospacedDigit()
+                        Text(Self.countAndShare(count, of: total)).scaledFont(14, weight: .semibold).monospacedDigit()
                     }
                     .scaledPadding(.horizontal, 7)
                     .frame(minHeight: cellHeight)
@@ -417,7 +428,7 @@ public struct CabinPlan: View {
     private func seatRow(_ name: String, _ count: UInt32, _ position: SeatGlyph.Position) -> some View {
         HStack(alignment: .center, spacing: 10) {
             glyph(position)
-            Text(PassportFacts.count(count)).scaledFont(16, weight: .semibold).monospacedDigit()
+            Text(Self.countAndShare(count, of: Self.seatTotal(positions))).scaledFont(16, weight: .semibold).monospacedDigit()
             Text(ui: name).scaledFont(14).opacity(0.85).fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .ignore)

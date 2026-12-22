@@ -328,4 +328,49 @@ final class QualityRequirementsUITests: XCTestCase {
         XCTAssertLessThanOrEqual(card.frame.minY - chip.frame.maxY, 40)
         XCTAssertGreaterThanOrEqual(card.frame.minY - chip.frame.maxY, 0)
     }
+
+    // MARK: Nothing lost, and the Passport remembers
+
+    /// The class and seat charts went, their shares and their Share did not: both are on the cabin drawing.
+    func testCabinDrawingKeepsTheSharesAndTheShareButton() {
+        launch("normal", "-fullPage", "aircraftStats")
+        let eco = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label MATCHES 'Eco, [0-9]+, [0-9]+%'")).firstMatch
+        XCTAssertTrue(eco.waitForExistence(timeout: 60))
+        for _ in 0..<6 where !onScreen(eco) { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label MATCHES 'Window [0-9]+, [0-9]+%; .*'")).firstMatch.exists)
+        XCTAssertTrue(app.buttons["Share Class and seat"].firstMatch.exists)
+        XCTAssertTrue(app.buttons["Share Frequented tail"].firstMatch.exists)
+        capture("Aircraft, cabin with shares")
+    }
+
+    /// A flight of this week in an earlier year comes back on the Passport, and opens.
+    func testPassportBringsBackAFlightOfThisWeek() {
+        launch("memories", "-tab", "passport")
+        let memory = app.buttons["passport.memory"].firstMatch
+        XCTAssertTrue(waitUntil(60) { onScreen(memory) })
+        XCTAssertTrue(memory.label.contains("1 year ago this week"), memory.label)
+        capture("Passport, a year ago")
+        tap(memory)
+        XCTAssertTrue(app.staticTexts["Travel Journal"].firstMatch.waitForExistence(timeout: 20))
+    }
+
+    /// The journal's photos are on the Passport, not only inside each flight; one opens its flight.
+    func testPassportShowsTheJournalPhotos() {
+        launch("memories", "-tab", "passport")
+        let photo = app.buttons.matching(NSPredicate(format: "value == '1 photo'")).firstMatch
+        XCTAssertTrue(photo.waitForExistence(timeout: 60))
+        for _ in 0..<5 where !photo.isHittable { app.swipeUp(velocity: .slow) }
+        capture("Passport, trip photos")
+        tap(photo)
+        XCTAssertTrue(app.staticTexts["Travel Journal"].firstMatch.waitForExistence(timeout: 20))
+    }
+
+    /// With no flight of this week and no photo, the Passport shows neither, and no hole for them.
+    func testPassportWithoutMemoriesStaysAsItWas() {
+        launch("normal", "-tab", "passport")
+        XCTAssertTrue(waitUntil(60) { onScreen(app.buttons["Soma Flight Passport, all flight stats"]) })
+        XCTAssertFalse(app.scrollViews["passport.photos"].exists)
+    }
 }

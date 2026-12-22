@@ -24,6 +24,7 @@ Replace `normal` in the launch arguments with one value:
 | `server` / `rateLimit` | Saved data, unavailable service or too many requests. |
 | `partial` | Flight events fail separately from the flight. |
 | `stale` | Flight timestamps four hours old, no position. Open AF 84 and check the estimate and age. |
+| `memories` | A flight flown one year ago today and drawn journal photos on five flights, for the Passport's memory card and photo strip. |
 | `saveFails` | Everything loads; every save (note, booking details, past flight) is refused. What was typed must stay. |
 
 The lab injects errors into the fake flight, history, airport and Friends services. It does not change Wi-Fi, force map tiles offline, simulate a real push delivery or exercise the production backend. `-fakeOffline` by itself only changes the connectivity signal. To simulate missing airport boards separately, add `-fakeNoProvider YES`.

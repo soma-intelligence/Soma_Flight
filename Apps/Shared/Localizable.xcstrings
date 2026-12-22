@@ -2,6 +2,9 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    "1 year ago this week": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Il y a 1 an cette semaine"}}}},
+    "%lld years ago this week": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Il y a %lld ans cette semaine"}}}},
+    "Friends since %@": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Amis depuis %@"}}}},
     "Follow as many flights as you like.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Suis autant de vols que tu veux."}}}},
     "Your next flights.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Tes prochains vols."}}}},
     "You can leave the app. We'll notify you when it's done.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Tu peux quitter l'app. On te prévient à la fin."}}}},

@@ -18,27 +18,45 @@ private func stats(classes: SeatClassCounts = SeatClassCounts(economy: 0, premiu
 }
 
 @Suite struct AircraftStatsViewTests {
-    /// Private, Crew and cockpit seats join their donuts only once flown; the cabin plan adds a cockpit line.
+    /// Private, Crew and cockpit seats show only once flown; the cabin plan adds a cockpit line.
     @MainActor @Test func rarePicksJoinOnlyOnceFlown() {
         let usual = stats(classes: SeatClassCounts(economy: 3, premiumEconomy: 0, business: 1, first: 0, private: 0),
                           positions: PositionCounts(window: 2, middle: 0, aisle: 1, pilot: 0, captain: 0, jumpseat: 0),
                           reasons: ReasonCounts(personal: 2, business: 1, crew: 0))
-        #expect(AircraftStatsCopy.classDonut(usual).slices.map(\.label) == ["Economy", "Premium Economy", "Business", "First"])
-        #expect(AircraftStatsCopy.seatDonut(usual).slices.map(\.label) == ["Aisle", "Middle", "Window"])
-        #expect(AircraftStatsCopy.reasonDonut(usual).slices.map(\.label) == ["Personal", "Business"])
+        #expect(AircraftStatsCopy.reasons(usual).map(\.label) == ["Personal", "Business"])
         #expect(CabinPlan.cockpitLine(usual.seatPositions) == nil)
 
         let crew = stats(classes: SeatClassCounts(economy: 0, premiumEconomy: 0, business: 0, first: 0, private: 2),
                          positions: PositionCounts(window: 0, middle: 0, aisle: 0, pilot: 1, captain: 2, jumpseat: 0),
                          reasons: ReasonCounts(personal: 0, business: 0, crew: 3))
-        #expect(AircraftStatsCopy.classDonut(crew).slices.last?.label == "Private")
-        #expect(AircraftStatsCopy.classDonut(crew).centerValue == "Private")
-        #expect(AircraftStatsCopy.seatDonut(crew).slices.map(\.label) == ["Aisle", "Middle", "Window", "Captain", "Pilot"])
-        #expect(AircraftStatsCopy.seatDonut(crew).centerValue == "Captain")
-        #expect(AircraftStatsCopy.reasonDonut(crew).centerValue == "Crew")
+        #expect(AircraftStatsCopy.reasons(crew).map(\.label) == ["Personal", "Business", "Crew"])
         #expect(CabinPlan.hasClasses(crew.seatClasses))
         #expect(CabinPlan.hasSeats(crew.seatPositions, hasFavourite: false))
-        #expect(CabinPlan.cockpitLine(crew.seatPositions) == "Captain 2 · Pilot 1")
+        #expect(CabinPlan.cockpitLine(crew.seatPositions) == "Captain 2 (67%) · Pilot 1 (33%)")
+    }
+
+    /// The drawings carry what the class and seat charts said: the count and its share.
+    @MainActor @Test func theCabinDrawingsCarryTheShares() {
+        let some = stats(classes: SeatClassCounts(economy: 54, premiumEconomy: 0, business: 2, first: 0, private: 0),
+                         positions: PositionCounts(window: 5, middle: 6, aisle: 24, pilot: 0, captain: 0, jumpseat: 0),
+                         reasons: ReasonCounts(personal: 33, business: 20, crew: 0))
+        #expect(CabinBlueprint.classRows(some.seatClasses).map(\.percent) == [96, 0, 4, 0])
+        #expect(CabinBlueprint.classRows(some.seatClasses).map(\.count) == [54, 0, 2, 0])
+        #expect(CabinBlueprint.seats(some.seatPositions, abreast: 3).map(\.percent) == [14, 17, 69])
+        #expect(CabinBlueprint.seats(some.seatPositions, abreast: 3).map(\.name) == ["Window", "Middle", "Aisle"])
+        #expect(CabinBlueprint.seats(some.seatPositions, abreast: 2).map(\.count) == [5, 24])
+        #expect(CabinBlueprint.seats(some.seatPositions, abreast: 1).map(\.count) == [35])
+        #expect(CabinBlueprint.seats(some.seatPositions, abreast: 1).map(\.percent) == [100])
+        // What a pair or a single seat cannot draw is written beside it.
+        #expect(CabinBlueprint.undrawn(some.seatPositions, abreast: 3).isEmpty)
+        #expect(CabinBlueprint.undrawn(some.seatPositions, abreast: 2).map(\.name) == ["Middle"])
+        #expect(CabinBlueprint.undrawn(some.seatPositions, abreast: 1).map(\.name) == ["Window", "Middle", "Aisle"])
+        // Private and cockpit seats count in the whole, as they did in the charts.
+        let crew = stats(classes: SeatClassCounts(economy: 1, premiumEconomy: 0, business: 0, first: 0, private: 1),
+                         positions: PositionCounts(window: 1, middle: 0, aisle: 0, pilot: 1, captain: 2, jumpseat: 0))
+        #expect(CabinBlueprint.classRows(crew.seatClasses).map(\.percent) == [50, 0, 0, 0, 50])
+        #expect(CabinBlueprint.seats(crew.seatPositions, abreast: 3).map(\.percent) == [25, 0, 0])
+        #expect(CabinPlan.cockpitLine(crew.seatPositions) == "Captain 2 (50%) \u{00B7} Pilot 1 (25%)")
     }
 
     @Test func ageCopy() {
@@ -59,34 +77,22 @@ private func stats(classes: SeatClassCounts = SeatClassCounts(economy: 0, premiu
         #expect(AircraftStatsCopy.decadeLabels([]).isEmpty)
     }
 
-    @Test func donutHiddenWhenEmpty() {
+    @MainActor @Test func reasonsHiddenWhenEmpty() {
         let empty = stats()
-        #expect(AircraftStatsCopy.classDonut(empty).isHidden)
-        #expect(AircraftStatsCopy.seatDonut(empty).isHidden)
-        #expect(AircraftStatsCopy.reasonDonut(empty).isHidden)
+        #expect(AircraftStatsCopy.reasons(empty).isEmpty)
 
         let some = stats(classes: SeatClassCounts(economy: 54, premiumEconomy: 0, business: 2, first: 0, private: 0),
                          positions: PositionCounts(window: 5, middle: 6, aisle: 24, pilot: 0, captain: 0, jumpseat: 0),
                          reasons: ReasonCounts(personal: 33, business: 20, crew: 0),
                          favourite: SeatTally(seat: "20D", flights: 2))
-        let cls = AircraftStatsCopy.classDonut(some)
-        #expect(!cls.isHidden)
-        #expect(cls.centerTitle == "Top class" && cls.centerValue == "Economy")
-        #expect(cls.slices.map(\.percent) == [96, 0, 4, 0])
-        let seat = AircraftStatsCopy.seatDonut(some)
-        #expect(seat.centerTitle == "Top seat" && seat.centerValue == "20D")
-        #expect(seat.slices.map(\.label) == ["Aisle", "Middle", "Window"])
-        #expect(seat.slices.map(\.percent) == [69, 17, 14])
-        let reason = AircraftStatsCopy.reasonDonut(some)
-        #expect(reason.centerTitle == "Top reason" && reason.centerValue == "Personal")
-        #expect(reason.slices.map(\.percent) == [62, 38])
+        #expect(AircraftStatsCopy.reasons(some).map(\.percent) == [62, 38])
         #expect(AircraftStatsCopy.favoriteSeat(some)?.title == "Favorite seat")
         #expect(AircraftStatsCopy.favoriteSeat(some)?.value == "20D (2 times)")
 
-        // Only reasons known: the class and seat donuts still hide.
+        // Only reasons known: the cabin stays out.
         let reasonsOnly = stats(reasons: ReasonCounts(personal: 1, business: 0, crew: 0))
-        #expect(AircraftStatsCopy.classDonut(reasonsOnly).isHidden)
-        #expect(!AircraftStatsCopy.reasonDonut(reasonsOnly).isHidden)
+        #expect(!CabinPlan.hasClasses(reasonsOnly.seatClasses))
+        #expect(AircraftStatsCopy.reasons(reasonsOnly).count == 2)
     }
 
     @MainActor @Test func factsMissingHidesAges() async {

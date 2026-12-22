@@ -614,7 +614,7 @@ struct ResultRow: View {
                                                                 to: destination?.city ?? destinationCode)))
                 HStack(spacing: 5) {
                     if case .live(let f) = result {
-                        Circle().fill(f.level.color).frame(width: 7, height: 7)
+                        Circle().fill(f.delayColor).frame(width: 7, height: 7)
                     }
                     Text(verbatim: times(spoken: false)).scaledFont(13).foregroundStyle(Theme.secondary).monospacedDigit()
                         .accessibilityLabel(Text(verbatim: times(spoken: true)))

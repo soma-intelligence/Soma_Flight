@@ -20,7 +20,7 @@
   --sf-late-text: #8F6000;
   --sf-on-time-text: #0B7A45;
   --sf-very-late-text: #C4281E;
-  --sf-canceled-text: #636369;
+  --sf-canceled-text: var(--sf-very-late-text);
   --sf-diverted-text: #8A2BC2;
   --sf-friend-text: #0A7381;
   --sf-accent-text: #0066D6;
@@ -28,7 +28,8 @@
   --sf-on-time: #0E9F5B;
   --sf-late: #E59A00;
   --sf-very-late: #E5372C;
-  --sf-canceled: #8E8E93;
+  --sf-canceled: var(--sf-very-late);
+  --sf-canceled-hatch: #8E8E93;
   --sf-diverted: #9C3DD6;
   --sf-friend: #0F9BAE;
   --sf-split-green: #34A15A;
@@ -81,7 +82,7 @@
   --sf-late-text: #8F6000;
   --sf-on-time-text: #0B7A45;
   --sf-very-late-text: #C4281E;
-  --sf-canceled-text: #636369;
+  --sf-canceled-text: var(--sf-very-late-text);
   --sf-diverted-text: #8A2BC2;
   --sf-friend-text: #0A7381;
   --sf-accent-text: #0066D6;
@@ -89,7 +90,8 @@
   --sf-on-time: #0E9F5B;
   --sf-late: #E59A00;
   --sf-very-late: #E5372C;
-  --sf-canceled: #8E8E93;
+  --sf-canceled: var(--sf-very-late);
+  --sf-canceled-hatch: #8E8E93;
   --sf-diverted: #9C3DD6;
   --sf-friend: #0F9BAE;
   --sf-split-green: #34A15A;
@@ -124,7 +126,7 @@
     --sf-late-text: #FDB022;
     --sf-on-time-text: #12B76A;
     --sf-very-late-text: #FF6961;
-    --sf-canceled-text: #FFFFFF;
+    --sf-canceled-text: var(--sf-very-late-text);
     --sf-diverted-text: #C97AF5;
     --sf-friend-text: #3CD3E6;
     --sf-accent-text: #3D9BFF;
@@ -132,7 +134,8 @@
     --sf-on-time: #12B76A;
     --sf-late: #FDB022;
     --sf-very-late: #FF453A;
-    --sf-canceled: #FFFFFF;
+    --sf-canceled: var(--sf-very-late);
+    --sf-canceled-hatch: #FFFFFF;
     --sf-diverted: #BF5AF2;
     --sf-friend: #3CD3E6;
     --sf-split-green: #54B471;
@@ -167,7 +170,7 @@
   --sf-late-text: #FDB022;
   --sf-on-time-text: #12B76A;
   --sf-very-late-text: #FF6961;
-  --sf-canceled-text: #FFFFFF;
+  --sf-canceled-text: var(--sf-very-late-text);
   --sf-diverted-text: #C97AF5;
   --sf-friend-text: #3CD3E6;
   --sf-accent-text: #3D9BFF;
@@ -175,7 +178,8 @@
   --sf-on-time: #12B76A;
   --sf-late: #FDB022;
   --sf-very-late: #FF453A;
-  --sf-canceled: #FFFFFF;
+  --sf-canceled: var(--sf-very-late);
+  --sf-canceled-hatch: #FFFFFF;
   --sf-diverted: #BF5AF2;
   --sf-friend: #3CD3E6;
   --sf-split-green: #54B471;

@@ -46,6 +46,14 @@ extension DetailFacts {
         return Int((best.timeIntervalSince(scheduled) / 60).rounded())
     }
 
+    /// The colour of a time `minutes` off its schedule: green early or on time, plain under 15 min late or
+    /// while only the schedule is known, then amber and red.
+    static func offsetTone(_ minutes: Int?) -> Color {
+        guard let minutes else { return Theme.primary }
+        let delay = Duration.seconds(minutes * 60)
+        return DelayLevel.isSlight(delay) ? Theme.primary : DelayLevel.for(delay: delay, status: .scheduled).textColor
+    }
+
     /// The word under a big time once there is an estimate or an actual: "3m Late", "32m Early",
     /// "On Time"; nil while only the schedule is known (the view then says `timeWord`).
     static func offsetWord(_ minutes: Int?) -> String? {
@@ -127,9 +135,6 @@ struct DepartArrive: View {
     var onAirport: (String) -> Void = { _ in }
     /// The likely departure gate while none is assigned (`FlightDetailStore.gatePrediction`).
     var predictedGate: GatePrediction? = nil
-    /// The colour of a late side: the hero's delay colour (`FlightStatusSummary.tone`) when the flight is late
-    /// or very late, so the big times agree with the hero and the home row; amber for a smaller delay.
-    var lateTone: Color = Theme.late
     @Environment(\.units) private var units
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -184,12 +189,7 @@ struct DepartArrive: View {
     private func side(arriving: Bool, code: String, icao: String, airport: Airport?, time: Date?, word: String,
                       scheduled: Date?, offset: Int?, gate: String?, terminal: String?, belt: String?,
                       marker: String?) -> some View {
-        // Late in the flight's delay colour, early or on time in green, plain while only the schedule is known.
-        let tone: Color = switch offset {
-        case nil: Theme.primary
-        case let m? where m >= 1: lateTone
-        default: Theme.onTimeText
-        }
+        let tone = DetailFacts.offsetTone(offset)
         // The schedule, struck through beside the time, once the best time moved off it.
         let struck: String? = if let scheduled, let offset, offset != 0 {
             Format.airportClock(scheduled, airport, units.clock)

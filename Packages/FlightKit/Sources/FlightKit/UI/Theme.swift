@@ -39,7 +39,10 @@ public enum Theme {
     public static let onTime = Color(light: 0x0E9F5B, dark: 0x12B76A)
     public static let late = Color(light: 0xE59A00, dark: 0xFDB022)
     public static let veryLate = Color(light: 0xE5372C, dark: 0xFF453A)
-    public static let canceled = Color(light: 0x8E8E93, dark: 0xFFFFFF)
+    /// The red of a very late flight (owner call 2026-12-22): the trip needs an action.
+    public static let canceled = veryLate
+    /// The hatched part of the airport's charts: grey, to read apart from the red of the late flights.
+    public static let canceledHatch = Color(light: 0x8E8E93, dark: 0xFFFFFF)
     public static let diverted = Color(light: 0x9C3DD6, dark: 0xBF5AF2)
     /// Friends' arcs and planes on the globe, and their avatars: a teal no delay colour uses.
     public static let friend = Color(light: 0x0F9BAE, dark: 0x3CD3E6)
@@ -56,17 +59,17 @@ public enum Theme {
     // | lateText     | #8F6000 | 5.47 | 4.90 | #FDB022 | 8.83  | 9.63  | #7A5200  | 6.92 | #FFC54D | 10.33 |
     // | onTimeText   | #0B7A45 | 5.41 | 4.85 | #12B76A | 6.20  | 6.76  | #075E35  | 7.89 | #3DD68C | 8.66  |
     // | veryLateText | #C4281E | 5.72 | 5.13 | #FF6961 | 5.76  | 6.29  | #9E1D15  | 7.95 | #FF8A84 | 7.14  |
-    // | canceledText | #636369 | 5.97 | 5.35 | #FFFFFF | 16.25 | 17.73 | #48484D  | 9.09 | #FFFFFF | 16.25 |
+    // | canceledText | same as veryLateText                                                          |
     // | divertedText | #8A2BC2 | 6.55 | 5.87 | #C97AF5 | 5.87  | 6.40  | #6E1FA0  | 8.87 | #D89BF8 | 7.71  |
     // | friendText   | #0A7381 | 5.55 | 4.98 | #3CD3E6 | 9.02  | 9.84  | #065A65  | 7.90 | #7BE3F0 | 10.90 |
     // | accentText   | #0066D6 | 5.42 | 4.86 | #3D9BFF | 5.67  | 6.19  | #004FA8  | 7.82 | #6CB4FF | 7.44  |
     //
-    // Before (the hues as text): late 2.35 / 2.10, canceled 3.26 / 2.92, friend 3.32 / 2.98, onTime 3.43 / 3.07,
+    // Before (the hues as text): late 2.35 / 2.10, friend 3.32 / 2.98, onTime 3.43 / 3.07,
     // accent 4.02 / 3.60, veryLate 4.27 / 3.83 on #FFFFFF / #F2F2F7.
     public static let lateText = Color(light: 0x8F6000, dark: 0xFDB022, highContrastLight: 0x7A5200, highContrastDark: 0xFFC54D)
     public static let onTimeText = Color(light: 0x0B7A45, dark: 0x12B76A, highContrastLight: 0x075E35, highContrastDark: 0x3DD68C)
     public static let veryLateText = Color(light: 0xC4281E, dark: 0xFF6961, highContrastLight: 0x9E1D15, highContrastDark: 0xFF8A84)
-    public static let canceledText = Color(light: 0x636369, dark: 0xFFFFFF, highContrastLight: 0x48484D, highContrastDark: 0xFFFFFF)
+    public static let canceledText = veryLateText
     public static let divertedText = Color(light: 0x8A2BC2, dark: 0xC97AF5, highContrastLight: 0x6E1FA0, highContrastDark: 0xD89BF8)
     public static let friendText = Color(light: 0x0A7381, dark: 0x3CD3E6, highContrastLight: 0x065A65, highContrastDark: 0x7BE3F0)
     /// Links and text buttons in the accent hue.

@@ -1,6 +1,6 @@
 import type { Flight } from "@/data/types";
 import { distanceText } from "@/ui/units";
-import { bestOut, clock, delayLevel, headerDay, ident, span, type DelayLevel } from "@/ui/format";
+import { bestOut, clock, delayTone, headerDay, ident, span, type DelayTone } from "@/ui/format";
 
 type Zone = string | null | undefined;
 
@@ -118,10 +118,10 @@ function arrivalOffset(f: Flight) {
     : offsetMinutes(f.scheduledIn, f.estimatedIn, f.actualIn);
 }
 
-export function statusTone(f: Flight): DelayLevel | null {
+export function statusTone(f: Flight): DelayTone | null {
   if (!["departed", "en_route", "landed", "arrived"].includes(f.status)) return null;
   const minutes = arrivalOffset(f);
-  return minutes === null ? null : delayLevel(minutes * 60000, f.status);
+  return minutes === null ? null : delayTone(minutes * 60000, f.status);
 }
 
 export type TimetableRow = {
@@ -130,7 +130,7 @@ export type TimetableRow = {
   scheduled: string;
   other: string;
   otherLabel: "Actual" | "Estimated";
-  level: DelayLevel | null;
+  level: DelayTone | null;
 };
 
 const UNKNOWN = "--";
@@ -167,7 +167,7 @@ export function timetableRows(
     scheduled: scheduled ? at(scheduled, tz) : UNKNOWN,
     other: other ? at(other.date, tz) : UNKNOWN,
     otherLabel: other?.actual ? "Actual" : "Estimated",
-    level: zonesKnown && scheduled && other ? delayLevel(other.date.getTime() - scheduled.getTime(), "scheduled") : null,
+    level: zonesKnown && scheduled && other ? delayTone(other.date.getTime() - scheduled.getTime(), "scheduled") : null,
   });
   const spanRow = (
     section: TimetableRow["section"],

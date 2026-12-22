@@ -37,7 +37,7 @@ struct DailyPerformanceCard: View {
             .foregroundStyle(Theme.primary)
             .scaledPadding(.top, 1)
             SplitBar(parts: [(stats.onTime, Theme.splitGreen, false), (stats.delayed15, Theme.splitRed, false),
-                             (stats.canceled, Theme.canceled, true)])
+                             (stats.canceled, Theme.canceledHatch, true)])
                 .frame(height: 4.5)
                 .scaledPadding(.top, 18)
                 .scaledPadding(.bottom, 12)
@@ -105,7 +105,7 @@ struct DisruptionBars: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 14) {
                 legend(Theme.splitRed, "Delayed", hatched: false)
-                legend(Theme.canceled, "Canceled", hatched: true)
+                legend(Theme.canceledHatch, "Canceled", hatched: true)
             }
             .scaledPadding(.bottom, 14)
             if items.isEmpty {

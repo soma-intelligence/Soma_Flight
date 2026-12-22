@@ -20,6 +20,13 @@ public enum DelayLevel: String, Sendable, Hashable, CaseIterable {
         return .onTime
     }
 
+    /// 1 to 14 min late: still on time for the counts, but shown in the plain text colour, never in green
+    /// (owner call 2026-12-22).
+    public static func isSlight(_ delay: Duration?) -> Bool {
+        guard let delay else { return false }
+        return (1..<15).contains(wholeMinutes(delay))
+    }
+
     /// Whole minutes, truncated toward zero (14m 30s is 14, on time). `Format.minutes` is the same rule.
     public static func wholeMinutes(_ d: Duration) -> Int { Int(d.components.seconds / 60) }
 }

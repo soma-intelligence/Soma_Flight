@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The travel record: year chips, the passport card with lifetime or yearly totals, time lost to
-/// delays, the aircraft flown most, and every past flight, sortable. Each card opens its full page. The route arcs live on the
+/// The travel record: year chips, the passport card with lifetime or yearly totals, the flight of this week
+/// in an earlier year, time lost to delays, the aircraft flown most, the journal's photos, and every past
+/// flight, sortable. Each card opens its full page. The route arcs live on the
 /// shell's globe, not here. Pull to refresh reloads; the shell calls `store.load()` when the tab opens.
 /// Before the first load finishes it shows a spinner, and after a failed load with nothing saved only
 /// the error banner with its retry. Offline it shows the age of the saved copy, online a badge once the
@@ -29,6 +30,11 @@ public struct PassportView: View {
     @State private var deleteFailure: APIError?
     /// The flight whose delete failed, for the alert's Try Again (I6).
     @State private var deleteFailed: PastFlight?
+    /// The period's journal photos, and the one of the memory card's flight.
+    @State private var covers: [CoverImage] = []
+    @State private var memoryCover: CoverImage?
+    /// Goes up when a flight's journal gains or loses photos.
+    @State private var journalChanges = 0
     @Environment(\.units) private var units
     @Environment(\.requestSignIn) private var requestSignIn
 
@@ -108,6 +114,15 @@ public struct PassportView: View {
             }
         }
         .background(Theme.background)
+        .onReceive(NotificationCenter.default.publisher(for: .travelJournalChanged)) { _ in journalChanges += 1 }
+        .task(id: [store.revision, journalChanges]) {
+            let found = await store.covers()
+            var memory: JournalCover?
+            if let flight = store.thisWeek(on: fixedNow ?? .now) { memory = await store.cover(of: flight) }
+            guard !Task.isCancelled else { return }
+            covers = found.compactMap(CoverImage.init)
+            memoryCover = CoverImage(memory)
+        }
         .sheet(item: $editing) { target in
             switch target {
             case .add: PastFlightEditorSheet(store: store)
@@ -170,12 +185,23 @@ public struct PassportView: View {
             } else {
                 PassportCard(stats: stats, units: units) { onOpen(.passport) }
                     .fullPageSource(.passport)
+                // Over the whole history only: a chosen year is a question of its own.
+                if store.year == nil, let onOpenFlight, let flight = store.thisWeek(on: now) {
+                    MemoryCard(flight: flight, from: city(flight.originIcao), to: city(flight.destinationIcao),
+                               image: memoryCover?.id == flight.id ? memoryCover?.image : nil, now: now) { onOpenFlight(flight) }
+                }
                 DelaysCard(report: store.delayReport) { onOpen(.delays) }
                     .fullPageSource(.delays)
                 if let most = store.aircraft.mostFlown {
                     AircraftCard(typeCode: most.icaoType, type: store.mostFlownType, airline: store.mostFlownAirline,
                                  count: Int(most.flights)) { onOpen(.aircraftStats) }
                         .fullPageSource(.aircraftStats)
+                }
+                if let onOpenFlight, !covers.isEmpty {
+                    PhotoStrip(covers: covers, city: city, onOpen: onOpenFlight)
+                        .contentMargins(.horizontal, 16, for: .scrollContent)
+                        .scaledPadding(.horizontal, -16)
+                        .scaledPadding(.top, 6)
                 }
                 PastFlightsSection(flights: flights, lookup: lookup, sort: $sort, actions: actions, onOpen: onOpenFlight)
                     .scaledPadding(.horizontal, -16)
@@ -186,6 +212,8 @@ public struct PassportView: View {
         .scaledPadding(.top, 4)
         .scaledPadding(.bottom, 32)
     }
+
+    private func city(_ icao: String) -> String { lookup(icao)?.city ?? icao }
 
     private var emptyState: some View {
         VStack(spacing: 6) {

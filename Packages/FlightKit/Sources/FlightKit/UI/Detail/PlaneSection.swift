@@ -180,7 +180,7 @@ struct PlaneSection: View {
                 Text(Format.ident(leg.ident)).scaledFont(14).foregroundStyle(.white.opacity(0.6))
             }
             Spacer(minLength: 8)
-            Text(ui: status.text).scaledFont(15, weight: .medium).foregroundStyle(status.level.color)
+            Text(ui: status.text).scaledFont(15, weight: .medium).foregroundStyle(status.level == .onTime && leg.delayMinutes >= 1 ? .white : status.level.color)
         }
         .scaledPadding(.horizontal, 10)
         .scaledPadding(.vertical, 8)

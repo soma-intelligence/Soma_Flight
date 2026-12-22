@@ -178,7 +178,7 @@ describe("facts", () => {
 
   it("timetable colours (DetailPart2Tests.timetableColours)", () => {
     const rows = timetableRows(full, SFO, CDG);
-    expect(rows[0].level).toBe("on-time");
+    expect(rows[0].level).toBe("slight");
     expect(rows[2].level).toBe("on-time");
     expect(rows[3].level).toBe("late");
     expect(rows[5].level).toBe("late");
@@ -228,7 +228,7 @@ describe("facts", () => {
 
   it("grades the gate ETA, never the touchdown against the gate schedule", () => {
     expect(landedTitle({...full, status: "landed", scheduledOn: d("2026-10-31T09:00:00Z"), actualOn: d("2026-10-31T09:05:00Z")})).toBe("Landed 5m Late");
-    for (const [minutes, tone] of [[1,"on-time"], [14,"on-time"], [15,"late"], [44,"late"], [45,"very-late"]] as const) {
+    for (const [minutes, tone] of [[0,"on-time"], [1,"slight"], [14,"slight"], [15,"late"], [44,"late"], [45,"very-late"]] as const) {
       expect(statusTone({...full, estimatedIn: new Date(full.scheduledIn!.getTime() + minutes * 60000)})).toBe(tone);
     }
     expect(statusTone(ua990())).toBeNull();

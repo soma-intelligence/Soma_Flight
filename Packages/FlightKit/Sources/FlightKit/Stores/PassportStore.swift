@@ -68,6 +68,8 @@ public final class PassportStore {
     @ObservationIgnored private var figures: [Int?: Figures] = [:]
     /// The Schengen count of the last day asked for; the card asks on every render.
     @ObservationIgnored private var schengenAnswer: (day: Schengen.Day, summary: Schengen.Summary?)?
+    /// The memory of the last day asked for, like `schengenAnswer`.
+    @ObservationIgnored private var weekAnswer: (day: Schengen.Day, flight: PastFlight?)?
     /// The registrations `facts` was asked for, so a reload with the same tails does not ask again.
     private var factsAskedFor: [String]?
 
@@ -144,6 +146,37 @@ public final class PassportStore {
         let summary = Schengen.summary(mapped, on: day, airport: airport)
         schengenAnswer = (day, summary)
         return summary
+    }
+
+    /// The flight of this week in an earlier year (`PassportMemories.thisWeek`), whatever the year chosen.
+    public func thisWeek(on now: Date, in zone: TimeZone = .current) -> PastFlight? {
+        let day = Schengen.Day(now, in: zone)
+        _ = revision
+        if let held = weekAnswer, held.day == day { return held.flight }
+        let flight = PassportMemories.thisWeek(rows, now: now, zone: zone)
+        weekAnswer = (day, flight)
+        return flight
+    }
+
+    /// The selected year's flights with journal photos, newest first, each with its first photo.
+    public func covers(limit: Int = 20) async -> [JournalCover] {
+        guard let journal else { return [] }
+        let held = await journal.flights()
+        guard !held.isEmpty else { return [] }
+        var covers: [JournalCover] = []
+        for flight in flights where held.contains(flight.id) {
+            if let cover = await cover(of: flight) { covers.append(cover) }
+            if covers.count == limit { break }
+        }
+        return covers
+    }
+
+    /// The flight's first journal photo; nil when it has none.
+    public func cover(of flight: PastFlight) async -> JournalCover? {
+        guard let journal else { return nil }
+        let photos = await journal.photos(for: flight.id)
+        guard let first = photos.first, let data = await journal.thumbnail(first.id, of: flight.id) else { return nil }
+        return JournalCover(flight: flight, photo: first.id, thumbnail: data, count: photos.count)
     }
 
     /// The selected year's flights that arrived latest, most late first, ten at most (the delay page's list).
@@ -305,7 +338,7 @@ public final class PassportStore {
         let had = years
         mapped = Self.mapped(rows, reference: reference, airport: airport)
         core = mapped.map(\.coreFlight)
-        figures = [:]; schengenAnswer = nil
+        figures = [:]; schengenAnswer = nil; weekAnswer = nil
         years = Array(Set(mapped.map(\.localYear))).sorted(by: >)
         // The chosen year lost its last flight (deleted, or edited to another year): its chip is gone, so
         // the page goes back to All-Time instead of staying on an empty year nothing leads out of. Only a

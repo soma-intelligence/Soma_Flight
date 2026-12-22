@@ -295,8 +295,7 @@ public struct FlightDetailView: View {
                                         contact: AirlineContacts.bundled.contact(airline(flight)?.id ?? flight.operator))
                 }
                 DepartArrive(flight: flight, origin: store.origin, destination: plannedDestination(flight), now: now,
-                             onAirport: onAirport, predictedGate: store.gatePrediction,
-                             lateTone: Self.lateTone(heroFacts(flight, now: now).level))
+                             onAirport: onAirport, predictedGate: store.gatePrediction)
                     .scaledPadding(.top, 16)
                 // An airport that did not load (E10): a quiet note, the flight itself is fine.
                 if store.sectionErrors[.origin] != nil || store.sectionErrors[.destination] != nil {
@@ -619,11 +618,6 @@ public struct FlightDetailView: View {
     private func timeZoneChange(_ f: Flight) -> (title: String, text: String)? {
         guard let o = store.origin, let d = plannedDestination(f), let arrival = DetailFacts.bestIn(f) else { return nil }
         return DetailFacts.timeZoneChange(origin: o, destination: d, arrival: arrival, clock: units.clock)
-    }
-
-    /// A late side's colour in Depart / Arrive: red when the flight is very late, else amber.
-    static func lateTone(_ level: DelayLevel) -> Color {
-        level.textColor
     }
 
     /// The hero card's words and colour (R3), from the same summary as the home row.

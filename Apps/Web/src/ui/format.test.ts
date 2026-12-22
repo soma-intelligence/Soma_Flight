@@ -6,6 +6,7 @@ import {
   countdownColumn,
   dayMarker,
   delayLevel,
+  delayTone,
   duration,
   ident,
   rowDay,
@@ -125,6 +126,12 @@ describe("format", () => {
     expect(delayLevel(m(44) + 59_000, "scheduled")).toBe("late");
     expect(delayLevel(m(45), "scheduled")).toBe("very-late");
     expect(delayLevel(m(-5), "scheduled")).toBe("on-time");
+    // A small delay stays on time for the counts, but its words are not green.
+    expect([-5, 0, 1, 14, 15, 45].map((x) => delayTone(m(x), "scheduled"))).toEqual([
+      "on-time", "on-time", "slight", "slight", "late", "very-late",
+    ]);
+    expect(delayTone(null, "scheduled")).toBe("on-time");
+    expect(delayTone(m(5), "canceled")).toBe("canceled");
   });
 });
 

@@ -19,20 +19,29 @@ public struct FlightStatusSummary: Hashable, Sendable {
     public var progress: Double?
     /// The text ends with the scheduled arrival ("Scheduled arrival 05:17"): in the air with no estimate.
     public var showsLandingTime: Bool
+    /// The words name a delay of 1 to 14 min: on time by its level, but in the plain text colour.
+    public var isSlightlyLate: Bool
 
-    public init(text: String, level: DelayLevel, progress: Double? = nil, showsLandingTime: Bool = false) {
+    public init(text: String, level: DelayLevel, progress: Double? = nil, showsLandingTime: Bool = false,
+                isSlightlyLate: Bool = false) {
         self.text = text; self.level = level; self.progress = progress; self.showsLandingTime = showsLandingTime
+        self.isSlightlyLate = isSlightlyLate
     }
 
-    /// The colour of the dot and the progress bar. Canceled keeps the home row's red label
-    /// (`Theme.veryLate`); every other level is its `DelayLevel.color`.
-    public var tone: Color { Self.tone(for: level) }
+    /// A line that names `delay`: its level and whether it is slight both come from it.
+    private init(text: String, naming delay: Duration?, status: FlightStatus, progress: Double? = nil,
+                 showsLandingTime: Bool = false) {
+        self.init(text: text, level: DelayLevel.for(delay: delay, status: status), progress: progress,
+                  showsLandingTime: showsLandingTime, isSlightlyLate: DelayLevel.isSlight(delay))
+    }
+
+    /// The colour of the dot and the progress bar: plain for a slight delay, else the level's.
+    public var tone: Color { isSlightlyLate ? Theme.primary : Self.tone(for: level) }
 
     /// The colour of the words: the same hue as `tone`, darkened in light mode to reach 4.5:1 (A3).
-    public var textTone: Color { Self.textTone(for: level) }
+    public var textTone: Color { isSlightlyLate ? Theme.primary : Self.textTone(for: level) }
 
-    /// The status line's colour for `level`: the delay colour, grey for canceled (owner call 2026-11-18: red
-    /// means a bad delay; a canceled flight no longer runs, and the word says the rest).
+    /// The status line's colour for `level`: the delay colour, red for canceled (owner call 2026-12-22).
     public static func tone(for level: DelayLevel) -> Color { level.color }
 
     /// `tone(for:)` as a text colour (`DelayLevel.textColor`, `Theme.canceledText` for canceled).
@@ -84,7 +93,7 @@ public struct FlightStatusSummary: Hashable, Sendable {
             } else {
                 text = atGate ? words("Arrived on time") : words("Landed on time")
             }
-            return .init(text: text, level: DelayLevel.for(delay: delay, status: flight.status))
+            return .init(text: text, naming: delay, status: flight.status)
 
         case .departed, .enRoute:
             let taxi = flight.status == .departed ? words("Left the gate") : nil
@@ -103,7 +112,7 @@ public struct FlightStatusSummary: Hashable, Sendable {
             }
             let text = joined(taxi, change, arrival)
             return .init(text: text.isEmpty ? words("In the air") : text,
-                         level: DelayLevel.for(delay: delay, status: flight.status),
+                         naming: delay, status: flight.status,
                          progress: flight.progress(at: now), showsLandingTime: arrival != nil)
 
         case .scheduled, .unknown:
@@ -116,7 +125,7 @@ public struct FlightStatusSummary: Hashable, Sendable {
             guard m >= 1 else { return .init(text: joined(words("On time"), gate), level: .onTime) }
             let span = Format.minutes(m)
             return .init(text: joined(words("\(span) late"), gate),
-                         level: DelayLevel.for(delay: dep, status: flight.status))
+                         naming: dep, status: flight.status)
         }
     }
 }

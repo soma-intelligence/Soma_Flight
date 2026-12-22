@@ -46,11 +46,13 @@ extension Flight {
     var destinationCode: String { destinationIata ?? destinationIcao }
 
     /// The level that colours this flight: departure delay before take-off, arrival delay after.
-    var level: DelayLevel {
-        let delay: Duration? = switch status {
+    var level: DelayLevel { DelayLevel.for(delay: levelDelay, status: status) }
+
+    /// The delay behind `level`.
+    var levelDelay: Duration? {
+        switch status {
         case .landed, .arrived, .departed, .enRoute: arrivalDelay
         default: departureDelay
         }
-        return DelayLevel.for(delay: delay, status: status)
     }
 }

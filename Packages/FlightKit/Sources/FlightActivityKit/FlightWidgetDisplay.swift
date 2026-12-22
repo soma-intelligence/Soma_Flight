@@ -88,12 +88,12 @@ public struct FlightWidgetDisplay: Sendable, Hashable {
 
     // MARK: Times
 
-    /// How a time is coloured on the flight sheet: late in red, early or on time in green, plain while
-    /// only the schedule is known.
+    /// How a time is coloured on the flight sheet: late in amber then red, early or on time in green, plain
+    /// under 15 min late or while only the schedule is known.
     public enum Tone: Sendable, Hashable { case neutral, onTime, late, veryLate }
 
     public static func tone(_ minutes: Int?) -> Tone {
-        guard let minutes else { return .neutral }
+        guard let minutes, !DelayLevel.isSlight(.seconds(minutes * 60)) else { return .neutral }
         switch DelayLevel.for(delay: .seconds(minutes * 60), status: .scheduled) {
         case .veryLate: return .veryLate
         case .late: return .late

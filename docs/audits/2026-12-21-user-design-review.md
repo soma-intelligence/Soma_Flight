@@ -31,15 +31,24 @@ The app has two moments: the trip, then the Passport to remember it. Repeats are
 - **Aircraft stats**: the number of types, the number of airframes and the most flown tail are given once.
 - **Shared images** keep their total, since they leave the page.
 
+## The owner's go (22 December 2026): nothing lost
+
+- **Colors**: a delay of 1 to 14 minutes is in the plain text color, everywhere a delay is written. "Canceled" is red. On time stays green, 15 minutes and more stay amber then red. This replaces the calls of 18 November 2026. The airport charts keep their hatched gray for cancellations, to read apart from the red of the late flights. Each time takes the color of its own delay: a flight that left 25 minutes late and lands 11 minutes late shows amber, then plain.
+- **Aircraft stats**: the class and seat charts are gone, their shares are on the cabin drawing (in the class table, and on each seat). The drawing has its own Share button, so class and seat can still be shared. So does the most flown tail. The trip reason keeps its chart: no drawing shows it. The aircraft type bars stay: they alone show every type, the time and the distance.
+- **Put back** after the text cuts, since nothing else said it: "Friends since June 2025" on a friend's page, and the distance in the other unit on the Passport report.
+
+## Added for the second moment
+
+- **This week, years ago**: a past flight whose anniversary is within three days comes back on the Passport, under the passport card. "1 year ago this week, Paris to San Francisco", with its first journal photo. Not shown when there is none.
+- **Trip photos**: the travel journal's photos were only inside each flight. The Passport now shows one per flight, with the city. A tap opens the flight. Photos still never leave the device.
+
 ## Found by the tests
 
 - A quick flick that started on a flight in My Flights did not scroll the page: the row's slide to delete took the touch. Fixed, with a UI test.
 
 ## Left to the owner
 
-1. Small delays stay green and "Canceled" stays grey (decisions of 18 November 2026). Both reviewers ask for a neutral color on small delays and a stronger one on cancellations.
-2. The friend code card sits at the top of Friends, before the friends.
-3. The full Passport keeps its machine-readable lines and the airplane ticker.
-4. The Settings account header is large.
-5. On the flight map, the plane can sit behind the controls.
-6. On Aircraft stats, class and seat counts show on the blueprint and again in the charts, and the five most flown types show as pictures and again as bars.
+1. The friend code card sits at the top of Friends, before the friends.
+2. The full Passport keeps its machine-readable lines and the airplane ticker.
+3. The Settings account header is large.
+4. On the flight map, the plane can sit behind the controls.

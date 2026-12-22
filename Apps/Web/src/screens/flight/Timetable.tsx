@@ -1,5 +1,5 @@
 import type { Flight } from "@/data/types";
-import { LEVEL_COLOR } from "@/ui/format";
+import { TONE_COLOR } from "@/ui/format";
 import type { TimetableRow } from "./facts";
 
 /** A detail card's frame (DetailCard): rounded 20, half the card colour, a hairline rim. */
@@ -54,7 +54,7 @@ export function TimetableCard({ rows }: { rows: TimetableRow[] }) {
                 <Cell
                   label={r.otherLabel}
                   value={r.other}
-                  color={r.level ? LEVEL_COLOR[r.level] : r.other.startsWith("--") ? "var(--sf-secondary)" : undefined}
+                  color={r.level ? TONE_COLOR[r.level] : r.other.startsWith("--") ? "var(--sf-secondary)" : undefined}
                 />
               </span>
             </div>

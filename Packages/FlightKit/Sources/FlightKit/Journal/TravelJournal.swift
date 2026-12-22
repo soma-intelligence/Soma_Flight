@@ -20,6 +20,8 @@ public struct JournalPhoto: Codable, Sendable, Hashable, Identifiable {
 /// and stripped of their metadata (place, camera), and never leave the device: no server, no sync, no
 /// backup. Deleting the flight deletes its photos; signing out or deleting the account deletes them all.
 public protocol TravelJournal: Sendable {
+    /// The flights with at least one photo.
+    func flights() async -> Set<PastFlight.ID>
     /// The flight's photos, oldest first.
     func photos(for flight: PastFlight.ID) async -> [JournalPhoto]
     /// Copies `image` (any format ImageIO reads: HEIC, JPEG, PNG) in as the flight's newest photo.
@@ -136,6 +138,11 @@ public actor FileTravelJournal: TravelJournal {
 
     private func index(_ flight: PastFlight.ID) -> URL { folder(flight).appending(path: "photos.json") }
 
+    public func flights() -> Set<PastFlight.ID> {
+        let folders = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+        return Set(folders.compactMap { UUID(uuidString: $0.lastPathComponent) }.filter { !photos(for: $0).isEmpty })
+    }
+
     public func photos(for flight: PastFlight.ID) -> [JournalPhoto] {
         guard let data = try? Data(contentsOf: index(flight)) else { return [] }
         return (try? JSONDecoder().decode([JournalPhoto].self, from: data)) ?? []
@@ -203,6 +210,9 @@ final class MemoryJournals: Sendable {
     private let held = Mutex<[String: [PastFlight.ID: [Stored]]]>([:])
 
     func photos(_ owner: String, _ flight: PastFlight.ID) -> [Stored] { held.withLock { $0[owner]?[flight] ?? [] } }
+    func flights(_ owner: String) -> Set<PastFlight.ID> {
+        held.withLock { Set(($0[owner] ?? [:]).filter { !$0.value.isEmpty }.keys) }
+    }
     func append(_ owner: String, _ flight: PastFlight.ID, _ s: Stored) {
         held.withLock { $0[owner, default: [:]][flight, default: []].append(s) }
     }
@@ -217,6 +227,8 @@ final class MemoryJournals: Sendable {
 struct MemoryTravelJournal: TravelJournal {
     let owner: String
     let journals: MemoryJournals
+
+    func flights() async -> Set<PastFlight.ID> { journals.flights(owner) }
 
     func photos(for flight: PastFlight.ID) async -> [JournalPhoto] { journals.photos(owner, flight).map(\.photo) }
 
@@ -238,4 +250,9 @@ struct MemoryTravelJournal: TravelJournal {
 
     func remove(_ photo: JournalPhoto.ID, from flight: PastFlight.ID) async { journals.remove(owner, flight, photo) }
     func removeAll(for flight: PastFlight.ID) async { journals.remove(owner, flight, nil) }
+}
+
+extension Notification.Name {
+    /// Photos were added to or deleted from a flight's journal: the Passport tab reads its covers again.
+    static let travelJournalChanged = Notification.Name("me.somalabs.flight.travelJournalChanged")
 }

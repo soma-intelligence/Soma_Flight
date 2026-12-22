@@ -1,7 +1,7 @@
 import type { Friend, FriendFlight } from "@/data/friends";
 import { friendName } from "@/data/friends";
 import type { Flight } from "@/data/types";
-import { bestIn, bestOut, clock, delayLevel, destinationCode, duration, ident, originCode } from "@/ui/format";
+import { bestIn, bestOut, clock, delayTone, destinationCode, duration, ident, originCode } from "@/ui/format";
 import type { AirportInfo } from "@/ui/airports";
 
 export const EMPTY_TITLE = "Fly apart, stay close";
@@ -62,7 +62,7 @@ export function waitSpan(minutes: number): string {
   return d === 1 ? "1 day" : `${d} days`;
 }
 
-export type Tone = "on-time" | "late" | "very-late" | "diverted" | "secondary";
+export type Tone = "on-time" | "slight" | "late" | "very-late" | "diverted" | "secondary";
 
 /**
  * The short status under the route on a friend's row, with its tone: "Departs in 3h", "Arrives 02:50 · 11m late"
@@ -85,7 +85,7 @@ export function when(f: Flight, now: Date, arrivalZone?: string | null, twelveHo
         ? f.status === "departed" ? "Left the gate" : "In the air"
         : f.actualIn || f.estimatedIn ? `Arrives ${time}` : `Scheduled arrival ${time}`;
       const delta = f.estimatedIn && f.scheduledIn ? f.estimatedIn.getTime() - f.scheduledIn.getTime() : null;
-      const tone = delayLevel(delta, f.status);
+      const tone = delayTone(delta, f.status);
       return {
         text: delta && delta >= 60000 ? `${text} · ${duration(Math.trunc(delta / 60000))} late` : text,
         tone: tone === "canceled" || !delta ? "secondary" : tone,

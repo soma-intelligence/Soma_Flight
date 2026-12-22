@@ -89,71 +89,26 @@ enum AircraftStatsCopy {
         (PassportFacts.count(n), n == 1 ? " aircraft" : " total aircraft")
     }
 
-    // MARK: Donuts
+    /// The page's blues: the type bars, and the age chart from light to deep.
+    static let business = Color(red: 0x3F / 255, green: 0x8C / 255, blue: 0xF0 / 255)
+    static let first = Color(red: 0x2A / 255, green: 0x5B / 255, blue: 0xD8 / 255)
+    static let blue = first
 
-    struct Slice: Identifiable, Equatable {
-        var id: String { label }
+    // MARK: Trip reasons
+
+    struct Slice: Equatable {
         var label: String
         var count: UInt32
         var percent: Int
-        var color: Color
     }
 
-    struct Donut: Equatable {
-        var centerTitle: String
-        var centerValue: String
-        var slices: [Slice]
-        /// Nothing to draw: every count is 0.
-        var isHidden: Bool { slices.allSatisfy { $0.count == 0 } }
-    }
-
-    /// Four even steps of one blue, light to deep, so each class reads apart from its neighbour (Economy and
-    /// Premium Economy used to be two near identical light blues).
-    static let economy = Color(red: 0xB4 / 255, green: 0xD8 / 255, blue: 0xFF / 255)
-    static let premium = Color(red: 0x74 / 255, green: 0xB6 / 255, blue: 0xFA / 255)
-    static let business = Color(red: 0x3F / 255, green: 0x8C / 255, blue: 0xF0 / 255)
-    static let first = Color(red: 0x2A / 255, green: 0x5B / 255, blue: 0xD8 / 255)
-    static let green = Color(red: 0x54 / 255, green: 0xB4 / 255, blue: 0x71 / 255)
-    static let orange = Color(red: 0xEA / 255, green: 0x99 / 255, blue: 0x3A / 255)
-    /// The page's blue: type and age bars, First, Window and Business slices.
-    static let blue = first
-    static let purple = Color(red: 0x8E / 255, green: 0x6C / 255, blue: 0xE0 / 255)
-    static let teal = Color(red: 0x4C / 255, green: 0xC2 / 255, blue: 0xC4 / 255)
-    static let gray = Color(red: 0x9A / 255, green: 0x9A / 255, blue: 0xA0 / 255)
-
-    /// Rare picks (Private, Crew, cockpit seats) join a donut only once flown, so most legends keep their
-    /// usual slices.
-    private static func extra(_ rows: [(String, UInt32, Color)]) -> [(String, UInt32, Color)] {
-        rows.filter { $0.1 > 0 }
-    }
-
-    private static func donut(_ title: String, _ rows: [(String, UInt32, Color)], value: String? = nil) -> Donut {
-        let total = rows.reduce(0) { $0 + $1.1 }
-        let slices = rows.map { Slice(label: $0.0, count: $0.1, percent: percent($0.1, of: total), color: $0.2) }
-        // The first of the largest, in the legend's order.
-        let top = slices.reduce(nil as Slice?) { best, s in s.count > (best?.count ?? 0) ? s : best }
-        return Donut(centerTitle: title, centerValue: value ?? top?.label ?? "", slices: slices)
-    }
-
-    static func classDonut(_ s: AircraftStats) -> Donut {
-        let c = s.seatClasses
-        return donut("Top class", [("Economy", c.economy, economy), ("Premium Economy", c.premiumEconomy, premium),
-                                   ("Business", c.business, business), ("First", c.first, first)]
-                                  + extra([("Private", c.private, purple)]))
-    }
-
-    /// Centered on the favorite seat ("20D") when there is one, else the top position.
-    static func seatDonut(_ s: AircraftStats) -> Donut {
-        let p = s.seatPositions
-        return donut("Top seat", [("Aisle", p.aisle, green), ("Middle", p.middle, orange), ("Window", p.window, blue)]
-                                 + extra([("Captain", p.captain, purple), ("Pilot", p.pilot, teal),
-                                          ("Jumpseat", p.jumpseat, gray)]),
-                     value: s.favouriteSeat?.seat)
-    }
-
-    static func reasonDonut(_ s: AircraftStats) -> Donut {
-        donut("Top reason", [("Personal", s.reasons.personal, green), ("Business", s.reasons.business, blue)]
-                            + extra([("Crew", s.reasons.crew, orange)]))
+    /// Personal, Business, and Crew once flown; empty when no flight carries a reason.
+    static func reasons(_ s: AircraftStats) -> [Slice] {
+        let r = s.reasons, total = r.personal + r.business + r.crew
+        guard total > 0 else { return [] }
+        return [("Personal", r.personal), ("Business", r.business), ("Crew", r.crew)]
+            .filter { $0.0 != "Crew" || $0.1 > 0 }
+            .map { Slice(label: $0.0, count: $0.1, percent: percent($0.1, of: total)) }
     }
 
     /// "Favorite seat", "20D (2 times)".
@@ -402,6 +357,43 @@ struct AircraftRankRow: View {
     }
 }
 
+// MARK: - Sharing a drawing
+
+/// The Share of a blueprint drawing: the glyph alone, in the drawing's ink, with a 44 pt target. The image is
+/// the drawing on its paper. Hidden inside a shared image.
+struct BlueprintShareButton<Content: View>: View {
+    var title: String
+    @ViewBuilder var content: () -> Content
+    @Environment(\.isSharedSection) private var shared
+
+    var body: some View {
+        if !shared {
+            SectionShareButton(title: title, glyphInk: Blueprint.ink) { BlueprintPanel(content: content) }
+        }
+    }
+}
+
+extension View {
+    /// Puts a drawing's Share at the end of its title line.
+    func blueprintShare<Content: View>(_ title: String, @ViewBuilder content: @escaping () -> Content) -> some View {
+        modifier(BlueprintShareLine(title: title, drawing: content))
+    }
+}
+
+private struct BlueprintShareLine<Drawing: View>: ViewModifier {
+    var title: String
+    var drawing: () -> Drawing
+    @Environment(\.isSharedSection) private var shared
+
+    func body(content: Content) -> some View {
+        HStack(spacing: 0) {
+            content
+            BlueprintShareButton(title: title, content: drawing)
+        }
+        .scaledPadding(.trailing, shared ? 20 : 6)
+    }
+}
+
 // MARK: - Frequented tail
 
 /// The tail drawing at the left, the most flown registration at the right with its flag, airline, name,
@@ -421,11 +413,15 @@ struct FrequentedTailPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Detail B · Tail").scaledFont(11, weight: .semibold, design: .monospaced)
-            .textCase(.uppercase).tracking(0.8)
-            .foregroundStyle(Blueprint.ink)
-            .scaledPadding(.horizontal, 20)
-            .accessibilityHidden(true)
+            HStack {
+                Text("Detail B · Tail").scaledFont(11, weight: .semibold, design: .monospaced)
+                    .textCase(.uppercase).tracking(0.8)
+                    .foregroundStyle(Blueprint.ink)
+                    .accessibilityHidden(true)
+                Spacer(minLength: 0)
+            }
+            .blueprintShare("Frequented tail") { self }
+            .scaledPadding(.leading, 20)
             HStack(alignment: .center, spacing: 0) {
                 BlueprintTail(type: tail.icaoType.flatMap(reference.type), registration: tail.registration,
                               showsRegistration: false, fitsFin: true)
@@ -503,6 +499,7 @@ struct CabinPanel: View {
     /// The most flown type, whose family the plan draws.
     var type: AircraftType? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
+    static let shareTitle = "Class and seat"
 
     static func hasClasses(_ s: AircraftStats) -> Bool { CabinPlan.hasClasses(s.seatClasses) }
 
@@ -512,9 +509,12 @@ struct CabinPanel: View {
 
     var body: some View {
         if typeSize.isAccessibilitySize {
-            CabinPlan(classes: stats.seatClasses, positions: stats.seatPositions,
-                      favourite: AircraftStatsCopy.favoriteSeat(stats))
-                .scaledPadding(.vertical, 22)
+            VStack(alignment: .trailing, spacing: 0) {
+                BlueprintShareButton(title: Self.shareTitle) { self }.scaledPadding(.trailing, 8)
+                CabinPlan(classes: stats.seatClasses, positions: stats.seatPositions,
+                          favourite: AircraftStatsCopy.favoriteSeat(stats))
+            }
+            .scaledPadding(.vertical, 22)
         } else {
             CabinBlueprint(stats: stats, family: PlanFamily(type?.family), typeName: type?.name)
                 .scaledPadding(.vertical, 18)
@@ -528,15 +528,37 @@ struct CabinBlueprint: View {
     var family: PlanFamily
     var typeName: String?
 
-    /// Class table rows in the bar's order, with the letter the plan's zones carry. Private joins once flown.
-    static func classRows(_ c: SeatClassCounts) -> [(code: String, name: String, count: UInt32)] {
-        [("Y", "Eco", c.economy), ("W", "Eco+", c.premiumEconomy), ("J", "Business", c.business), ("F", "First", c.first)]
+    /// Class table rows in the bar's order, with the letter the plan's zones carry and the share of every
+    /// flight whose class is known. Private joins once flown.
+    static func classRows(_ c: SeatClassCounts) -> [(code: String, name: String, count: UInt32, percent: Int)] {
+        let rows = [("Y", "Eco", c.economy), ("W", "Eco+", c.premiumEconomy), ("J", "Business", c.business), ("F", "First", c.first)]
             + (c.private > 0 ? [("P", "Private", c.private)] : [])
+        let total = rows.reduce(0) { $0 + $1.2 }
+        return rows.map { ($0.0, $0.1, $0.2, AircraftStatsCopy.percent($0.2, of: total)) }
+    }
+
+    /// The seats of the drawn group, window first, with their share of every seat flown. One seat a side (a
+    /// business jet's club seats) is window and aisle at once: it takes every count.
+    static func seats(_ p: PositionCounts, abreast: Int) -> [(name: String, count: UInt32, percent: Int)] {
+        let rows: [(String, UInt32)] = switch abreast {
+        case 1: [("Window", p.window + p.middle + p.aisle)]
+        case 2: [("Window", p.window), ("Aisle", p.aisle)]
+        default: [("Window", p.window), ("Middle", p.middle), ("Aisle", p.aisle)]
+        }
+        let total = CabinPlan.seatTotal(p)
+        return rows.map { ($0.0, $0.1, AircraftStatsCopy.percent($0.1, of: total)) }
     }
 
     /// Zones front to back for the plan.
     static func zones(_ c: SeatClassCounts) -> [(code: String, share: Double)] {
         [("F", Double(c.first)), ("J", Double(c.business)), ("W", Double(c.premiumEconomy)), ("Y", Double(c.economy))]
+    }
+
+    /// The positions a narrower group does not draw on their own, written beside it once flown: the middle
+    /// seat of a pair, every position of a single seat.
+    static func undrawn(_ p: PositionCounts, abreast: Int) -> [(name: String, count: UInt32, percent: Int)] {
+        let all = seats(p, abreast: 3).filter { $0.count > 0 }
+        return abreast >= 3 ? [] : abreast == 2 ? all.filter { $0.name == "Middle" } : all
     }
 
     var body: some View {
@@ -550,15 +572,20 @@ struct CabinBlueprint: View {
             }
             if CabinPanel.hasClasses(stats) { classTable(classes) }
             if CabinPanel.hasSeats(stats) {
+                let seats = Self.seats(p, abreast: family.plan.layout[0])
                 HStack(alignment: .top, spacing: 14) {
-                    HalfSection(family: family, counts: seatCounts(p), names: seatNames)
+                    HalfSection(family: family, counts: seats.map { PassportFacts.count($0.count) },
+                                shares: seats.map { "\($0.percent)%" }, names: seats.map(\.name))
                         .frame(maxWidth: 220)
                         .clipped()
                     VStack(alignment: .leading, spacing: 14) {
                         caption("Section A-A", "Looking forward")
-                        if family.plan.layout[0] < 3, p.middle > 0 {
-                            Text("Middle \(PassportFacts.count(p.middle))").scaledFont(13).monospacedDigit()
-                                .rollingDigits(Double(p.middle))
+                        VStack(alignment: .leading, spacing: 4) {
+                            ForEach(Self.undrawn(p, abreast: family.plan.layout[0]), id: \.name) { seat in
+                                Text("\(UIText.localized(seat.name)) \(CabinPlan.countAndShare(seat.count, of: CabinPlan.seatTotal(p)))")
+                                    .scaledFont(13).monospacedDigit()
+                                    .rollingDigits(Double(seat.count))
+                            }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -566,7 +593,8 @@ struct CabinBlueprint: View {
                 .scaledPadding(.horizontal, 20)
                 .scaledPadding(.top, 22)
                 .accessibilityElement(children: .contain)
-                .accessibilityLabel("Seats: window \(p.window), middle \(p.middle), aisle \(p.aisle)")
+                .accessibilityLabel(Text(verbatim: Self.seats(p, abreast: 3)
+                    .map { "\(UIText.localized($0.name)) \($0.count), \($0.percent)%" }.joined(separator: "; ")))
             }
             if let cockpit = CabinPlan.cockpitLine(p) {
                 HStack(spacing: 8) {
@@ -600,23 +628,6 @@ struct CabinBlueprint: View {
         }
     }
 
-    /// One seat a side (a business jet's club seats) is window and aisle at once: it takes every count.
-    private var seatNames: [String] {
-        switch family.plan.layout[0] {
-        case 1: ["Window"]
-        case 2: ["Window", "Aisle"]
-        default: ["Window", "Middle", "Aisle"]
-        }
-    }
-
-    private func seatCounts(_ p: PositionCounts) -> [String] {
-        switch family.plan.layout[0] {
-        case 1: [PassportFacts.count(p.window + p.middle + p.aisle)]
-        case 2: [p.window, p.aisle].map { PassportFacts.count($0) }
-        default: [p.window, p.middle, p.aisle].map { PassportFacts.count($0) }
-        }
-    }
-
     private func caption(_ title: String, _ sub: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(ui: title).scaledFont(11, weight: .semibold, design: .monospaced).textCase(.uppercase).tracking(0.8)
@@ -634,9 +645,10 @@ struct CabinBlueprint: View {
                 Text(ui: typeName).scaledFont(11, design: .monospaced).lineLimit(1).minimumScaleFactor(0.7).opacity(0.75)
             }
         }
-        .scaledPadding(.horizontal, 20)
-        .scaledPadding(.bottom, 4)
         .accessibilityHidden(true)
+        .blueprintShare(CabinPanel.shareTitle) { self }
+        .scaledPadding(.leading, 20)
+        .scaledPadding(.bottom, 4)
     }
 
     /// One ruled cell per class, like a drawing's parts list: the zone letter in a circle, the name, the count.
@@ -659,6 +671,11 @@ struct CabinBlueprint: View {
                         .minimumScaleFactor(0.6)
                         .rollingDigits(Double(row.count))
                         .opacity(row.count == 0 ? 0.45 : 1)
+                    Text("\(row.percent)%")
+                        .scaledFont(13)
+                        .monospacedDigit()
+                        .rollingDigits(Double(row.percent))
+                        .opacity(row.count == 0 ? 0 : 0.85)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .scaledPadding(.horizontal, 8)
@@ -667,7 +684,7 @@ struct CabinBlueprint: View {
                     if i > 0 { Rectangle().fill(Theme.blueprintInk.opacity(0.45)).frame(width: 0.75) }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(row.name), \(row.count)")
+                .accessibilityLabel(Text(verbatim: "\(UIText.localized(row.name)), \(row.count), \(row.percent)%"))
             }
         }
         .overlay(Rectangle().stroke(Theme.blueprintInk.opacity(0.7), lineWidth: 0.75))

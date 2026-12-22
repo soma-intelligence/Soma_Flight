@@ -6,7 +6,7 @@ struct Hatch: View {
 
     var body: some View {
         Canvas { ctx, size in
-            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.canceled))
+            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.canceledHatch))
             var p = Path()
             var x: CGFloat = -size.height
             while x < size.width {

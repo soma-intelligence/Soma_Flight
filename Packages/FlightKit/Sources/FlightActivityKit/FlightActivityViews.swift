@@ -10,7 +10,7 @@ public enum ActivityPalette {
     public static let onTime = Color(hex: 0x12B76A)
     public static let late = Color(hex: 0xFDB022)
     public static let veryLate = Color(hex: 0xFF453A)
-    public static let canceled = Color(hex: 0xFFFFFF)
+    public static let canceled = veryLate
     public static let diverted = Color(hex: 0xBF5AF2)
     /// The flight sheet's gate badge (FlightKit `GateBadge.yellow`), and the pill of a gate not assigned
     /// yet (`Theme.pill`). The widgets draw them.
@@ -63,8 +63,8 @@ extension View {
 extension FlightActivityDisplay {
     /// Grey once the card is outdated: an old delay colour must not look like live news (E14).
     var levelColor: Color { staleNote != nil ? ActivityPalette.secondary : ActivityPalette.color(level) }
-    /// Status text: white when on time or canceled, as on the flight card, else the level colour.
-    var statusColor: Color { level == .onTime || level == .canceled ? ActivityPalette.primary : levelColor }
+    /// Status text: white when on time, as on the flight card, else the level colour (red when canceled).
+    var statusColor: Color { level == .onTime ? ActivityPalette.primary : levelColor }
     /// The bar: white when on time (the flight card's look), else the level colour.
     var barColor: Color { level == .onTime ? ActivityPalette.primary : levelColor }
 }

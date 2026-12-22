@@ -193,9 +193,19 @@ export function delayLevel(delayMs: number | null, status: FlightStatus): DelayL
   return "on-time";
 }
 
-/** The theme token for a level. */
-export const LEVEL_COLOR: Record<DelayLevel, string> = {
+/** A level, or a slight delay: 1 to 14 min late, on time for the counts but never green (owner, 2026-12-22). */
+export type DelayTone = DelayLevel | "slight";
+
+/** The tone of a time or a delay in words. Delay in ms. */
+export function delayTone(delayMs: number | null, status: FlightStatus): DelayTone {
+  const level = delayLevel(delayMs, status);
+  return level === "on-time" && delayMs !== null && delayMs >= 60_000 ? "slight" : level;
+}
+
+/** The theme token for a tone: a slight delay reads in the plain text colour. */
+export const TONE_COLOR: Record<DelayTone, string> = {
   "on-time": "var(--sf-on-time-text)",
+  slight: "var(--sf-primary)",
   late: "var(--sf-late-text)",
   "very-late": "var(--sf-very-late-text)",
   canceled: "var(--sf-canceled-text)",

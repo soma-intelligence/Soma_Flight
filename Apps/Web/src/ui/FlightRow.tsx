@@ -11,7 +11,8 @@ import {
   bestOut,
   clock,
   countdownColumn,
-  delayLevel,
+  delayTone,
+  TONE_COLOR,
   destinationCode,
   ident,
   originCode,
@@ -121,7 +122,7 @@ export function FlightRow({
             />
           </div>
           {status && <p className="text-sm font-medium" style={{color: delta && delta > 0 ?
-            `var(--sf-${delayLevel(delta * 60000, flight.status)}-text)` : "var(--sf-secondary)"}}>{status}</p>}
+            TONE_COLOR[delayTone(delta * 60000, flight.status)] : "var(--sf-secondary)"}}>{status}</p>}
         </div>
       </div>
     </button>

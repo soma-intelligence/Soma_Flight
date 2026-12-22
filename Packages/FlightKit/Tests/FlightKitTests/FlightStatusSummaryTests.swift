@@ -135,15 +135,15 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
         #expect(make(f).text == "Landed 5m late")
     }
 
-    @Test func canceledIsGrey() {
+    @Test func canceledIsRed() {
         var f = Self.af84
         f.status = .canceled
         let s = make(f)
         #expect(s.text == "Canceled")
         #expect(s.level == .canceled)
         #expect(s.progress == nil)
-        #expect(s.tone == Theme.canceled, "grey, not red (owner call 2026-11-18)")
-        #expect(s.textTone == Theme.canceledText)
+        #expect(s.tone == Theme.veryLate, "red, not grey (owner call 2026-12-22)")
+        #expect(s.textTone == Theme.veryLateText)
     }
 
     @Test func diverted() {

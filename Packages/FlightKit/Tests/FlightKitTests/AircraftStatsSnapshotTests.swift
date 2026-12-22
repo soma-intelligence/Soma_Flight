@@ -41,7 +41,7 @@ extension ComponentSnapshotTests {
         try render("aircraft-stats-sections", to: Self.screensDir) {
             VStack(spacing: 0) {
                 AircraftTypesSection(stats: s, year: nil)
-                ClassSeatSection(stats: s)
+                ReasonSection(stats: s)
             }
             .background(AircraftStatsView.sections)
         }

@@ -3,8 +3,8 @@ import Charts
 import FlightCore
 
 /// Aircraft stats, opened from the most flown aircraft card: on the light blue page, the totals and the
-/// most flown type, then the blueprint panels (frequented tail, cabin classes and seats); on the dark
-/// page under them, the aircraft types, class, seat and reason splits, the most frequent tails and,
+/// most flown type, then the blueprint panels (frequented tail, cabin classes and seats with their shares);
+/// on the dark page under them, the aircraft types, the trip reasons, the other tails and,
 /// when delivery dates are known, the age chart with the newest and oldest aircraft.
 struct AircraftStatsView: View {
     @Bindable var store: PassportStore
@@ -67,7 +67,7 @@ struct AircraftStatsView: View {
         let s = store.aircraft
         if s.totalTypes > 0 {
             AircraftTypesSection(stats: s, year: store.year)
-            ClassSeatSection(stats: s)
+            ReasonSection(stats: s)
             FrequentTailsSection(tails: s.tails, year: store.year)
             if AircraftStatsCopy.showsAges(s) { AircraftAgeSection(stats: s) }
         }
@@ -129,97 +129,47 @@ struct AircraftTypesSection: View {
     }
 }
 
-// MARK: - Class and seat
+// MARK: - Trip reasons
 
-struct ClassSeatSection: View {
+/// Why the traveller flew. Class and seat, with their shares, are on the cabin blueprint above.
+struct ReasonSection: View {
     var stats: AircraftStats
 
     var body: some View {
-        let splits = [AircraftStatsCopy.classDonut(stats), AircraftStatsCopy.seatDonut(stats),
-                      AircraftStatsCopy.reasonDonut(stats)]
-        let shown = splits.enumerated().filter { !$0.element.isHidden }
-        if !shown.isEmpty {
-            PassportSection(title: "Class and seat") {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(shown, id: \.offset) { i, split in
-                        if i != shown.first?.offset { Rectangle().fill(Theme.separator).frame(height: 1) }
-                        ShareSplit(donut: split).scaledPadding(.vertical, 20)
-                    }
-                }
-                .environment(\.colorScheme, .dark)
+        let reasons = AircraftStatsCopy.reasons(stats)
+        if !reasons.isEmpty {
+            PassportSection(title: "Reason") {
+                ShareSplit(slices: reasons)
+                    .scaledPadding(.top, 10)
+                    .environment(\.colorScheme, .dark)
             }
         }
     }
 }
 
-/// One split (class, seat, reason) as a headline share, a segmented bar and a legend: "67% in Economy",
-/// then one bar cut into parts with a 2 pt gap between them, then a dot, name, count and percent per part.
-/// Parts take distinct hues in a fixed order, so the same slot keeps its colour from year to year.
+/// A split as one bar cut into parts with a 2 pt gap between them, then a dot, name, count and percent per
+/// part. Parts take distinct hues in a fixed order, so the same slot keeps its colour from year to year.
 private struct ShareSplit: View {
-    var donut: AircraftStatsCopy.Donut
+    var slices: [AircraftStatsCopy.Slice]
     @ScaledMetric(relativeTo: .body) private var dot: CGFloat = 9
 
-    struct Part: Identifiable, Equatable {
-        var id: String { label }
-        var label: String
-        var count: UInt32
-        var percent: Int
-        var color: Color
-    }
-
-    /// Categorical hues in their fixed order: blue, indigo, purple, orange, teal, pink; grey for "Other".
+    /// Blue, indigo, purple: at most three parts (Personal, Business, Crew).
     static let hues: [Color] = [
         Color(light: 0x0A84FF, dark: 0x0A84FF),
         Color(light: 0x5E5CE6, dark: 0x7D7AFF),
         Color(light: 0xBF5AF2, dark: 0xDA8FFF),
-        Color(light: 0xFF9F0A, dark: 0xFFB340),
-        Color(light: 0x30B0C7, dark: 0x5DE6FF),
-        Color(light: 0xFF2D55, dark: 0xFF6482),
     ]
-    static let otherHue = Color(light: 0x8E8E93, dark: 0x98989D)
-    /// Past this many parts, the smallest fold into "Other".
-    static let maxParts = 6
-
-    /// The donut's slices in their own order with a hue each; more than `maxParts` keeps the largest
-    /// `maxParts - 1` and folds the rest into "Other".
-    static func parts(_ donut: AircraftStatsCopy.Donut) -> [Part] {
-        let slices = donut.slices
-        let total = slices.reduce(0) { $0 + $1.count }
-        var parts = slices.enumerated().map { i, s in
-            Part(label: s.label, count: s.count, percent: s.percent, color: hues[i % hues.count])
-        }
-        guard parts.count > maxParts else { return parts }
-        let keep = Set(parts.indices.sorted { parts[$0].count > parts[$1].count }.prefix(maxParts - 1))
-        let rest = parts.indices.filter { !keep.contains($0) }.reduce(0) { $0 + parts[$1].count }
-        parts = parts.indices.filter { keep.contains($0) }.map { parts[$0] }
-        parts.append(Part(label: "Other", count: rest, percent: AircraftStatsCopy.percent(rest, of: total),
-                          color: otherHue))
-        return parts
-    }
-
-    /// "Class" from "Top class".
-    static func title(_ donut: AircraftStatsCopy.Donut) -> String {
-        let t = donut.centerTitle.hasPrefix("Top ") ? String(donut.centerTitle.dropFirst(4)) : donut.centerTitle
-        return t.prefix(1).uppercased() + t.dropFirst()
-    }
-
-    /// "Class: Economy 22 flights, 67 percent; Business 3 flights, 9 percent".
-    static func summary(_ donut: AircraftStatsCopy.Donut, _ parts: [Part]) -> String {
-        let rows = parts.filter { $0.count > 0 }.map { "\($0.label) \($0.count), \($0.percent) percent" }
-        return "\(title(donut)): " + rows.joined(separator: "; ")
-    }
 
     var body: some View {
-        let parts = Self.parts(donut)
-        let flown = parts.filter { $0.count > 0 }
-        let total = flown.reduce(0) { $0 + $1.count }
+        let parts = Array(slices.enumerated())
+        let flown = parts.filter { $0.element.count > 0 }
+        let total = flown.reduce(0) { $0 + $1.element.count }
         VStack(alignment: .leading, spacing: 12) {
-            Text(ui: Self.title(donut)).scaledFont(20, weight: .bold).foregroundStyle(Theme.primary)
             GeometryReader { g in
                 let gaps = CGFloat(max(flown.count - 1, 0)) * 2
                 HStack(spacing: 2) {
-                    ForEach(flown) { p in
-                        Rectangle().fill(p.color)
+                    ForEach(flown, id: \.offset) { i, p in
+                        Rectangle().fill(Self.hues[i % Self.hues.count])
                             .frame(width: max(0, (g.size.width - gaps) * CGFloat(p.count) / CGFloat(max(total, 1))))
                     }
                 }
@@ -227,9 +177,9 @@ private struct ShareSplit: View {
             }
             .frame(height: 14)
             VStack(spacing: 8) {
-                ForEach(parts) { p in
+                ForEach(parts, id: \.offset) { i, p in
                     HStack(spacing: 8) {
-                        Circle().fill(p.color).frame(width: dot, height: dot)
+                        Circle().fill(Self.hues[i % Self.hues.count]).frame(width: dot, height: dot)
                         Text(ui: p.label).scaledFont(15).foregroundStyle(Theme.primary)
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -245,7 +195,9 @@ private struct ShareSplit: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Self.summary(donut, parts))
+        .accessibilityLabel(Text(verbatim: flown
+            .map { "\(UIText.localized($0.element.label)) \($0.element.count), \($0.element.percent)%" }
+            .joined(separator: "; ")))
     }
 }
 

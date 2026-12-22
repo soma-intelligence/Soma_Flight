@@ -108,7 +108,7 @@ public struct BoardRow: View {
                     Circle().fill(level.color).frame(width: 8, height: 8)
                     Text(ui: statusText)
                         .scaledFont(14.5)
-                        .foregroundStyle(level == .onTime || level == .canceled ? Theme.secondary : level.textColor)
+                        .foregroundStyle(level == .onTime ? Theme.secondary : level.textColor)
                         .lineLimit(1)
                 }
             }
@@ -144,7 +144,7 @@ public struct BoardRow: View {
             if changed, let best, level != .canceled {
                 Text(Format.clock(best, timeZone, units.clock))
                     .scaledFont(15.5, weight: .medium)
-                    .foregroundStyle(level.textColor)
+                    .foregroundStyle(level == .onTime && DelayLevel.isSlight(delay) ? Theme.primary : level.textColor)
             }
         }
     }

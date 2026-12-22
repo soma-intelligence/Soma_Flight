@@ -3,7 +3,7 @@ import type { Flight } from "@/data/types";
 import { AirlineMark } from "@/ui/AirlineMark";
 import type { AirportInfo } from "@/ui/airports";
 import type { Airline } from "@/ui/airlines";
-import { designator, destinationCode, ident, originCode, LEVEL_COLOR, type DelayLevel } from "@/ui/format";
+import { designator, destinationCode, ident, originCode, TONE_COLOR, type DelayTone } from "@/ui/format";
 import { RoundButton } from "@/ui/RoundButton";
 import { headerLine } from "./facts";
 
@@ -49,9 +49,9 @@ export function CountdownCard({
 }: {
   title: string;
   caption: string;
-  tone: DelayLevel | null;
+  tone: DelayTone | null;
 }) {
-  const c = tone ? LEVEL_COLOR[tone] : null;
+  const c = tone && tone !== "slight" ? TONE_COLOR[tone] : null;
   return (
     <div
       data-testid="countdown-card"

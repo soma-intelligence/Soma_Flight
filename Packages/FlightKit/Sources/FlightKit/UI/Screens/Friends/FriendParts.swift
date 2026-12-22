@@ -43,14 +43,20 @@ enum FriendFacts {
                     : Format.words("Arrives \(time)")
             }
             let place = f.status == .departed ? Format.words("Left the gate") : Format.words("In the air")
-            return ([arrives ?? place, lateText(f)].compactMap { $0 }.joined(separator: " · "), f.level.textColor)
+            return ([arrives ?? place, lateText(f)].compactMap { $0 }.joined(separator: " · "), f.delayTextColor)
         case .scheduled, .unknown:
-            guard let out = DetailFacts.bestOut(f) else { return (Format.words("Scheduled"), f.level.textColor) }
+            guard let out = DetailFacts.bestOut(f) else { return (Format.words("Scheduled"), f.delayTextColor) }
             let m = Int(out.timeIntervalSince(now) / 60)
             let left = span(m)
             let leaves = m <= 0 ? Format.words("Departing now") : Format.words("Departs in \(left)")
-            return ([leaves, lateText(f)].compactMap { $0 }.joined(separator: " · "), f.level.textColor)
+            return ([leaves, lateText(f)].compactMap { $0 }.joined(separator: " · "), f.delayTextColor)
         }
+    }
+
+    /// "Friends since June 2025".
+    static func since(_ d: Date) -> String {
+        let month = d.formatted(.dateTime.month(.wide).year().locale(FlightActivityDisplay.uiLocale))
+        return Format.words("Friends since \(month)")
     }
 
     /// A wait in a few characters: "40 min", "1h 40m" (under 3 hours), "3h", "1 day", "4 days".

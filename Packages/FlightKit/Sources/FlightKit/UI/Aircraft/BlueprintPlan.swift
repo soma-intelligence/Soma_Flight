@@ -809,10 +809,13 @@ struct HalfSection: View {
     /// Count over each seat of the left group, window first ("5", "6", "24"); a 2-abreast group takes the
     /// window and aisle counts.
     var counts: [String]
+    /// Under each count, its share of every seat flown ("14%").
+    var shares: [String] = []
     /// Under each seat: "Window", "Middle", "Aisle".
     var names: [String]
     var ink: Color = Theme.blueprintInk
     @ScaledMetric(relativeTo: .body) private var countSize: CGFloat = 17
+    @ScaledMetric(relativeTo: .body) private var shareSize: CGFloat = 11
 
     /// The frame for a width: the view shows from over the bin to the seat names under the floor.
     static func aspect() -> CGFloat { 1 / 1.05 }
@@ -860,6 +863,16 @@ struct HalfSection: View {
                             .rollingDigits(Double(counts[i]))
                             .frame(width: w + 6)
                             .position(Self.point(mid, 0.895, section, s, c))
+                        if i < shares.count {
+                            // On the tray table, under the count.
+                            Text(shares[i])
+                                .font(.system(size: shareSize, weight: .medium))
+                                .monospacedDigit()
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                                .frame(width: max(0, w - 12))
+                                .position(Self.point(mid, 0.677, section, s, c))
+                        }
                         Text(w < 40 ? Self.short(names[i]) : names[i])
                             .font(.system(size: w < 40 ? 9 : 10, weight: .medium, design: .monospaced))
                             .textCase(.uppercase)
