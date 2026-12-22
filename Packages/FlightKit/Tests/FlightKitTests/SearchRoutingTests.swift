@@ -373,7 +373,7 @@ final class RecordingSchedules: ScheduleService, Sendable {
         var env = try await AppEnvironment.fake()
         let schedules = RecordingSchedules()
         env.schedules = schedules
-        let s = env.makeSearchStore()
+        let s = env.makeSearchStore(now: { Self.now })
         s.text = "AF84 22 dec"
         await s.search()
         #expect(schedules.queries.count == 1)

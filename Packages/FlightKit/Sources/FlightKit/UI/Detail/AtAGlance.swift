@@ -23,7 +23,8 @@ enum GlanceFacts {
     /// The block's top line: on time or late, and on what it rests.
     struct Outlook: Equatable, Sendable {
         var title: String
-        var text: String
+        /// nil when the title says it all.
+        var text: String?
         var tone: Tone
     }
 
@@ -43,6 +44,16 @@ enum GlanceFacts {
     /// True once the plane is down at the arrival airport.
     static func hasLanded(_ f: Flight) -> Bool {
         f.actualIn != nil || f.actualOn != nil || f.status == .landed || f.status == .arrived
+    }
+
+    /// The two facts that still matter: the departure gate and boarding until the plane leaves, then the
+    /// arrival gate and the belt. `DepartArrive` shows both ends whole.
+    static func cells(_ f: Flight, pass: BoardingPass?, aircraft: AircraftType?, predictedGate: GatePrediction?,
+                      tz: TimeZone, clock: TimeStyle, now: Date) -> [Cell] {
+        hasLeft(f)
+            ? [arrivalGate(f), belt(f, now: now)]
+            : [departureGate(f, predicted: predictedGate),
+               boarding(f, pass: pass, aircraft: aircraft, tz: tz, clock: clock)]
     }
 
     // MARK: Boarding
@@ -150,8 +161,8 @@ enum GlanceFacts {
         return switch (move, m >= 1) {
         case (.arrived, true): Format.words("Arrived \(span) late")
         case (.arrived, false): Format.words("Arrived \(span) early")
-        case (.landing, true): Format.words("Landing \(span) late")
-        case (.landing, false): Format.words("Landing \(span) early")
+        case (.landing, true): Format.words("Arriving \(span) late")
+        case (.landing, false): Format.words("Arriving \(span) early")
         case (.leaving, true): Format.words("Leaving \(span) late")
         case (.leaving, false): Format.words("Leaving \(span) early")
         }
@@ -165,21 +176,21 @@ enum GlanceFacts {
         case .canceled, .diverted:
             return nil
         case .landed, .arrived:
-            guard let m = DetailFacts.offsetMinutes(scheduled: f.scheduledIn, estimated: f.estimatedIn,
-                                                    actual: f.actualIn ?? f.actualOn) else {
+            guard let delay = f.arrivalDelay else {
                 return Outlook(title: Format.words("Landed"), text: Format.words("Arrival time not posted"), tone: .neutral)
             }
+            let m = Format.minutes(delay)
             let against = Format.words("Against the schedule")
             if m == 0 { return Outlook(title: Format.words("Arrived on time"), text: against, tone: .good) }
             return Outlook(title: title(.arrived, m), text: against, tone: m >= 1 ? .veryLate : .good)
         case .departed, .enRoute:
             guard let m = DetailFacts.offsetMinutes(scheduled: f.scheduledIn, estimated: f.estimatedIn,
                                                     actual: nil) else {
-                return Outlook(title: Format.words("In the air"), text: Format.words("Landing time not posted"),
+                return Outlook(title: f.status == .departed ? Format.words("Left the gate") : Format.words("In the air"), text: Format.words("Arrival time not posted"),
                                tone: .neutral)
             }
             let estimate = Format.words("Airline estimate")
-            if m == 0 { return Outlook(title: Format.words("Landing on time"), text: estimate, tone: .good) }
+            if m == 0 { return Outlook(title: Format.words("Arriving on time"), text: estimate, tone: .good) }
             return Outlook(title: title(.landing, m), text: estimate, tone: m >= 1 ? .veryLate : .good)
         case .scheduled, .unknown:
             if let m = DetailFacts.offsetMinutes(scheduled: f.scheduledOut, estimated: f.estimatedOut, actual: nil),
@@ -192,93 +203,7 @@ enum GlanceFacts {
                 return Outlook(title: UIText.localized(p.headline), text: Format.words("Predicted. \(cause) \(sure)."),
                                tone: p.confidence == .low ? .neutral : .late)
             }
-            return Outlook(title: Format.words("On time so far"), text: Format.words("No sign of a delay yet"), tone: .good)
+            return Outlook(title: Format.words("On time so far"), text: nil, tone: .good)
         }
-    }
-}
-
-// MARK: - Block
-
-/// "At a glance", under the countdown: on time or late, then the departure gate, boarding, the arrival gate
-/// and the baggage belt in one card. Hidden for a canceled or diverted flight (`GlanceFacts.isShown`).
-struct AtAGlanceCard: View {
-    var flight: Flight
-    var origin: Airport?
-    var aircraft: AircraftType?
-    var pass: BoardingPass?
-    var prediction: DelayPrediction?
-    var predictedGate: GatePrediction?
-    @Environment(\.units) private var units
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        if GlanceFacts.isShown(flight) {
-            let tz = origin?.timeZone ?? .current
-            let cells = [GlanceFacts.departureGate(flight, predicted: predictedGate),
-                         GlanceFacts.boarding(flight, pass: pass, aircraft: aircraft, tz: tz, clock: units.clock),
-                         GlanceFacts.arrivalGate(flight),
-                         GlanceFacts.belt(flight)]
-            DetailCard {
-                if let o = GlanceFacts.outlook(flight, prediction: prediction) {
-                    outlook(o)
-                    Hairline().scaledPadding(.vertical, 14)
-                }
-                if typeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 14) { ForEach(cells, id: \.label) { cell($0) } }
-                } else {
-                    VStack(alignment: .leading, spacing: 16) {
-                        HStack(alignment: .top, spacing: 16) { cell(cells[0]); cell(cells[1]) }
-                        HStack(alignment: .top, spacing: 16) { cell(cells[2]); cell(cells[3]) }
-                    }
-                }
-            }
-            .id("glance")
-        }
-    }
-
-    private func tint(_ tone: GlanceFacts.Tone) -> Color {
-        switch tone {
-        case .good: Theme.onTime
-        case .late: Theme.late
-        case .veryLate: Theme.veryLate
-        case .neutral: Theme.primary
-        }
-    }
-
-    private func outlook(_ o: GlanceFacts.Outlook) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Circle().fill(tint(o.tone)).frame(width: 9, height: 9)
-                .scaledPadding(.top, 9)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(ui: o.title).scaledFont(19, weight: .semibold)
-                    .foregroundStyle(o.tone == .neutral ? Theme.primary : tint(o.tone))
-                Text(ui: o.text).scaledFont(14).foregroundStyle(Theme.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func cell(_ c: GlanceFacts.Cell) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(verbatim: UIText.localized(c.label).uppercased()).scaledFont(12, weight: .medium).foregroundStyle(Theme.secondary)
-            Text(ui: c.value)
-                .scaledFont(20, weight: c.kind == .placeholder ? .medium : .bold)
-                .monospacedDigit()
-                .foregroundStyle(c.kind == .placeholder ? Theme.secondary : Theme.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            if let caption = c.caption {
-                Text(ui: caption).scaledFont(13, weight: c.kind == .known ? .regular : .medium)
-                    .foregroundStyle(c.kind == .predicted || c.kind == .estimated ? Theme.late : Theme.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
     }
 }

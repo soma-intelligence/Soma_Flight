@@ -30,12 +30,13 @@ type Phase = "loading" | "ready" | "failed";
  * (always so in fakes mode, where the function is not called) it stays a calm dark fill with a quiet Retry,
  * and the controls, the control tower button included, stay where they are.
  */
-export function Globe({ flights = NO_FLIGHTS }: { flights?: Flight[] }) {
+export function Globe({ flights = NO_FLIGHTS, onFailure }: { flights?: Flight[]; onFailure?: (failed: boolean) => void }) {
   const wide = useWide();
   const nav = useShellNav();
   const fakes = useFakes();
   const host = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>("loading");
+  useEffect(() => onFailure?.(phase === "failed"), [phase, onFailure]);
   const [attempt, setAttempt] = useState(0);
   const [mapkit, setMapkit] = useState<MapKit | null>(null);
   const [labels, setLabels] = useState(true);
@@ -142,18 +143,19 @@ export function Globe({ flights = NO_FLIGHTS }: { flights?: Flight[] }) {
     <div data-globe className="absolute inset-0" style={{ background: GLOBE_FILL }}>
       <div ref={host} className="absolute inset-0" />
       {phase === "failed" && (
-        <div className="absolute inset-0 flex items-center justify-center" style={{ paddingLeft: wide ? GLOBE_PADDING_WIDE : 0 }}>
+        <div className="absolute inset-x-0 top-3 flex items-center gap-2 px-3 text-sm text-white min-[768px]:inset-y-0 min-[768px]:justify-center" style={{ paddingLeft: wide ? GLOBE_PADDING_WIDE : undefined }}>
+          <span role="status">Map unavailable</span>
           <button
             type="button"
             onClick={() => setAttempt((n) => n + 1)}
-            className="rounded-full px-3 py-1 text-[13px] text-white/45 hover:text-white/70 focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70"
+            className="min-h-11 rounded-full bg-white/15 px-4 font-semibold hover:bg-white/25 focus-visible:outline-2"
           >
             Retry
           </button>
         </div>
       )}
       <div className="absolute right-3 top-3 flex gap-2 min-[768px]:right-4 min-[768px]:top-4">
-        <Switch label="Labels" pressed={labels} onClick={() => setLabels((v) => !v)} icon={Tag} />
+        {phase === "ready" && <Switch label="Labels" pressed={labels} onClick={() => setLabels((v) => !v)} icon={Tag} />}
         <RoundButton icon={TowerControl} label="Airports" onClick={() => nav.open("/airports")} />
       </div>
     </div>

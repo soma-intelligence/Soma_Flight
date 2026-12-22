@@ -26,7 +26,6 @@ import Testing
         #expect(FlightStatusSummary.tone(for: .canceled) == Theme.canceled)
         #expect(FlightStatusSummary.textTone(for: .canceled) == Theme.canceledText)
         let f = PreviewData.canceled
-        #expect(FriendFacts.status(f, now: PreviewData.now).color == Theme.canceledText)
         #expect(FriendFacts.when(f, now: PreviewData.now).color == Theme.canceledText)
     }
 }

@@ -385,6 +385,8 @@ import FlightImportKit
         let svc = StubFlights(found: [Self.af83])
         env.flights = svc
         let home = HomeModel(env: env)
+        // Test the follow result, not the real-time dismissal timer during a busy suite.
+        home.toastSleep = { _ in try await Task.sleep(for: .seconds(30)) }
         let soon = UpcomingFlight(ident: "AF83", day: LocalDay(Self.af83.scheduledOut!, in: Self.directory.lookup("KSFO")!.timeZone))
         let far = UpcomingFlight(ident: "AF85", day: LocalDay(year: 2027, month: 1, day: 5))
         let lost = UpcomingFlight(ident: "AF87", day: LocalDay(year: 2026, month: 10, day: 1))

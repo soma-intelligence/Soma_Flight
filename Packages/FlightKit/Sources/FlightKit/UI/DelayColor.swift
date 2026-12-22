@@ -38,7 +38,7 @@ public extension APIError {
                 : "Flight data is temporarily unavailable. Try again in a moment."
         case .notFound: "No flight found. Check the number and date."
         case .outOfWindow: "Flights can be searched from 10 days back to 2 days ahead. Pick another date."
-        case .rateLimited: "Too many searches. Try again in a few minutes."
+        case .rateLimited: "Too many requests. Try again in a few minutes."
         case .planLimit: "You already follow 3 flights, the most at a time. Remove one to follow another."
         case .unauthorized: "Please sign in again."
         case .offline:
@@ -46,6 +46,15 @@ public extension APIError {
                 : "You're offline. Check Wi-Fi or mobile data, then try again."
         case .localData: "The flights saved on this device couldn't be cleared. Try again, or restart the app."
         case .rejected(let why): why
+        }
+    }
+
+    /// The line under a form that did not save: that it is not saved comes first, then what to do.
+    var saveMessage: String {
+        switch self {
+        case .providerUnavailable, .decoding: "Not saved. Try again."
+        case .offline: "Not saved. You're offline."
+        default: message(hasContent: false)
         }
     }
 }

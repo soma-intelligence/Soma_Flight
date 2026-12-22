@@ -57,7 +57,6 @@ public struct FriendPageView: View {
                 FriendAvatar(name: friend.displayName, emoji: friend.emoji, size: 60, id: friend.id)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(ui: friend.name).scaledFont(28, weight: .bold).foregroundStyle(Theme.primary).lineLimit(2)
-                    Text(FriendFacts.since(friend.since)).scaledFont(15).foregroundStyle(Theme.secondary)
                 }
                 Spacer(minLength: 8)
                 RoundButton(systemImage: "xmark", label: "Close", action: onClose)
@@ -71,21 +70,20 @@ public struct FriendPageView: View {
             if friend.sharesPassport, let p = store.passports[friend.id] { passport(friend, p) }
 
             DetailCard {
-                CardTitle("You share", subtitle: store.me?.sharingPaused == true
-                          ? "Paused for every friend (the menu by your friend code)" : "Only with \(friend.name)")
+                CardTitle("You share", subtitle: store.me?.sharingPaused == true ? "Paused for every friend" : nil)
                     .scaledPadding(.bottom, 4)
                 FriendToggleRow(icon: "airplane", title: "My Upcoming Flights",
-                                subtitle: "Route, times, status, gate and belt. Never your seat, booking code or notes.",
+                                subtitle: "Never your seat, booking code or notes",
                                 isOn: binding(friend, \.shareFlights))
                 FriendToggleRow(icon: "globe.europe.africa.fill", title: "My Passport Totals",
-                                subtitle: "Flights, distance and places counted, no flight list.",
+                                subtitle: "No flight list",
                                 isOn: binding(friend, \.sharePassport), last: true)
             }
 
             DetailCard {
                 CardTitle("Alerts").scaledPadding(.bottom, 4)
                 FriendToggleRow(icon: "bell.badge.fill", title: "\(friend.name)'s Flights",
-                                subtitle: "Take-off, landing and delays of 30 minutes or more. Your Delays and Take-off and Landing settings still apply.",
+                                subtitle: "Take-off, landing and delays of 30 minutes or more",
                                 isOn: binding(friend, \.alerts), last: true)
             }
 
@@ -110,7 +108,7 @@ public struct FriendPageView: View {
     @ViewBuilder private func flights(_ friend: Friend, now: Date) -> some View {
         let list = store.flights(of: friend.id)
         VStack(alignment: .leading, spacing: 0) {
-            CapsHeader("Their Flights", trailing: list.isEmpty ? nil : list.count == 1 ? "1 flight" : "\(list.count) flights")
+            CapsHeader("Their Flights")
                 .scaledPadding(.bottom, 8)
             if list.isEmpty {
                 Text(friend.sharesFlights ? "Nothing coming up." : "\(friend.name) is not sharing flights with you right now.")
@@ -139,7 +137,7 @@ public struct FriendPageView: View {
             ("\(p.airlines)", "airlines"),
         ]
         return DetailCard {
-            CardTitle("Passport", subtitle: "\(friend.name)'s totals").scaledPadding(.bottom, 12)
+            CardTitle("Passport").scaledPadding(.bottom, 12)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: 3), spacing: 14) {
                 ForEach(cells, id: \.1) { value, label in
                     VStack(alignment: .leading, spacing: 1) {

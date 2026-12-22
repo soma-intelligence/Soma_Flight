@@ -193,6 +193,7 @@ public final class FlightDetailStore {
             }
             if origin == nil { origin = pack.origin }
             if destination == nil { destination = pack.destination }
+            if details == nil, !isSavingDetails { details = pack.details; confirmedDetails = pack.details }
         }
         let f: Flight
         do { f = try await flights.flight(id) } catch {
@@ -208,10 +209,12 @@ public final class FlightDetailStore {
         error = nil
         // The switch only: a failure hides it rather than covering the flight with an error.
         if !isSavingNotify, let n = try? await flights.notifies(id), !isSavingNotify { notify = n }
-        // The tiles likewise: a failure keeps what they show.
-        if !isSavingDetails, let d = try? await flights.followDetails(id), !isSavingDetails {
-            details = d
-            confirmedDetails = d
+        // The tiles likewise: a failure keeps what they show. An answer of nil means the flight is not followed.
+        if !isSavingDetails {
+            do {
+                let d = try await flights.followDetails(id)
+                if !isSavingDetails { details = d; confirmedDetails = d }
+            } catch {}
         }
 
         var eventsFailed = false
@@ -241,7 +244,8 @@ public final class FlightDetailStore {
         guard let packs, OfflineFlightPack.isWorthSaving(f, now: now), let origin,
               let destination = destination ?? lookup(f.destinationIcao) else { return }
         let pack = OfflineFlightPack(flight: f, origin: origin, destination: destination,
-                                     aircraft: f.aircraftType.flatMap { ReferenceData.bundled().type($0) }, savedAt: now)
+                                     aircraft: f.aircraftType.flatMap { ReferenceData.bundled().type($0) },
+                                     details: confirmedDetails, savedAt: now)
         await packs.save(pack: pack)
         offlinePack = pack
     }
@@ -405,6 +409,12 @@ public final class FlightDetailStore {
         do {
             try await flights.saveFollowDetails(id, value)
             confirmedDetails = value
+            // The kept copy follows, so the edit still reads with no connection.
+            if var pack = offlinePack {
+                pack.details = value
+                offlinePack = pack
+                await packs?.save(pack: pack)
+            }
             return true
         } catch {
             if generation == detailsGeneration {
@@ -438,6 +448,11 @@ public final class FlightDetailStore {
         details = nil
         confirmedDetails = nil
         notify = nil
+        if var pack = offlinePack {
+            pack.details = nil
+            offlinePack = pack
+            await packs?.save(pack: pack)
+        }
         return true
     }
 

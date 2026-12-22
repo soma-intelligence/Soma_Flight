@@ -32,7 +32,7 @@ import Testing
     @Test func errorCopy() {
         #expect(APIError.providerUnavailable.message == "Flight data is temporarily unavailable. Showing the last update.")
         #expect(APIError.notFound.message == "No flight found. Check the number and date.")
-        #expect(APIError.rateLimited.message == "Too many searches. Try again in a few minutes.")
+        #expect(APIError.rateLimited.message == "Too many requests. Try again in a few minutes.")
         #expect(APIError.planLimit.message == "You already follow 3 flights, the most at a time. Remove one to follow another.")
         #expect(APIError.unauthorized.message == "Please sign in again.")
         #expect(APIError.offline.message == "You're offline. Showing the last update.")

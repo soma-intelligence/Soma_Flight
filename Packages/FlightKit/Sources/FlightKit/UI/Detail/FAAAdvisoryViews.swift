@@ -51,14 +51,20 @@ extension FAAFacts {
     /// the report now when `includeNow`), outside the US as well as inside it. The notice reasons are not
     /// repeated here: the NOTAM line and the report's NOTAMs already say them. nil when there is nothing to say.
     static func assessmentRow(_ a: AirportAssessment?, code: String, includeNow: Bool, timeZone: TimeZone,
-                              clock: TimeStyle, now: Date) -> AdvisoryRowData? {
+                              clock: TimeStyle, now: Date, onAirport: Bool = false) -> AdvisoryRowData? {
         guard let a else { return nil }
         let sources: Set<AirportAssessment.Source> = includeNow ? [.metar, .forecast] : [.forecast]
         let reasons = a.reasons(from: sources)
         guard let top = reasons.map(\.level).max() else { return nil }
         let major = top == .major
         let lines = reasons.prefix(3).map { reasonLine($0, timeZone: timeZone, clock: clock, now: now) }
-        return AdvisoryRowData(symbol: "cloud.bolt.rain", title: major ? "Disruption likely at \(code)" : "Possible slowdowns at \(code)",
+        let title = switch (onAirport, major) {
+        case (true, true): "Disruption likely"
+        case (true, false): "Possible slowdowns"
+        case (false, true): "Disruption likely at \(code)"
+        case (false, false): "Possible slowdowns at \(code)"
+        }
+        return AdvisoryRowData(symbol: "cloud.bolt.rain", title: title,
                                text: lines.joined(separator: " · "), severity: major ? .major : .moderate)
     }
 
@@ -67,16 +73,16 @@ extension FAAFacts {
     static func rows(programs: AirportPrograms?, notams: NotamReport?, end: End?, code: String,
                      timeZone: TimeZone, clock: TimeStyle, now: Date, includeWeatherNow: Bool = false) -> [AdvisoryRowData] {
         var out = Self.programs(programs, at: end, now: now).map { p in
-            let r = row(p, code: code, timeZone: timeZone, clock: clock, now: now)
+            let r = row(p, code: code, timeZone: timeZone, clock: clock, now: now, onAirport: end == nil)
             return AdvisoryRowData(symbol: symbol(p.kind), title: r.title, text: r.text, severity: p.severity)
         }
-        if let n = notamLine(notams, code: code) {
+        if let n = notamLine(notams, code: code, onAirport: end == nil) {
             let closed = notams?.notams.contains(where: \.closesAirport) == true
             out.append(AdvisoryRowData(symbol: closed ? "xmark.octagon.fill" : "road.lanes", title: n.title,
                                        text: n.text, severity: closed ? .major : .moderate))
         }
         if let r = assessmentRow(programs?.assessment, code: code, includeNow: includeWeatherNow, timeZone: timeZone,
-                                 clock: clock, now: now) {
+                                 clock: clock, now: now, onAirport: end == nil) {
             out.append(r)
         }
         return out
@@ -161,7 +167,7 @@ struct FAAReportSections: View {
                               source: FAAFacts.programsSource(programs, now: now))
                 } else {
                     ForEach(programs.programs) { p in
-                        let r = FAAFacts.row(p, code: code, timeZone: timeZone, clock: clock, now: now)
+                        let r = FAAFacts.row(p, code: code, timeZone: timeZone, clock: clock, now: now, onAirport: true)
                         VStack(alignment: .leading, spacing: 0) {
                             BriefItem(title: r.title, tint: p.severity == .major ? Theme.veryLate : Theme.late,
                                       text: r.text, source: FAAFacts.programsSource(programs, now: now))

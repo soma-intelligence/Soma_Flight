@@ -158,12 +158,8 @@ public enum TravelDocumentRules {
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
-    /// "12 Mar 2027".
+    /// "Mar 12, 2027", in the app's language.
     public static func dayText(_ d: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_GB")
-        f.timeZone = .gmt
-        f.dateFormat = "d MMM yyyy"
-        return f.string(from: d)
+        ScreenFormat.day(d, .gmt)
     }
 }

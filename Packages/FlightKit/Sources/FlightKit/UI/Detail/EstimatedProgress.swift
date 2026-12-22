@@ -45,8 +45,8 @@ struct EstimatedProgressView: View {
                 }
                 .scaledPadding(.horizontal, 8)
                 .scaledPadding(.vertical, 3)
-                .background(Capsule().fill(Theme.late.opacity(0.16)))
-                .foregroundStyle(Theme.late)
+                .background(Capsule().fill(Theme.card))
+                .foregroundStyle(Theme.lateText)
                 Spacer(minLength: 4)
                 Text(ui: estimate.lastUpdateLine(style: clock))
                     .scaledFont(13)

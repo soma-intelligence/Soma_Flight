@@ -138,7 +138,7 @@ function Row({
         <span className="font-mono text-[12px] font-semibold text-[var(--sf-secondary)]">{airport.iata ?? airport.icao}</span>
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[16.5px] font-semibold text-[var(--sf-primary)]">{airport.name}</span>
+        <span className="block break-words text-[16.5px] font-semibold text-[var(--sf-primary)]">{airport.name}</span>
         <span className="mt-0.5 flex items-center gap-2 text-[13.5px] text-[var(--sf-secondary)]">
           <span className="truncate">{airport.city}</span>
           {category && <CategoryChip category={category} />}

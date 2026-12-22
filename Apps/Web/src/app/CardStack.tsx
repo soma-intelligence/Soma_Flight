@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigationType, useOutlet } from "react-router";
 import { motionMs, transition } from "./motion";
 
@@ -91,10 +91,11 @@ export function CardStack({ root, isCard }: { root: ReactNode; isCard: boolean }
       </Covered>
       {layers.map((l, i) => {
         const down = l.phase !== "shown";
-        const covered = l !== top && l.phase !== "leaving";
+        const covered = l !== top;
         return (
           <div
             key={l.key}
+            data-card-layer
             className="absolute inset-0 bg-[var(--sf-background)]"
             style={{
               zIndex: i + 1,
@@ -115,8 +116,22 @@ export function CardStack({ root, isCard }: { root: ReactNode; isCard: boolean }
 
 /** A screen under a card: kept, out of reach of taps and screen readers, dimmed. */
 function Covered({ covered, z, children }: { covered: boolean; z: number; children: ReactNode }) {
+  const container = useRef<HTMLDivElement>(null);
+  const lastFocus = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (covered || !container.current) return;
+    const panel = container.current;
+    if (lastFocus.current && panel.contains(lastFocus.current)) {
+      lastFocus.current.focus({ preventScroll: true });
+    } else if (panel.parentElement?.hasAttribute("data-card-layer") && !panel.contains(document.activeElement)) {
+      const target = panel.querySelector<HTMLElement>("h1") ?? panel.querySelector<HTMLElement>("button");
+      if (target?.tagName === "H1") target.tabIndex = -1;
+      target?.focus({ preventScroll: true });
+    }
+  }, [covered]);
   return (
-    <div className="absolute inset-0" style={{ zIndex: z }} inert={covered} aria-hidden={covered || undefined}>
+    <div ref={container} onFocus={e => { lastFocus.current = e.target; }}
+      className="absolute inset-0" style={{ zIndex: z }} inert={covered} aria-hidden={covered || undefined}>
       {children}
       <div
         aria-hidden

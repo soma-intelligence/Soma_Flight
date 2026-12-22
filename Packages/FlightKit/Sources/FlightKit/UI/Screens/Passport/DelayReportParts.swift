@@ -369,6 +369,7 @@ struct ReportSection<Content: View>: View {
         .frame(width: 393, alignment: .leading)
         .background(DelayInk.sections)
         .environment(\.colorScheme, .dark)
+        .environment(\.isSharedSection, true)
         .environment(\.reference, reference)
     }
 }

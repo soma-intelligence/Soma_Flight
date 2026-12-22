@@ -7,6 +7,66 @@ import FlightImportKit
 @MainActor @Suite struct PlannedFlightsTests {
     private let now = PreviewData.now
 
+    @Test func bulkQueueKeepsFirstOccurrenceAndOrdersByDay() {
+        let rows = (0..<500).map { planned("UA\($0 + 100)", daysAhead: 500 - $0) }
+        var samples = [Double]()
+        for _ in 0..<5 {
+            let queue = FollowLaterQueue(owner: nil, defaults: nil)
+            queue.add([rows[0]])
+            let start = ContinuousClock.now
+            queue.add(rows + [rows[1]])
+            let elapsed = start.duration(to: .now).components
+            samples.append(Double(elapsed.seconds) * 1000 + Double(elapsed.attoseconds) / 1e15)
+            #expect(queue.items.map(\.id) == rows.reversed().map(\.id))
+        }
+        print("Queue 500 flights ms: \(samples)")
+    }
+
+    @Test func largeListMatchesByFlightAndLocalDayWithoutRepeatedAirportLookups() throws {
+        let reference = ReferenceData.bundled()
+        let origin = DetailPart1Tests.sfo
+        let scheduled = (0..<200).map { i -> Flight in
+            var f = DetailPart1Tests.ua990
+            f.id = UUID()
+            f.ident = "UA\(i + 100)"
+            f.scheduledOut = now.addingTimeInterval(Double(i) * 3600)
+            f.status = .scheduled
+            return f
+        }
+        let waiting = (0..<300).map { i in
+            UpcomingFlight(ident: "BA\(i + 100)", day: LocalDay(now, in: .gmt), departure: now)
+        } + [UpcomingFlight(ident: "UAL0100", day: LocalDay(now, in: origin.timeZone))]
+        var lookups = 0
+        var samples = [Double]()
+        for _ in 0..<5 {
+            lookups = 0
+            let start = ContinuousClock.now
+            let groups = MyFlightsView.groups(live: [], upcoming: scheduled, planned: waiting,
+                lookup: { _ in lookups += 1; return origin }, reference: reference, now: now)
+            let elapsed = start.duration(to: .now).components
+            samples.append(Double(elapsed.seconds) * 1000 + Double(elapsed.attoseconds) / 1e15)
+            let rows = try #require(groups.first { $0.title == "Upcoming" }?.rows)
+            #expect(rows.count == 500)
+            #expect(rows.allSatisfy { $0.id != waiting.last?.id })
+        }
+        print("MyFlights.groups ms: \(samples), airport lookups: \(lookups)")
+        #expect(lookups <= scheduled.count + waiting.count)
+    }
+
+    @Test func activeCancellationsLeadWithoutDuplicatingFlights() {
+        var canceled = DetailPart1Tests.ua990
+        canceled.status = .canceled
+        canceled.scheduledOut = now.addingTimeInterval(3600)
+        canceled.scheduledIn = now.addingTimeInterval(7200)
+        var active = canceled
+        active.id = UUID()
+        active.status = .enRoute
+        let groups = MyFlightsView.groups(live: [active], upcoming: [canceled], planned: [],
+                                          lookup: PreviewData.airport, now: now)
+        #expect(groups.first?.title == "Needs attention")
+        #expect(groups.flatMap(\.rows).map(\.id) == [canceled.id.uuidString, active.id.uuidString])
+    }
+
     private func planned(_ ident: String, daysAhead: Int, departure: Bool = true) -> UpcomingFlight {
         let date = now.addingTimeInterval(Double(daysAhead) * 86_400 + 3600)
         var cal = Calendar(identifier: .gregorian)

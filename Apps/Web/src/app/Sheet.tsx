@@ -14,7 +14,7 @@ import { lowered, raised, sheetTop, snap, webGeometry, type Detent, type SheetGe
 /** Theme.sheetRadius. */
 export const SHEET_RADIUS = 38;
 /** The grabber's strip at the sheet's top, and the capsule in it. */
-export const GRABBER_STRIP = 22;
+export const GRABBER_STRIP = 44;
 /** The grabber's label, a key of Apps/Shared/Localizable.xcstrings (the Swift panel grabber's). */
 export const GRABBER_LABEL = "Panel height";
 const DETENT_INDEX: Record<Detent, number> = { collapsed: 0, medium: 1, expanded: 2 };
@@ -58,9 +58,13 @@ export type SheetChrome = {
  * A hook, not a wrapper, so the shell keeps its content at one place in the tree when the window crosses
  * 768 px and only the chrome around it changes. `active` is false while the panel shows.
  */
-export function useSheet(detent: Detent, onDetent: (d: Detent) => void, active: boolean): SheetChrome {
+export function useSheet(detent: Detent, onDetent: (d: Detent) => void, active: boolean, mapFailed = false): SheetChrome {
   const height = useWindowHeight();
   const g = webGeometry(height);
+  if (mapFailed) {
+    g.safeTop = 68;
+    g.mapFailed = true;
+  }
   const rest = sheetTop(detent, g);
   const [dragTop, setDragTop] = useState<number | null>(null);
   const drag = useRef<Drag | null>(null);
@@ -184,11 +188,11 @@ export function useSheet(detent: Detent, onDetent: (d: Detent) => void, active: 
         onClick={click}
         onKeyDown={key}
         className="absolute top-0 right-0 left-0 z-[200] flex cursor-grab justify-center outline-none focus-visible:[&>span]:bg-[var(--sf-accent)]"
-        style={{ height: GRABBER_STRIP, touchAction: "none" }}
+        style={{ height: GRABBER_STRIP, width: 100, marginInline: "auto", touchAction: "none" }}
       >
         <span
           aria-hidden
-          className="mt-[6px] block h-[5px] w-[36px] rounded-full bg-[color-mix(in_srgb,var(--sf-secondary)_45%,transparent)]"
+          className="mt-[6px] block h-[5px] w-[36px] rounded-full bg-[var(--sf-sheet-grabber)]"
         />
       </div>
     ),

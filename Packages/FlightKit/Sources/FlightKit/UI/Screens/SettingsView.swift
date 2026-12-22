@@ -45,9 +45,6 @@ public struct SettingsView: View {
     @State private var showingDocuments = false
     @State private var showingUnits = false
     @State private var showingAppIcon = false
-    /// The first card shows its first rows only until "Show all" (as Karla Health's Settings do).
-    @State private var showsAllPreferences = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The Profil, opened from the account row.
     @State private var showingProfile = false
     /// Travel Documents pushed over the Profil sheet (the Mac).
@@ -432,41 +429,18 @@ public struct SettingsView: View {
         }
     }
 
-    /// How the app behaves: the first four rows, the rest behind "Show all", in place.
+    /// How the app behaves, what a traveller changes most first.
     private var preferencesCard: some View {
-        var rows: [PreferenceRow] = []
-        if appIcon != nil { rows.append(.appIcon) }
-        rows += [.distance, .clock, .notifications]
+        var rows: [PreferenceRow] = [.notifications, .distance, .clock]
         if calendar != nil { rows.append(.calendar) }
         rows.append(.precheck)
-        // One row behind "Show all" would take as much room as the row itself: then all of them show.
-        let folds = !showsAllPreferences && rows.count > Self.preferencesShown + 1
-        let shown = folds ? Array(rows.prefix(Self.preferencesShown)) : rows
-        let hidden = rows.count - shown.count
+        if appIcon != nil { rows.append(.appIcon) }
         return SettingsSection {
-            ForEach(shown, id: \.self) { row in
-                preferenceRow(row, last: hidden == 0 && row == shown.last)
-            }
-            if hidden > 0 {
-                Button {
-                    withAnimation(reduceMotion ? nil : .smooth) { showsAllPreferences = true }
-                } label: {
-                    Text(UIText.localized("Show all") + " \(rows.count)")
-                        .scaledFont(17)
-                        .foregroundStyle(Theme.accent)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .scaledPadding(.horizontal, 16)
-                        .frame(minHeight: Theme.metric(48, scale))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(SettingsRowStyle())
-            }
+            ForEach(rows, id: \.self) { row in preferenceRow(row, last: row == rows.last) }
         }
     }
 
     @Environment(\.metricsScale) private var scale
-    /// Rows the first card shows before "Show all".
-    static let preferencesShown = 4
 
     enum PreferenceRow: Hashable { case appIcon, distance, clock, notifications, calendar, precheck }
 
@@ -550,7 +524,7 @@ struct ProSettingsSection: View {
 
     var body: some View {
         if let pro, let showPaywall {
-            SettingsSection(PaywallView.title, footer: Self.footer(pro)) {
+            SettingsSection(footer: Self.footer(pro)) {
                 SettingsRow(icon: pro.isPro ? "checkmark.seal.fill" : "sparkles",
                             title: pro.isPro ? "Soma Flight Pro" : "Upgrade to Pro",
                             subtitle: PaywallCopy.status(pro.access, serverPlan: pro.serverPlan),

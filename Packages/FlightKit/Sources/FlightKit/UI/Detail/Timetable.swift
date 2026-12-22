@@ -28,7 +28,7 @@ enum Timetable {
         return estimated.map { Point(date: $0, actual: false) }
     }
 
-    static func rows(_ f: Flight, originTz: TimeZone = .gmt, destinationTz: TimeZone = .gmt,
+    static func rows(_ f: Flight, originTz: TimeZone? = .gmt, destinationTz: TimeZone? = .gmt,
                      clock: TimeStyle = .h24) -> [TimetableRow] {
         let out = best(actual: f.actualOut, estimated: f.estimatedOut)
         let off = best(actual: f.actualOff, estimated: f.estimatedOff)
@@ -36,13 +36,16 @@ enum Timetable {
         let inn = best(actual: f.actualIn, estimated: f.estimatedIn)
 
         func time(_ section: TimetableRow.Section, _ title: String, _ scheduled: Date?, _ other: Point?,
-                  _ tz: TimeZone) -> TimetableRow {
+                  _ tz: TimeZone?) -> TimetableRow {
+            func local(_ date: Date) -> String {
+                Format.clock(date, tz ?? .gmt, clock) + (tz == nil ? " UTC" : "")
+            }
             let level = scheduled.flatMap { s in
                 other.map { DelayLevel.for(delay: .seconds($0.date.timeIntervalSince(s)), status: .scheduled) }
             }
             return TimetableRow(section: section, title: title,
-                                scheduled: scheduled.map { Format.clock($0, tz, clock) } ?? unknown,
-                                other: other.map { Format.clock($0.date, tz, clock) } ?? unknown,
+                                scheduled: scheduled.map(local) ?? unknown,
+                                other: other.map { local($0.date) } ?? unknown,
                                 otherLabel: other?.actual == true ? "Actual" : "Estimated", level: level)
         }
         func span(_ section: TimetableRow.Section, _ title: String, scheduled: (Date?, Date?),
@@ -120,7 +123,7 @@ struct TimetableCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(alignment: .top, spacing: 18) {
                 cell("Scheduled", row.scheduled, color: row.scheduled == Timetable.unknown ? Theme.secondary : Theme.primary)
-                cell(row.otherLabel, row.other, color: row.level?.color ?? (row.other == Timetable.unknown ? Theme.secondary : Theme.primary))
+                cell(row.otherLabel, row.other, color: row.level?.textColor ?? (row.other == Timetable.unknown ? Theme.secondary : Theme.primary))
             }
         }
         .scaledPadding(.vertical, 10)

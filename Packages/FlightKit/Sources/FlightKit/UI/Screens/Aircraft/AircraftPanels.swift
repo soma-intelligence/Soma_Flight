@@ -361,7 +361,6 @@ struct AircraftRankRow: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text("\(place)")
                     .scaledFont(13, weight: .semibold, design: .monospaced)
-                    .opacity(0.55)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(rank.type?.name ?? rank.tally.icaoType)
                         .scaledFont(19, weight: .regular)
@@ -372,9 +371,9 @@ struct AircraftRankRow: View {
                         .scaledFont(13, weight: .medium)
                         .monospacedDigit()
                         .rollingDigits(Double(rank.tally.flights))
-                        .foregroundStyle(Blueprint.deep.opacity(0.8))
                 }
             }
+            .foregroundStyle(Blueprint.deep)
             .frame(maxWidth: .infinity, alignment: .leading)
             Color.clear.frame(width: Self.planeWidth * f, height: Self.planeHeight * f)
         }
@@ -414,20 +413,16 @@ struct FrequentedTailPanel: View {
     var tails: [TailTally] = []
     @Environment(\.reference) private var reference
 
-    /// Distinct airframes, airframes boarded more than once, and boardings of an airframe already flown.
-    static func repeats(_ tails: [TailTally]) -> (airframes: Int, again: Int, returns: Int) {
+    /// Airframes boarded more than once, and boardings of an airframe already flown.
+    static func repeats(_ tails: [TailTally]) -> (again: Int, returns: Int) {
         let again = tails.filter { $0.flights > 1 }
-        return (tails.count, again.count, again.reduce(0) { $0 + Int($1.flights) - 1 })
+        return (again.count, again.reduce(0) { $0 + Int($1.flights) - 1 })
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Detail B · Tail").scaledFont(11, weight: .semibold, design: .monospaced)
-                    .textCase(.uppercase).tracking(0.8)
-                Spacer(minLength: 8)
-                Text(ui: tail.registration).scaledFont(11, design: .monospaced).opacity(0.7)
-            }
+            Text("Detail B · Tail").scaledFont(11, weight: .semibold, design: .monospaced)
+            .textCase(.uppercase).tracking(0.8)
             .foregroundStyle(Blueprint.ink)
             .scaledPadding(.horizontal, 20)
             .accessibilityHidden(true)
@@ -465,7 +460,7 @@ struct FrequentedTailPanel: View {
 
     private var repeatTable: some View {
         let r = Self.repeats(tails)
-        let cells: [(String, Int)] = [("Airframes", r.airframes), ("Flown again", r.again), ("Return trips", r.returns)]
+        let cells: [(String, Int)] = [("Flown again", r.again), ("Return trips", r.returns)]
         return HStack(spacing: 0) {
             ForEach(Array(cells.enumerated()), id: \.offset) { i, cell in
                 VStack(alignment: .leading, spacing: 4) {

@@ -168,7 +168,7 @@ public struct PassportView: View {
                     emptyState
                 }
             } else {
-                PassportCard(stats: stats, year: store.year, units: units) { onOpen(.passport) }
+                PassportCard(stats: stats, units: units) { onOpen(.passport) }
                     .fullPageSource(.passport)
                 DelaysCard(report: store.delayReport) { onOpen(.delays) }
                     .fullPageSource(.delays)

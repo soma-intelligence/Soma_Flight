@@ -3,12 +3,11 @@ import SwiftUI
 /// The deep blue card with the totals for the chosen period. The whole card opens the full Passport.
 struct PassportCard: View {
     var stats: PassportStats
-    var year: Int?
     var units: Units
     var onOpen: () -> Void = {}
 
     static let ink = Color.white
-    static let soft = Color(red: 0.80, green: 0.82, blue: 1.0).opacity(0.78)
+    static let soft = Color(red: 0.88, green: 0.89, blue: 1.0).opacity(0.92)
 
     var body: some View {
         Button(action: onOpen) { face() }
@@ -22,31 +21,20 @@ struct PassportCard: View {
 
     /// The card without its button, also what the full Passport page shows and shares. `framed: false`
     /// leaves out the card's own fill and rim, for the Passport page's header panel that draws its own.
+    /// Without the `row` the captions go too: that page's sections say them.
     func face(row: Bool = true, framed: Bool = true) -> some View {
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(String(localized: "\(year.map(String.init) ?? UIText.localized("All-Time")) Soma Flight Passport", bundle: .main).uppercased())
-                .scaledFont(20, weight: .medium)
-                .foregroundStyle(Self.ink)
-                .modifier(PassportTitleWrap())
-            HStack(spacing: 6) {
-                Image(systemName: "person.text.rectangle").scaledFont(11, weight: .semibold)
-                Text("TRAVEL RECORD").scaledFont(12, weight: .semibold)
-            }
-            .foregroundStyle(Self.soft)
-            .scaledPadding(.top, 3)
-
             // A real gap between the columns (their minimum widths are less by as much, so the default
             // layout is unchanged): with none, labels that outgrow their minimum at large text sizes ran
             // into each other ("AIRPORTSAIRLINES") instead of dropping to the stacked layout.
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .top, spacing: Self.columnGap) {
-                    flightsStat.frame(minWidth: 112 - Self.columnGap, alignment: .leading)
-                    distanceStat
+                    flightsStat(caption: row).frame(minWidth: 112 - Self.columnGap, alignment: .leading)
+                    distanceStat(caption: row)
                 }
-                VStack(alignment: .leading, spacing: 12) { flightsStat; distanceStat }
+                VStack(alignment: .leading, spacing: 12) { flightsStat(caption: row); distanceStat(caption: row) }
             }
-            .scaledPadding(.top, 20)
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .top, spacing: Self.columnGap) {
                     stat("Flight time", TravelFacts.flightTime(stats.flightTime))
@@ -79,14 +67,14 @@ struct PassportCard: View {
         .overlay { if framed { shape.strokeBorder(.white.opacity(0.12), lineWidth: 1) } }
     }
 
-    private var flightsStat: some View {
-        stat("Flights", "\(stats.flights)", big: true, caption: stats.longHaul > 0 ? String(localized: "\(stats.longHaul) long haul", bundle: .main) : nil,
+    private func flightsStat(caption: Bool) -> some View {
+        stat("Flights", "\(stats.flights)", big: true, caption: caption && stats.longHaul > 0 ? String(localized: "\(stats.longHaul) long haul", bundle: .main) : nil,
              value: Double(stats.flights))
     }
 
-    private var distanceStat: some View {
+    private func distanceStat(caption: Bool) -> some View {
         stat("Distance", TravelFacts.distance(stats.distanceKm, units.distance), big: true,
-             caption: stats.distanceKm > 0 ? TravelFacts.aroundTheWorld(stats.distanceKm) : nil,
+             caption: caption && stats.distanceKm > 0 ? TravelFacts.aroundTheWorld(stats.distanceKm) : nil,
              value: Double(stats.distanceKm))
     }
 
@@ -126,23 +114,12 @@ struct PassportCard: View {
 
 /// The red card: time lost to delays and how late the delayed flights were. The whole card opens the
 /// delay stats page.
-/// One line at standard sizes; wraps at accessibility sizes instead of "ALL-TIME SOMA F...".
-private struct PassportTitleWrap: ViewModifier {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    func body(content: Content) -> some View {
-        content
-            .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
-            .minimumScaleFactor(0.8)
-            .fixedSize(horizontal: false, vertical: typeSize.isAccessibilitySize)
-    }
-}
-
 struct DelaysCard: View {
     /// The Delay Report's figures, so the card and the report page agree (any minute after schedule is late).
     var report: DelayReport
     var onOpen: () -> Void = {}
 
-    static let soft = Color(red: 1.0, green: 0.70, blue: 0.68)
+    static let soft = Color(red: 1.0, green: 0.84, blue: 0.82)
 
     var body: some View {
         let lost = TravelFacts.delayLost(.seconds(Int64(report.lostMinutes) * 60))
@@ -481,7 +458,10 @@ struct HorizontalStrip<Content: View>: View {
 
     var body: some View {
         if scrolls {
+            // The page's bottom margin (`PillFadeMask`) reaches every scroll view inside it; a strip that
+            // took it stood 44 pt taller than its chips.
             ScrollView(.horizontal) { content }.scrollIndicators(.hidden)
+                .contentMargins(.vertical, 0, for: .scrollContent)
         } else {
             // A 1 pt frame keeps the strip from widening its parent; the chips overflow to the right.
             content.fixedSize()

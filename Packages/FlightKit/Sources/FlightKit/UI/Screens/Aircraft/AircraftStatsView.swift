@@ -110,8 +110,10 @@ struct AircraftTypesSection: View {
     var body: some View {
         PassportSection(title: "Aircraft types") {
             VStack(alignment: .leading, spacing: 0) {
-                UnitNumber(parts: [AircraftStatsCopy.typesTotal(stats.totalTypes)], size: 46, unitSize: 34)
-                    .rollingDigits(Double(stats.totalTypes))
+                SharedTotal {
+                    UnitNumber(parts: [AircraftStatsCopy.typesTotal(stats.totalTypes)], size: 46, unitSize: 34)
+                        .rollingDigits(Double(stats.totalTypes))
+                }
                 Text("Counted by ICAO type, sub-types apart")
                     .scaledFont(16)
                     .foregroundStyle(Theme.secondary)
@@ -201,11 +203,6 @@ private struct ShareSplit: View {
         return t.prefix(1).uppercased() + t.dropFirst()
     }
 
-    /// The first of the largest parts, in the legend's order.
-    static func top(_ parts: [Part]) -> Part? {
-        parts.reduce(nil as Part?) { best, p in p.count > (best?.count ?? 0) ? p : best }
-    }
-
     /// "Class: Economy 22 flights, 67 percent; Business 3 flights, 9 percent".
     static func summary(_ donut: AircraftStatsCopy.Donut, _ parts: [Part]) -> String {
         let rows = parts.filter { $0.count > 0 }.map { "\($0.label) \($0.count), \($0.percent) percent" }
@@ -218,16 +215,6 @@ private struct ShareSplit: View {
         let total = flown.reduce(0) { $0 + $1.count }
         VStack(alignment: .leading, spacing: 12) {
             Text(ui: Self.title(donut)).scaledFont(20, weight: .bold).foregroundStyle(Theme.primary)
-            if let top = Self.top(parts) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("\(top.percent)%").scaledFont(28, weight: .bold).monospacedDigit()
-                        .foregroundStyle(Theme.primary)
-                        .rollingDigits(Double(top.percent))
-                    Text(ui: "in \(top.label)").scaledFont(15).foregroundStyle(Theme.secondary)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
             GeometryReader { g in
                 let gaps = CGFloat(max(flown.count - 1, 0)) * 2
                 HStack(spacing: 2) {
@@ -264,30 +251,30 @@ private struct ShareSplit: View {
 
 // MARK: - Tails
 
+/// The tails after the most flown one, which the page's blueprint already shows.
 struct FrequentTailsSection: View {
     var tails: [TailTally]
     var year: Int?
     @State private var opened: Set<Int> = []
     @Environment(\.reference) private var reference
-    /// Rows shown before "Show more", the lead tail included.
-    static let limit = 4
+    /// Rows shown before "Show more".
+    static let limit = 3
 
     var body: some View {
-        if let first = tails.first {
-            PassportSection(title: "Most frequent tails") {
-                list(first: first, showMore: openBinding($opened, year: year))
+        if tails.count > 1 {
+            PassportSection(title: "Other tails") {
+                list(showMore: openBinding($opened, year: year))
                     .environment(\.colorScheme, .dark)
             }
         }
     }
 
-    private func list(first: TailTally, showMore: Binding<Bool>) -> some View {
+    private func list(showMore: Binding<Bool>) -> some View {
         let rest = Array(tails.dropFirst())
-        let shown = PassportLists.visible(rest, limit: Self.limit - 1, expanded: showMore.wrappedValue)
+        let shown = PassportLists.visible(rest, limit: Self.limit, expanded: showMore.wrappedValue)
         return VStack(alignment: .leading, spacing: 0) {
-            lead(first)
             ForEach(shown, id: \.registration) { row($0) }
-            if PassportLists.showsToggle(count: rest.count, limit: Self.limit - 1, expanded: showMore.wrappedValue) {
+            if PassportLists.showsToggle(count: rest.count, limit: Self.limit, expanded: showMore.wrappedValue) {
                 ShowMoreButton(expanded: showMore, noun: "tails", limit: Self.limit).scaledPadding(.top, 8)
             }
         }
@@ -298,33 +285,6 @@ struct FrequentTailsSection: View {
             if let airline = t.airline { AirlineTailMark(airline: airline, size: 30) }
             CountryFlag(code: AircraftStatsCopy.tailCountry(t, reference: reference), size: 24)
         }
-    }
-
-    private func lead(_ t: TailTally) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(ui: t.registration).scaledFont(40, weight: .bold).foregroundStyle(Theme.primary)
-            Text(AircraftStatsCopy.flights(t.flights)).scaledFont(20).monospacedDigit().foregroundStyle(Theme.secondary)
-                .rollingDigits(Double(t.flights))
-            HStack {
-                Text(AircraftStatsCopy.tailLine(t, reference: reference)).scaledFont(18).foregroundStyle(Theme.secondary)
-                Spacer(minLength: 8)
-                marks(t)
-            }
-            .scaledPadding(.top, 10)
-        }
-        .scaledPadding(.bottom, 18)
-        // Faint, at the bottom right and kept inside the lead block, so it never runs into the section's
-        // title or its Share button.
-        .background(alignment: .bottomTrailing) {
-            BlueprintTail(type: t.icaoType.flatMap(reference.type), registration: t.registration, ink: Theme.secondary,
-                          showsRegistration: false, fitsFin: true)
-                .aspectRatio(2.4, contentMode: .fit)
-                .frame(height: 76)
-                .opacity(0.3)
-                .scaledPadding(.bottom, 50)
-        }
-        .clipped()
-        .accessibilityElement(children: .combine)
     }
 
     private func row(_ t: TailTally) -> some View {

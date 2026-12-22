@@ -61,7 +61,7 @@ struct PassImportSheet: View {
                 Text("Finding the flight").scaledFont(16).foregroundStyle(Theme.secondary)
             }
         case .follow(let flight):
-            Text("You do not follow \(Format.ident(flight.ident)) yet. Follow it to keep this boarding pass with the flight.")
+            Text("Add \(Format.ident(flight.ident)) to keep this pass.")
                 .scaledFont(16)
                 .foregroundStyle(Theme.primary)
                 .fixedSize(horizontal: false, vertical: true)

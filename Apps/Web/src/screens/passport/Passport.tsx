@@ -101,7 +101,7 @@ export function Passport() {
               type="button"
               aria-pressed={selected === y}
               onClick={() => setYear(y)}
-              className={`shrink-0 rounded-full px-4 py-2 text-[15px] font-semibold ${
+              className={`min-h-11 shrink-0 rounded-full px-4 py-2 text-[15px] font-semibold ${
                 selected === y ? "bg-[var(--sf-primary)] text-[var(--sf-background)]" : "bg-[var(--sf-pill)] text-[var(--sf-primary)]"
               }`}
             >
@@ -113,7 +113,7 @@ export function Passport() {
       <div className="px-4 pb-8">
         {q.error && (
           <div className="pb-3">
-            <ErrorBanner message={errorCopy(errorCode(q.error))} onRetry={() => void q.refetch()} />
+            <ErrorBanner message={errorCopy(errorCode(q.error), all.length > 0)} onRetry={() => void q.refetch()} />
           </div>
         )}
         {deleteFailed && (
@@ -171,6 +171,8 @@ export function Passport() {
       )}
       {confirming && (
         <ConfirmDelete
+          flight={confirming}
+          zone={confirming.originTz ?? airports(confirming.originIcao)?.tz}
           onCancel={() => setConfirming(null)}
           onConfirm={() => {
             const id = confirming.id;
@@ -188,7 +190,7 @@ function Pill({ onClick, children }: { onClick: () => void; children: string }) 
     <button
       type="button"
       onClick={onClick}
-      className="rounded-full bg-[var(--sf-pill)] px-3.5 py-1.5 text-[14px] font-semibold text-[var(--sf-primary)]"
+      className="min-h-11 rounded-full bg-[var(--sf-pill)] px-3.5 py-1.5 text-[14px] font-semibold text-[var(--sf-primary)]"
     >
       {children}
     </button>
@@ -217,13 +219,14 @@ function PassportCard({
     figures === "failed" ? "-" : figures ? f(figures) : "...";
   return (
     <section
-      aria-label="Passport"
+      aria-label={`Passport, ${year ?? "All-Time"}`}
       className="rounded-[20px] bg-gradient-to-br from-[#1b2150] to-[#0d1030] p-5 text-white"
     >
-      <h2 className="text-[20px] font-medium tracking-wide uppercase">{year ?? "All-Time"} Soma Flight Passport</h2>
-      <div className="grid grid-cols-2 gap-x-3.5 gap-y-4 pt-5">
+      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3.5 gap-y-4">
+        <div className="col-span-2 whitespace-nowrap">
+          <Figure label="Distance" value={v((x) => distanceText(x.stats.distanceKm, unit))} />
+        </div>
         <Figure label="Flights" value={v((x) => String(x.stats.flights))} />
-        <Figure label="Distance" value={v((x) => distanceText(x.stats.distanceKm, unit))} />
         <Figure label="Flight time" value={v((x) => duration(x.stats.flightMinutes))} />
         <Figure label="Airports" value={v((x) => String(x.stats.airports))} />
         <Figure label="Countries" value={v((x) => String(x.countries))} />
@@ -232,34 +235,36 @@ function PassportCard({
   );
 }
 
+function flightDate(f: PastFlight, zone?: string | null) {
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: zone ?? "UTC",
+    }).format(f.date);
+  } catch {
+    return f.date.toISOString().slice(0, 10);
+  }
+}
+
 function PastRow({ f, airport, onDelete }: { f: PastFlight; airport: ReturnType<typeof useAirports>; onDelete: () => void }) {
   const unit = useUnits().distance;
   const o = airport(f.originIcao);
   const d = airport(f.destinationIcao);
   const name = f.ident || "Private flight";
-  const day = (() => {
-    try {
-      return new Intl.DateTimeFormat("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        timeZone: f.originTz ?? o?.tz ?? "UTC",
-      }).format(f.date);
-    } catch {
-      return f.date.toISOString().slice(0, 10);
-    }
-  })();
+  const day = flightDate(f, f.originTz ?? o?.tz);
   return (
     <li data-ident={f.ident} className="flex items-center gap-3 border-b border-[var(--sf-separator)] px-4 py-3 last:border-b-0">
       <div className="min-w-0 flex-1">
         <p className="text-[17px] font-semibold text-[var(--sf-primary)]">
           {o?.iata ?? f.originIcao} to {d?.iata ?? f.destinationIcao}
         </p>
-        <p className="truncate text-[14px] text-[var(--sf-secondary)]">
+        <p className="break-words text-[14px] text-[var(--sf-secondary)]">
           {name}
           {" · "}
           {day}
-          {f.distanceKm > 0 ? ` · ${distanceText(f.distanceKm, unit)}` : ""}
+          {f.distanceKm > 0 && <span className="inline-block whitespace-nowrap"> · {distanceText(f.distanceKm, unit)}</span>}
           {f.status !== "completed" ? ` · ${f.status === "canceled" ? "Canceled" : "Diverted"}` : ""}
         </p>
       </div>
@@ -267,7 +272,7 @@ function PastRow({ f, airport, onDelete }: { f: PastFlight; airport: ReturnType<
         type="button"
         aria-label={`Delete ${name} ${f.originIcao} to ${f.destinationIcao}`}
         onClick={onDelete}
-        className="shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold text-[var(--sf-very-late)]"
+        className="min-h-11 shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold text-[var(--sf-very-late-text)]"
       >
         Delete
       </button>
@@ -276,7 +281,7 @@ function PastRow({ f, airport, onDelete }: { f: PastFlight; airport: ReturnType<
 }
 
 /** The app's confirmation: "Delete this flight from your history?" with Delete Flight and Cancel. */
-function ConfirmDelete({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) {
+function ConfirmDelete({ flight, zone, onCancel, onConfirm }: { flight: PastFlight; zone?: string | null; onCancel: () => void; onConfirm: () => void }) {
   return (
     <Dialog
       role="alertdialog"
@@ -285,10 +290,11 @@ function ConfirmDelete({ onCancel, onConfirm }: { onCancel: () => void; onConfir
       className="w-full max-w-[340px] rounded-[20px] bg-[var(--sf-card)] p-5 text-center"
     >
       <p className="text-[17px] font-semibold text-[var(--sf-primary)]">Delete this flight from your history?</p>
+      <p className="mt-2">{flight.ident || "Private flight"} · {flight.originIcao} → {flight.destinationIcao} · {flightDate(flight, zone)}</p>
       <button
         type="button"
         onClick={onConfirm}
-        className="mt-4 h-11 w-full rounded-full bg-[var(--sf-very-late)] text-[17px] font-semibold text-white"
+        className="mt-4 h-11 w-full rounded-full bg-[var(--sf-danger-fill)] text-[17px] font-semibold text-white"
       >
         Delete Flight
       </button>
@@ -312,6 +318,7 @@ function EmptyPassport({ onAdd }: { onAdd: () => void }) {
       </div>
       <h2 className="text-[20px] font-semibold text-[var(--sf-primary)]">Your passport starts here</h2>
       <p className="text-[15px] text-[var(--sf-secondary)]">Past flights you add or import collect stamps here.</p>
+      <p className="mt-2 text-sm text-[var(--sf-secondary)]">To import a CSV, open Passport in the iPhone or Mac app.</p>
       <div className="pt-4">
         <Pill onClick={onAdd}>Add Past Flight</Pill>
       </div>

@@ -181,9 +181,11 @@ import Testing
         let sender = WatchSnapshotSender(transport: t, lookup: { _ in nil }, twelveHour: { true }, now: { self.now })
         let a = flight("AF84")
         let p = pass(for: a.id)
-        sender.passes = { id in id == a.id ? p : nil }
+        var reads = 0
+        sender.passes = { id in reads += 1; return id == a.id ? p : nil }
         await sender.update([a])
         #expect(t.sent.isEmpty)
+        #expect(reads == 0) // no watch: no pass read, no barcode drawn
         #expect(sender.lastSent == nil)
         // A watch paired: the next change goes.
         t.canSend = true

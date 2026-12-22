@@ -5,7 +5,7 @@ import { clock, destinationCode, originCode } from "@/ui/format";
 import { estimate, estimateDetail } from "./facts";
 
 /** The browser's connection, kept current. */
-function useOnline(): boolean {
+export function useOnline(): boolean {
   const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
   useEffect(() => {
     const up = () => setOnline(true);
@@ -46,8 +46,7 @@ export function Progress({ flight, now }: { flight: Flight; now: Date }) {
     >
       <div className="flex items-center gap-2" aria-hidden>
         <span
-          className="flex items-center gap-[5px] rounded-full px-2 py-[3px] text-[13px] font-semibold text-[var(--sf-late)]"
-          style={{ background: "color-mix(in srgb, var(--sf-late) 16%, transparent)" }}
+          className="flex items-center gap-[5px] rounded-full bg-[var(--sf-card)] px-2 py-[3px] text-[13px] font-semibold text-[var(--sf-late-text)]"
         >
           <Icon size={12} strokeWidth={2.6} />
           {e.reason === "offline" ? "Estimated, offline" : "Estimated, no live update"}

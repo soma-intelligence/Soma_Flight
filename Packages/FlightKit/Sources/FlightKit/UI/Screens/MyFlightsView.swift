@@ -1,5 +1,6 @@
 import SwiftUI
 import TipKit
+import FlightImportKit
 
 /// The home sheet: followed flights as rows, in the air first, then the ones still to come,
 /// then the finished, canceled and diverted ones until they are removed. Offline it shows the
@@ -26,6 +27,8 @@ public struct MyFlightsView: View {
     @Environment(\.requestSignIn) private var requestSignIn
     /// The planned flight whose options are up (I9): a tap, the swipe or the menu asks before removing it.
     @State private var plannedToRemove: UpcomingFlight?
+    @State private var retrying = false
+    @State private var stillOffline = false
 
     /// - Parameters:
     ///   - onSearch: opens the search sheet from the empty state; nil hides the button.
@@ -75,6 +78,9 @@ public struct MyFlightsView: View {
             }
         }
         .background(Theme.background)
+        .onChange(of: isOffline) { _, offline in
+            if !offline { stillOffline = false }
+        }
         .confirmDestructive(item: $plannedToRemove, title: Self.removePlannedTitle,
                             message: { Self.removePlannedMessage($0) }, actionTitle: Self.removePlannedAction) {
             deletePlanned($0)
@@ -117,7 +123,7 @@ public struct MyFlightsView: View {
         .scaledPadding(.bottom, SheetHeader.rootBottom)
     }
 
-    /// The groups in order: in the air, upcoming (followed and planned flights together, by departure),
+    /// The groups in order: changes, in the air, upcoming (followed and planned together, by departure),
     /// then recent. Empty groups are left out, so planned flights alone keep the empty state away. A planned
     /// flight that is also followed (same number, same day at the origin) shows once, as the followed one.
     /// Given `now`, a flight that is over (`LandedFlights.isOver`) is left out, Passport shows it, and so is
@@ -125,15 +131,33 @@ public struct MyFlightsView: View {
     /// from the queue).
     static func groups(live: [Flight], upcoming: [Flight], planned: [UpcomingFlight],
                        lookup: (String) -> Airport?,
-                       reference: ReferenceData = .bundled(), now: Date? = nil) -> [(title: String, rows: [Row])] {
+                       reference: ReferenceData = .bundled(), now: Date? = nil,
+                       previousGates: [Flight.ID: String] = [:]) -> [(title: String, rows: [Row])] {
         let upcoming = now.map { t in upcoming.filter { !LandedFlights.isOver($0, now: t) } } ?? upcoming
-        let all = live + upcoming
+        let keys: Set<String> = planned.isEmpty ? [] : Set((live + upcoming).compactMap {
+            PlannedFlight.followKey($0, reference: reference, airport: lookup)
+        })
+        let earliest = planned.isEmpty ? nil : now.flatMap {
+            Calendar(identifier: .gregorian).date(byAdding: .day, value: -1, to: $0)
+        }.map { LocalDay($0, in: .current) }
         let planned = planned.filter { u in
-            (now.map { ImportFollower.daysAhead(u, now: $0, zone: .current) >= -1 } ?? true)
-                && !all.contains { PlannedFlight.matches(u, $0, reference: reference, airport: lookup) }
+            (earliest.map { u.day >= $0 } ?? true)
+                && !keys.contains(FlightImportPlan.followKey(u.ident, u.day, reference: reference))
         }
         func followed(_ f: Flight) -> Row { Row(id: f.id.uuidString, departure: f.scheduledOut ?? .distantFuture, kind: .followed(f)) }
-        let later = upcoming.filter { $0.status == .scheduled || $0.status == .unknown }.map(followed)
+        var priority = [Flight](), later = [Row](), done = [Row]()
+        for flight in upcoming {
+            switch flight.status {
+            case .canceled:
+                priority.append(flight)
+            case .scheduled, .unknown:
+                if previousGates[flight.id] != nil { priority.append(flight) }
+                else { later.append(followed(flight)) }
+            default:
+                done.append(followed(flight))
+            }
+        }
+        priority.sort { $0.updatedAt > $1.updatedAt }
         let waiting = planned.map { u in
             Row(id: u.id, departure: PlannedFlight.departure(u, origin: u.origin.flatMap(lookup)), kind: .planned(u))
         }
@@ -141,18 +165,25 @@ public struct MyFlightsView: View {
         let merged = (later + waiting).enumerated()
             .sorted { $0.element.departure == $1.element.departure ? $0.offset < $1.offset : $0.element.departure < $1.element.departure }
             .map(\.element)
-        let done = upcoming.filter { $0.status != .scheduled && $0.status != .unknown }.map(followed)
-        return [("In the Air", live.map(followed)), ("Upcoming", merged), ("Recent", done)].filter { !$0.rows.isEmpty }
+        let active = live.contains { $0.status == .departed } ? "In progress" : "In the Air"
+        return [("Needs attention", priority.map(followed)), (active, live.map(followed)),
+                ("Upcoming", merged), ("Recent", done)].filter { !$0.rows.isEmpty }
     }
 
     private func groups(now: Date) -> [(title: String, rows: [Row])] {
         Self.groups(live: store.live, upcoming: store.upcoming, planned: planned, lookup: lookup,
-                    reference: reference, now: now)
+                    reference: reference, now: now, previousGates: store.previousGates)
     }
 
     @ViewBuilder private func content(now: Date) -> some View {
         let groups = self.groups(now: now)
         VStack(alignment: .leading, spacing: 0) {
+            if store.isLoading && !groups.isEmpty && !isOffline {
+                ProgressView()
+                    .controlSize(.small)
+                    .accessibilityLabel("Refreshing flights")
+                    .scaledPadding(.bottom, 10)
+            }
             // Offline is not an error here: the saved list keeps working, so only a small pill says so, with
             // the list's age (R8, E2). With nothing saved the calm banner explains the empty list instead (E8).
             if isOffline {
@@ -163,9 +194,18 @@ public struct MyFlightsView: View {
                     OfflineBanner.Pill(retry: reload, fetchedAt: store.fetchedAt, now: fixedNow)
                         .scaledPadding(.bottom, 14)
                 }
+                if retrying {
+                    ProgressView("Checking connection…").scaledPadding(.bottom, 10)
+                } else if stillOffline {
+                    Text("Still offline")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.secondary)
+                        .scaledPadding(.bottom, 10)
+                }
             } else {
                 if let error = store.error {
-                    ErrorBanner(error: error, hasContent: !groups.isEmpty, retry: reload, signIn: signIn)
+                    ErrorBanner(error: error, hasContent: !groups.isEmpty,
+                                retry: reload, signIn: signIn)
                         .scaledPadding(.bottom, 14)
                 } else if let fetchedAt = store.fetchedAt, !groups.isEmpty, !store.isLiveSynced {
                     // The saved copy while the network answers, or a list past its TTL (E1, E2).
@@ -186,9 +226,22 @@ public struct MyFlightsView: View {
                 SectionFreshness(fetchedAt: store.fetchedAt, ttl: Self.ttl, now: now) { await store.load() }
             }
             if groups.isEmpty {
-                if (!store.hasLoaded && !store.isShowingCache) || (store.error != nil && store.isLoading) {
+                if !isOffline && ((!store.hasLoaded && !store.isShowingCache) || (store.error != nil && store.isLoading)) {
                     // First load with nothing saved, or a retry after a failed one.
-                    LoadingBoard(label: "Loading your flights")
+                    LoadingBoard(label: "Loading your flights", waitingLabel: "Still waiting for flight data…")
+                } else if isOffline {
+                    VStack(spacing: 12) {
+                        EmptyStateIllustration(variant: .climb, size: 200)
+                            .accessibilityHidden(true)
+                        Text("No flights saved on this device")
+                            .font(.headline)
+                        Text("We’ll check again when you reconnect.")
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.secondary)
+                    }
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .scaledPadding(.vertical, 24)
                 } else if store.error == nil {
                     HomeEmptyFlights(onAdd: onSearch, onImport: onImport)
                         .frame(maxWidth: .infinity)
@@ -201,14 +254,13 @@ public struct MyFlightsView: View {
                     .scaledPadding(.bottom, 14)
                 #endif
                 ForEach(groups, id: \.title) { group in
-                    CapsHeader(group.title, trailing: group.rows.count == 1 ? "1 flight" : String(localized: "\(group.rows.count) flights", bundle: .main))
+                    CapsHeader(group.title)
                         .scaledPadding(.top, 6)
                         .scaledPadding(.bottom, 10)
-                    ForEach(group.rows) { row in
-                        switch row.kind {
-                        case .followed(let flight): followedRow(flight, now: now)
-                        case .planned(let flight): plannedRow(flight, now: now)
-                        }
+                    if scrolls && group.rows.count > 12 {
+                        LazyVStack(alignment: .leading, spacing: 0) { rows(group.rows, now: now) }
+                    } else {
+                        rows(group.rows, now: now)
                     }
                     Spacer().frame(height: 0).scaledPadding(.bottom, 14)
                 }
@@ -218,11 +270,25 @@ public struct MyFlightsView: View {
         .scaledPadding(.bottom, 24)
     }
 
+    private func rows(_ rows: [Row], now: Date) -> some View {
+        ForEach(rows) { row in
+            switch row.kind {
+            case .followed(let flight): followedRow(flight, now: now)
+            case .planned(let flight): plannedRow(flight, now: now)
+            }
+        }
+    }
+
     private func followedRow(_ flight: Flight, now: Date) -> some View {
         Button { onSelect(flight) } label: {
-            MyFlightRow(flight: flight, origin: lookup(flight.originIcao),
-                        destination: lookup(flight.destinationIcao), airline: airline(flight), now: now,
-                        estimated: isOffline)
+            if flight.status == .canceled || store.previousGates[flight.id] != nil {
+                FlightChangeRow(flight: flight, previousGate: store.previousGates[flight.id],
+                                origin: lookup(flight.originIcao), destination: lookup(flight.destinationIcao))
+            } else {
+                MyFlightRow(flight: flight, origin: lookup(flight.originIcao),
+                            destination: lookup(flight.destinationIcao), airline: airline(flight), now: now,
+                            estimated: isOffline)
+            }
         }
         .buttonStyle(.plain)
         .swipeToDelete(Self.stopFollowingLabel(flight)) { unfollow(flight) }
@@ -260,7 +326,16 @@ public struct MyFlightsView: View {
     /// What the confirmation's Remove Planned Flight does.
     func deletePlanned(_ flight: UpcomingFlight) { onRemovePlanned(flight.id) }
 
-    private func reload() { Task { await store.load() } }
+    private func reload() {
+        guard !retrying, !store.isLoading else { return }
+        retrying = true
+        stillOffline = false
+        Task {
+            await store.load()
+            stillOffline = isOffline
+            retrying = false
+        }
+    }
 
     /// The banners' Sign In: the sign-in sheet over the home (E3), when the shell gives one.
     private var signIn: (() -> Void)? { requestSignIn.map { open in { open() } } }

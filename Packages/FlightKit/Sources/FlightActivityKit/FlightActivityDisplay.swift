@@ -26,7 +26,7 @@ public struct FlightActivityDisplay: Sendable, Hashable {
         isStale && !state.isFinal ? "Not updated lately. Open Soma Flight for the latest." : nil
     }
 
-    public var isAirborne: Bool { [.departed, .enRoute].contains(state.status) }
+    public var isAirborne: Bool { state.status == .enRoute }
     /// Past the take-off: delays are measured on the arrival, and the island shows the arrival time.
     public var isPastDeparture: Bool { [.departed, .enRoute, .landed, .arrived, .diverted].contains(state.status) }
 
@@ -41,7 +41,7 @@ public struct FlightActivityDisplay: Sendable, Hashable {
     /// The flight card's rule: departure delay before take-off, arrival delay after.
     public var level: DelayLevel {
         let delay: Duration? = switch state.status {
-        case .landed, .arrived, .enRoute: arrivalDelay ?? departureDelay
+        case .landed, .arrived, .departed, .enRoute: arrivalDelay
         default: departureDelay
         }
         return DelayLevel.for(delay: delay, status: state.status)
@@ -54,8 +54,9 @@ public struct FlightActivityDisplay: Sendable, Hashable {
         case .diverted: return "Diverted"
         case .landed: return "Landed"
         case .arrived: return "Arrived"
-        case .departed, .enRoute:
-            if let late = lateMinutes(arrivalDelay ?? departureDelay) { return "In the Air, \(late) Late" }
+        case .departed: return "Left the gate"
+        case .enRoute:
+            if let late = lateMinutes(arrivalDelay) { return "In the Air, \(late) Late" }
             return "In the Air"
         case .scheduled, .unknown:
             if let late = lateMinutes(departureDelay) { return "\(late) Late" }
@@ -110,8 +111,8 @@ public struct FlightActivityDisplay: Sendable, Hashable {
 
     public var ident: String { Self.ident(attributes.ident) }
 
-    public var originZone: TimeZone { attributes.originTimeZone.flatMap(TimeZone.init(identifier:)) ?? .current }
-    public var destinationZone: TimeZone { attributes.destinationTimeZone.flatMap(TimeZone.init(identifier:)) ?? .current }
+    public var originZone: TimeZone { attributes.originTimeZone.flatMap(TimeZone.init(identifier:)) ?? .gmt }
+    public var destinationZone: TimeZone { attributes.destinationTimeZone.flatMap(TimeZone.init(identifier:)) ?? .gmt }
 
     /// "18:25", or "6:25 PM" with `twelveHour`, local time at the airport. English only, like the rest of
     /// v1: AM and PM are not localized.
@@ -125,8 +126,12 @@ public struct FlightActivityDisplay: Sendable, Hashable {
         return String(format: "%d:%02d %@", h % 12 == 0 ? 12 : h % 12, m, h < 12 ? "AM" : "PM")
     }
 
-    public var departureTime: String { Self.clock(state.estimatedOut, originZone, twelveHour: twelveHour) }
-    public var arrivalTime: String { Self.clock(state.estimatedIn, destinationZone, twelveHour: twelveHour) }
+    private func airportTime(_ date: Date?, _ zone: String?) -> String {
+        let tz = zone.flatMap(TimeZone.init(identifier:))
+        return Self.clock(date, tz ?? .gmt, twelveHour: twelveHour) + (tz == nil && date != nil ? " UTC" : "")
+    }
+    public var departureTime: String { airportTime(state.estimatedOut, attributes.originTimeZone) }
+    public var arrivalTime: String { airportTime(state.estimatedIn, attributes.destinationTimeZone) }
     /// The schedule, when the best time moved off it by a minute or more (shown struck through).
     public var scheduledDeparture: String? { moved(attributes.scheduledOut, state.estimatedOut, originZone) }
     public var scheduledArrival: String? { moved(attributes.scheduledIn, state.estimatedIn, destinationZone) }

@@ -98,6 +98,7 @@ public struct AirportsListView: View {
     @ViewBuilder private var controls: some View {
         if scrolls {
             ScrollView(.horizontal, showsIndicators: false) { pills }
+                .contentMargins(.vertical, 0, for: .scrollContent) // not the page's bottom margin (`PillFadeMask`)
         } else {
             Color.clear.frame(height: 34).overlay(alignment: .leading) { pills.fixedSize() }.clipped()
         }

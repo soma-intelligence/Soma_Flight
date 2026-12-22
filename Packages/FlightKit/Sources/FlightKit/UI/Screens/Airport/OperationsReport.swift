@@ -373,7 +373,7 @@ struct BriefChip: View {
 }
 
 /// The airport sheet's way into the report, as a flat card row (R6): an accent icon tile, "Operations report",
-/// the weather verdict in one line (amber when it slows flights) and a chevron.
+/// the weather in one amber line when it slows flights, and a chevron.
 /// Penpot: Card/Operations report
 struct OperationsReportRow: View {
     var impact: WeatherImpact?
@@ -393,10 +393,13 @@ struct OperationsReportRow: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Operations report").themeFont(.body).foregroundStyle(Theme.primary)
-                        Text(ui: impact.map { $0.reason } ?? "Delays and weather, decoded")
-                            .themeFont(.sectionSubtitle)
-                            .foregroundStyle(impact?.slows == true ? Theme.late : Theme.secondary)
-                            .lineLimit(2)
+                        // Only weather that slows flights is worth a line.
+                        if let impact, impact.slows {
+                            Text(ui: impact.reason)
+                                .themeFont(.sectionSubtitle)
+                                .foregroundStyle(Theme.lateText)
+                                .lineLimit(2)
+                        }
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")

@@ -198,17 +198,16 @@ import Testing
     @Test func rowStatusSaysWhereTheFlightIs() {
         var f = PreviewData.enRoute
         f.status = .enRoute
-        #expect(FriendFacts.status(f, now: PreviewData.now).text.hasPrefix("In the air"))
-        f.status = .canceled
-        #expect(FriendFacts.status(f, now: PreviewData.now).text == "Canceled")
+        f.scheduledIn = nil; f.estimatedIn = nil; f.actualIn = nil
+        #expect(FriendFacts.when(f, now: PreviewData.now).text.hasPrefix("In the air"))
         var s = PreviewData.enRoute
         s.status = .scheduled
         s.scheduledOut = PreviewData.now.addingTimeInterval(5 * 3600)
         s.estimatedOut = s.scheduledOut!.addingTimeInterval(25 * 60)
         s.actualOut = nil; s.actualOff = nil
-        #expect(FriendFacts.status(s, now: PreviewData.now).text == "Leaves in 5 h · 25 min late")
+        #expect(FriendFacts.when(s, now: PreviewData.now).text == "Departs in 5h · 25m late")
         s.estimatedOut = s.scheduledOut!.addingTimeInterval(90 * 60)
-        #expect(FriendFacts.lateText(s) == "1 h 30 min late")
+        #expect(FriendFacts.lateText(s) == "1h 30m late")
     }
 
     // MARK: Tab redesign
@@ -219,7 +218,7 @@ import Testing
         #expect(groups.map(\.section) == [.inTheAir, .upcoming])
         #expect(groups[0].friends.map(\.id) == [FakeFriendsService.maya])
         #expect(groups[1].friends.map(\.id) == [FakeFriendsService.theo])
-        #expect(FriendsStore.Section.allCases.map(\.title) == ["In the Air", "Upcoming", "No Upcoming Flights"])
+        #expect(FriendsStore.Section.allCases.map(\.title) == ["In progress", "Upcoming", "No Upcoming Flights"])
     }
 
     @Test func sectionsSortByTimeThenNameAndDropLandedFlights() async {
@@ -264,14 +263,20 @@ import Testing
 
         f.status = .scheduled
         f.scheduledOut = PreviewData.now.addingTimeInterval(3 * 3600); f.estimatedOut = nil; f.actualOut = nil
-        #expect(FriendFacts.when(f, now: PreviewData.now).text == "departs in 3h")
+        #expect(FriendFacts.when(f, now: PreviewData.now).text == "Departs in 3h")
         f.estimatedOut = f.scheduledOut!.addingTimeInterval(25 * 60)
-        #expect(FriendFacts.when(f, now: PreviewData.now).text == "departs in 3h · 25 min late")
+        #expect(FriendFacts.when(f, now: PreviewData.now).text == "Departs in 3h · 25m late")
         f.status = .enRoute
         f.actualIn = nil; f.estimatedIn = PreviewData.now.addingTimeInterval(80 * 60)
-        #expect(FriendFacts.when(f, now: PreviewData.now).text == "in the air · lands in 1h 20m")
+        f.scheduledIn = f.estimatedIn!.addingTimeInterval(-11 * 60)
+        let sfo = DetailPart1Tests.sfo
+        let time = Format.airportClock(f.estimatedIn!, sfo, .h24)
+        #expect(FriendFacts.when(f, now: PreviewData.now, destination: sfo).text == "Arrives \(time) · 11m late")
+        // Only the schedule is known: the row says so.
+        f.estimatedIn = nil
+        #expect(FriendFacts.when(f, now: PreviewData.now, destination: sfo).text.hasPrefix("Scheduled arrival "))
         f.status = .canceled
-        #expect(FriendFacts.when(f, now: PreviewData.now).text == "canceled")
+        #expect(FriendFacts.when(f, now: PreviewData.now).text == "Canceled")
     }
 
     @Test func spansStayShort() {

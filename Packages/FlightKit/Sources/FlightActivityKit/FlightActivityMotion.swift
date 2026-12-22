@@ -113,7 +113,7 @@ public struct ActivityPhaseGlyph: View {
         switch display.phase {
         case .scheduled: ActivityPalette.route
         case .boarding: ActivityPalette.gate
-        case .airborne: ActivityPalette.plane
+        case .taxiing, .airborne: ActivityPalette.plane
         case .landed: ActivityPalette.onTime
         case .canceled: ActivityPalette.secondary
         case .diverted: ActivityPalette.diverted

@@ -122,12 +122,12 @@ public enum Theme {
     /// Line art and lettering on the blueprint.
     public static let blueprintInk = Color(red: 0xF4 / 255, green: 0xF8 / 255, blue: 0xFC / 255)
     /// The light blue Aircraft Stats page, top to bottom: lavender under the year chips, sky blue, then into
-    /// the blueprint's blue where the panels start.
-    public static let aircraftPage = Gradient(colors: [
-        Color(red: 0xC9 / 255, green: 0xD4 / 255, blue: 0xF6 / 255),
-        Color(red: 0xA6 / 255, green: 0xCA / 255, blue: 0xF1 / 255),
-        Color(red: 0x55 / 255, green: 0x90 / 255, blue: 0xCF / 255),
-        blueprint,
+    /// the blueprint's blue where the panels start. It stays light under the ranking, whose dark ink needs it.
+    public static let aircraftPage = Gradient(stops: [
+        .init(color: Color(red: 0xC9 / 255, green: 0xD4 / 255, blue: 0xF6 / 255), location: 0),
+        .init(color: Color(red: 0xA6 / 255, green: 0xCA / 255, blue: 0xF1 / 255), location: 0.45),
+        .init(color: Color(red: 0x55 / 255, green: 0x90 / 255, blue: 0xCF / 255), location: 0.95),
+        .init(color: blueprint, location: 1),
     ])
 
     // MARK: Type

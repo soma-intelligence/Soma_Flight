@@ -121,7 +121,8 @@ enum WatchTone {
         switch tone {
         case .neutral: ActivityPalette.primary
         case .onTime: ActivityPalette.onTime
-        case .late: ActivityPalette.veryLate
+        case .late: ActivityPalette.late
+        case .veryLate: ActivityPalette.veryLate
         }
     }
 

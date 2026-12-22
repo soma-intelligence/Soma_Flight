@@ -48,7 +48,7 @@ extension Flight {
     /// The level that colours this flight: departure delay before take-off, arrival delay after.
     var level: DelayLevel {
         let delay: Duration? = switch status {
-        case .landed, .arrived, .enRoute: arrivalDelay ?? departureDelay
+        case .landed, .arrived, .departed, .enRoute: arrivalDelay
         default: departureDelay
         }
         return DelayLevel.for(delay: delay, status: status)

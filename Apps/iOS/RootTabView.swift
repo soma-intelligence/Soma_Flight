@@ -103,6 +103,8 @@ struct RootTabView: View {
         .task {
             await home.start()
             #if DEBUG
+            // Taken off screen by the launch gate meanwhile: the home that came back applies them.
+            guard !Task.isCancelled else { return }
             home.applyLaunchArguments()
             // Screenshot runs: `-sheet settings` or `-sheet search` opens that sheet over the home.
             switch UserDefaults.standard.string(forKey: "sheet") {
@@ -344,6 +346,15 @@ struct RootTabView: View {
         } toast: {
             ToastSlot(home: home)
         }
+        #if DEBUG
+        .overlay(alignment: .topTrailing) {
+            if env.flights is FakeFlightService, ProcessInfo.processInfo.arguments.contains("-qualityLab") {
+                FlightQualityMenu(home: home)
+                    .padding(.top, 19)
+                    .padding(.trailing, home.tab == .friends ? 120 : 68)
+            }
+        }
+        #endif
     }
 
     /// The selected tab tapped again (I10): the open cards close first; with none open, the list scrolls to

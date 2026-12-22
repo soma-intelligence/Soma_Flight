@@ -143,7 +143,7 @@ struct PhoneNumberTests {
     func syncLine() {
         #expect(TravelDocumentsCopy.syncLine(.synced) == TravelDocumentsCopy.syncOn)
         #expect(TravelDocumentsCopy.syncLine(.pending) == "Not synced yet")
-        #expect(TravelDocumentsCopy.syncLine(.failed).hasPrefix("Not synced yet"))
+        #expect(TravelDocumentsCopy.syncLine(.failed) == "Not synced")
         #expect(TravelDocumentsCopy.syncLine(.off) == TravelDocumentsCopy.syncOff)
     }
 }

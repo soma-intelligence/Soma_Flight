@@ -37,6 +37,7 @@ struct RefinedSnapshotTests {
             .background(Theme.background)
             .dynamicTypeSize(size)
             .environment(\.colorScheme, dark ? .dark : .light)
+            .environment(\.displayScale, 2)
             .environment(\.locale, Locale(identifier: "en_US"))
             .environment(\.timeZone, TimeZone(identifier: "UTC")!)
             .environment(\.units, Units(distance: .km, clock: .h24))
@@ -44,9 +45,8 @@ struct RefinedSnapshotTests {
         let host = NSHostingView(rootView: root)
         let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         host.appearance = appearance
-        // A window gives the view its backing scale and appearance, as on screen.
-        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: Self.width, height: 100),
-                              styleMask: [.borderless], backing: .buffered, defer: false)
+        let window = ReferenceWindow(contentRect: CGRect(x: 0, y: 0, width: Self.width, height: 100),
+                                     styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = appearance
         window.contentView = host
         let fitting = host.fittingSize
@@ -59,6 +59,10 @@ struct RefinedSnapshotTests {
                        named: "\(name)-\(size)-\(look.rawValue)",
                        fileID: fileID, file: file, testName: testName, line: line, column: column)
         window.contentView = nil
+    }
+
+    private final class ReferenceWindow: NSWindow {
+        override var backingScaleFactor: CGFloat { 2 }
     }
 
     // MARK: Every specimen, light and dark

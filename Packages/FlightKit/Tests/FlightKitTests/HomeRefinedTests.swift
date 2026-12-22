@@ -19,10 +19,9 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
 
     @Test func inAirRowHasProgressAndLateStatus() {
         let s = MyFlightRow.status(Self.af84, now: Self.now, origin: nil, destination: nil, clock: .h24, estimated: false)
-        #expect(s.text.hasPrefix("Departed 16m late"))
-        #expect(s.text.contains("lands"))
+        #expect(s.text == "11m late")
         #expect(s.progress != nil)
-        #expect(s.level == .late)
+        #expect(s.level == .onTime)
     }
 
     @Test func offlineLandingSaysEstimated() {
@@ -41,7 +40,7 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
         #expect(FlightRowEnd.struck(time: f.scheduledOut, scheduled: f.scheduledOut) == nil)
         #expect(FlightRowEnd.struck(time: f.scheduledOut!.addingTimeInterval(30), scheduled: f.scheduledOut) == nil)
         let s = MyFlightRow.status(f, now: Self.now, origin: nil, destination: nil, clock: .h24, estimated: false)
-        #expect(MyFlightRow.timeTone(f, time: f.actualOut, scheduled: f.scheduledOut, status: s) == s.tone)
+        #expect(MyFlightRow.timeTone(f, time: f.actualOut, scheduled: f.scheduledOut, status: s) == s.textTone)
         #expect(MyFlightRow.timeTone(f, time: f.scheduledOut, scheduled: f.scheduledOut, status: s) == nil)
         var canceled = f
         canceled.status = .canceled

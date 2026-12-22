@@ -601,7 +601,7 @@ private struct ProOwnedCard: View {
                 .foregroundStyle(Theme.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Follow as many flights as you like. Thank you for supporting Soma Flight.")
+            Text("Follow as many flights as you like.")
                 .themeFont(.label)
                 .foregroundStyle(Theme.secondary)
                 .multilineTextAlignment(.center)

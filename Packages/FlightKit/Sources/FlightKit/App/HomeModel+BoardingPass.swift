@@ -98,7 +98,7 @@ extension HomeModel {
         do {
             try await env.flights.follow(flight.id, notify: true)
         } catch {
-            passImport?.state = error == .planLimit ? .planLimit(flight) : .failed(error.message)
+            passImport?.state = error == .planLimit ? .planLimit(flight) : .failed(error.message(hasContent: false))
             return
         }
         let kept = await keep(pass, walletFile: pending.walletFile, on: flight)
@@ -130,7 +130,7 @@ extension HomeModel {
 
 /// The import sheet's wording.
 enum PassImportFacts {
-    static let storeFailed = "Soma Flight could not keep this boarding pass on your phone. Try again."
+    static let storeFailed = "Not saved. Try again."
     static let unreadable = "This file is not a boarding pass Soma Flight can read."
     static func notFound(_ pass: BoardingPass) -> String {
         "We could not find \(BoardingPassMatch.summary(pass)). Check the flight is still scheduled, then try again."

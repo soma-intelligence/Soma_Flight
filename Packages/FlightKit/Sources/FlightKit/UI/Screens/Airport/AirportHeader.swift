@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The airport sheet's Detail header (R5): the code in a grey square, "SFO · KSFO · 22:28 PST" in small caps,
-/// the airport's name as the 20 pt title, the alert bell and the 44 pt glass close button. Under it, the flag
-/// with the city and country, lined up with the title.
+/// The airport sheet's Detail header (R5): the code in a grey square, its local time in small caps, the
+/// airport's name as the 20 pt title, the alert bell and the 44 pt glass close button. Under it, the flag with
+/// the city and country, lined up with the title, unless the name already says the city.
 struct AirportHeader: View {
     @Environment(\.units) private var units
     var airport: Airport?
@@ -16,9 +16,17 @@ struct AirportHeader: View {
     var onClose: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// "SFO · KSFO · 22:28 PST": the codes and the local time.
-    static func overline(_ airport: Airport?, code: String, time: String?) -> String {
-        [airport?.iata, airport?.id ?? code, time].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+    /// "22:28 PST": the local time (the mark beside it holds the code); the code until the airport loads.
+    static func overline(_ airport: Airport?, code: String, time: String?) -> String { time ?? airport?.id ?? code }
+
+    /// "San Francisco Intl.": short enough to stay whole beside the buttons.
+    static func title(_ airport: Airport?, code: String) -> String {
+        airport.map { DetailFacts.shortName($0.name) } ?? code
+    }
+
+    /// The city line shows only when the name does not say the city ("John F. Kennedy", not "San Francisco Intl.").
+    static func showsPlace(_ airport: Airport) -> Bool {
+        !airport.name.localizedCaseInsensitiveContains(airport.city)
     }
 
     var body: some View {
@@ -26,12 +34,12 @@ struct AirportHeader: View {
         VStack(alignment: .leading, spacing: 0) {
             if typeSize.isAccessibilitySize {
                 // A12: the name wraps at accessibility sizes instead of "San Fran...".
-                WrappingDetailHeader(overline: overline, title: airport?.name ?? code, actions: actions,
+                WrappingDetailHeader(overline: overline, title: Self.title(airport, code: code), actions: actions,
                                      onClose: onClose) { mark }
                 place
                     .scaledPadding(.horizontal, Theme.gutter)
             } else {
-                SheetHeader.detail(overline: overline, title: airport?.name ?? code, onClose: onClose) {
+                SheetHeader.detail(overline: overline, title: Self.title(airport, code: code), onClose: onClose) {
                     mark
                 } actions: {
                     if let actions { actions }
@@ -63,7 +71,7 @@ struct AirportHeader: View {
                 .scaledFont(13, weight: .medium, design: .monospaced)
                 .foregroundStyle(Theme.secondary.opacity(0.6))
                 .lineLimit(1)
-        } else if let airport {
+        } else if let airport, Self.showsPlace(airport) {
             HStack(spacing: 5) {
                 Text(AirportFacts.flag(airport.country)).scaledFont(13)
                 Text("\(airport.city), \(AirportFacts.countryName(airport.country))")
@@ -124,16 +132,11 @@ enum AirportSeverityFacts {
         return out
     }
 
-    /// "5 causes · updated 22:28", "1 cause".
-    static func subline(causes: Int, updated: String?) -> String {
-        let count = causes == 1 ? Format.words("1 cause") : Format.words("\(causes) causes")
-        return updated.map { Format.words("\(count) · updated \($0)") } ?? count
-    }
 }
 
 /// The airport's delay summary on a bad day (R7): a white card with a severity bar on its leading edge and the
-/// headline in the same colour ("Delays are building"), then one row per cause, each with its own dot and
-/// level word (Major, Moderate, Calm) before its detail. Pink fill is kept for the closed airport only.
+/// headline in the same colour ("Delays are building"), then one row per cause, each with its own dot before
+/// its detail; the level word (Major, Calm) shows only where it differs from the card's, VoiceOver reads it always. Pink fill is kept for the closed airport only.
 /// Penpot: Card/Severity
 struct IssuesCard: View {
     var severity: Severity
@@ -153,6 +156,15 @@ struct IssuesCard: View {
         }
     }
 
+    /// The words' colour: the text tones, which reach 4.5:1 on the card.
+    static func textTone(_ s: Severity) -> Color {
+        switch s {
+        case .major: Theme.veryLateText
+        case .moderate: Theme.lateText
+        case .normal: Theme.onTimeText
+        }
+    }
+
     var body: some View {
         let title = FAAFacts.issuesTitle(severity, programs: programs)
         let causes = AirportSeverityFacts.causes(departures: departures, arrivals: arrivals, weather: weather,
@@ -163,10 +175,12 @@ struct IssuesCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(ui: title)
                         .scaledFont(19, weight: .semibold)
-                        .foregroundStyle(tone)
-                    Text(ui: AirportSeverityFacts.subline(causes: causes.count, updated: updated))
-                        .themeFont(.sectionSubtitle)
-                        .foregroundStyle(Theme.secondary)
+                        .foregroundStyle(Self.textTone(severity == .normal ? .moderate : severity))
+                    if let updated {
+                        Text(ui: Format.words("Updated \(updated)"))
+                            .themeFont(.sectionSubtitle)
+                            .foregroundStyle(Theme.secondary)
+                    }
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
@@ -188,11 +202,15 @@ struct IssuesCard: View {
             // Only the level word takes the colour; the detail stays secondary so the card is not a flood.
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 SeverityDot(tone, diameter: 8)
-                let word = Text(ui: AirportSeverityFacts.word(c.level)).foregroundStyle(tone).fontWeight(.semibold)
-                Text("\(word) · \(Text(ui: c.text))")
-                    .themeFont(.sectionSubtitle)
-                    .foregroundStyle(Theme.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                let word = Text(ui: AirportSeverityFacts.word(c.level)).foregroundStyle(Self.textTone(c.level)).fontWeight(.semibold)
+                Group {
+                    if c.level == severity { Text(ui: c.text) } else { Text("\(word) · \(Text(ui: c.text))") }
+                }
+                .themeFont(.sectionSubtitle)
+                .foregroundStyle(Theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(Text(verbatim: UIText.localized(AirportSeverityFacts.word(c.level)) + ", "
+                                         + UIText.localized(c.text)))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

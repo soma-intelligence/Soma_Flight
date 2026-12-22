@@ -32,6 +32,7 @@ export function Shell() {
   const { tab, isCard } = nav;
 
   const [detent, setDetent] = useState<Detent>("medium");
+  const [mapFailed, setMapFailed] = useState(false);
   // A card opening over a collapsed sheet raises it to medium (ShellModel.raiseIfCollapsed).
   const [shownCard, setShownCard] = useState(isCard);
   if (shownCard !== isCard) {
@@ -63,7 +64,7 @@ export function Shell() {
   useLiveMyFlights(myFlights);
   const globeFlights = useMemo(() => (myFlights ?? []).map((x) => x.flight), [myFlights]);
 
-  const sheet = useSheet(detent, setDetent, !wide);
+  const sheet = useSheet(detent, setDetent, !wide, mapFailed);
   const content = <CardStack isCard={isCard} root={<TabRoot>{TAB_SCREENS[tab]()}</TabRoot>} />;
 
   return (
@@ -78,7 +79,7 @@ export function Shell() {
     >
       {/* The globe's place: MapKit, or its dark fallback. */}
       <div data-globe-slot className="absolute inset-0">
-        <Globe flights={globeFlights} />
+        <Globe flights={globeFlights} onFailure={setMapFailed} />
       </div>
       {/* One container in both widths: only its chrome changes, so the tab, the cards and their
           scroll positions survive the window crossing 768 px. */}

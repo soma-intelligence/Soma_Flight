@@ -35,7 +35,7 @@ struct FullPassportView: View {
                         countries: detail.countries.map(\.iso2))
             DashedRule()
                 .scaledPadding(.top, 26)
-            PassportCard(stats: store.stats, year: store.year, units: units).face(row: false, framed: false)
+            PassportCard(stats: store.stats, units: units).face(row: false, framed: false)
             MRZStrip(lines: PassportFacts.mrz(name: name, year: store.year, flights: Int(detail.flights), issued: Date.now))
                 .scaledPadding(.horizontal, 12)
                 .scaledPadding(.bottom, 26)

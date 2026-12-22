@@ -288,10 +288,7 @@ struct AirportSections: View {
             SectionLabel(dep ? "Departure Performance" : "Arrival Performance")
             RefinedCard {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(ui: "Today so far and the hours ahead")
-                        .themeFont(.sectionSubtitle)
-                        .foregroundStyle(Theme.secondary)
-                    freshness(.stats, AirportFacts.boardTTL, top: Theme.Space.xs)
+                    freshness(.stats, AirportFacts.boardTTL)
                     PerformanceSplit(stats: stats)
                         .scaledPadding(.top, Theme.Space.sm)
                     SectionHeader(dep ? "Departure Delay Trend" : "Arrival Delay Trend",
@@ -317,15 +314,11 @@ struct AirportSections: View {
     private var daily: some View {
         let stats = dailyStats
         return section {
-            SectionHeader("Daily Performance", subtitle: "The whole day, flown and planned", large: true)
+            SectionHeader("Daily Performance", large: true)
                 .scaledPadding(.bottom, 14)
             freshness(.stats, AirportFacts.boardTTL, bottom: 12)
-            HStack {
-                PillPicker(options: [(DailyScope.departures, "Departures"), (.arrivals, "Arrivals"), (.totals, "Totals")],
-                           selection: $scope)
-                Spacer()
-                FilterPill(icon: nil, title: "Today", options: [(0, "Today")], selection: .constant(0))
-            }
+            PillPicker(options: [(DailyScope.departures, "Departures"), (.arrivals, "Arrivals"), (.totals, "Totals")],
+                       selection: $scope)
             .scaledPadding(.bottom, 14)
             DailyPerformanceCard(stats: stats, scope: scope, day: now, timeZone: tz)
             Text("Most disrupted routes")

@@ -49,11 +49,17 @@ public final class MyFlightsStore {
     public private(set) var unfollowing: Set<Flight.ID> = []
     /// Flights the user removed that wait out their Undo window (`HomeModel.unfollowWithUndo`): left out of
     /// every list, still followed on the server.
-    public private(set) var hidden: Set<Flight.ID> = []
+    public private(set) var hidden: Set<Flight.ID> = [] {
+        didSet { if oldValue != hidden { rebuildRows() } }
+    }
     /// Asked when a call meets `.unauthorized`: true when the session was renewed and the call is worth
     /// one more try (E3). The home points it at `SessionStore.recoverSession()`.
     @ObservationIgnored public var onUnauthorized: (@MainActor () async -> Bool)?
-    private var all: [Flight.ID: Flight] = [:]
+    private var all: [Flight.ID: Flight] = [:] {
+        didSet { rebuildRows() }
+    }
+    /// Previous confirmed gate for an observed reassignment. A first assignment is not a change.
+    private(set) var previousGates: [Flight.ID: String] = [:]
     @ObservationIgnored private var loadGeneration = 0
     @ObservationIgnored private var unfollowedDuringLoad: Set<Flight.ID> = []
 
@@ -73,15 +79,30 @@ public final class MyFlightsStore {
     deinit { updatesTask?.cancel() }
 
     /// Departed or en route, soonest departure first.
-    public var live: [Flight] { shown.filter { Self.isLive($0) }.sorted(by: Self.byOut) }
+    public private(set) var live: [Flight] = []
     /// Everything else (scheduled, canceled, diverted, landed) by scheduled out. My Flights leaves out the
     /// ones that are over (`LandedFlights.isOver`): Passport shows those.
-    public var upcoming: [Flight] { shown.filter { !Self.isLive($0) }.sorted(by: Self.byOut) }
-    /// Every followed flight, over or not, in no order: what Passport reads its just landed flights from.
-    public var flights: [Flight] { shown }
+    public private(set) var upcoming: [Flight] = []
+    /// Visible flights in display order, including the just landed flights Passport reads.
+    public private(set) var flights: [Flight] = []
 
-    /// Every followed flight but the ones waiting out their Undo window.
-    private var shown: [Flight] { hidden.isEmpty ? Array(all.values) : all.values.filter { !hidden.contains($0.id) } }
+    /// Sort on changes, not on every clock tick, map render or sheet movement.
+    private func rebuildRows() {
+        let visible = all.values.filter { !hidden.contains($0.id) }
+        live = visible.filter(Self.isLive).sorted(by: Self.byOut)
+        upcoming = visible.filter { !Self.isLive($0) }.sorted(by: Self.byOut)
+        flights = live + upcoming
+    }
+
+    private func trackGate(_ flight: Flight) {
+        guard flight.status == .scheduled || flight.status == .unknown,
+              let gate = flight.gateOrigin, !gate.isEmpty else {
+            previousGates[flight.id] = nil
+            return
+        }
+        guard let old = all[flight.id]?.gateOrigin, !old.isEmpty, old != gate else { return }
+        previousGates[flight.id] = old
+    }
 
     /// True when the list has a flight with this id (hidden ones included).
     public func contains(_ id: Flight.ID) -> Bool { all[id] != nil }
@@ -118,7 +139,9 @@ public final class MyFlightsStore {
                 // A flight pushed while the snapshot was in flight may be newer than it.
                 if let cur = all[f.id], cur.updatedAt > f.updatedAt { merged[f.id] = cur } else { merged[f.id] = f }
             }
-            all = merged
+            previousGates = previousGates.filter { merged[$0.key] != nil }
+            for flight in merged.values { trackGate(flight) }
+            if all != merged { all = merged }
             hidden.formIntersection(merged.keys)
             lastUpdated = merged.values.map(\.updatedAt).max()
             fetchedAt = Date.now
@@ -180,7 +203,7 @@ public final class MyFlightsStore {
         updatesTask = Task { [weak self] in
             for await f in stream {
                 guard let self else { return }
-                self.apply(f)
+                await self.apply(f)
             }
             // The stream ended (cancelled by a re-subscribe leaves a newer task in place).
             guard let self, !Task.isCancelled else { return }
@@ -189,14 +212,26 @@ public final class MyFlightsStore {
         }
     }
 
-    private func apply(_ f: Flight) {
+    private func apply(_ f: Flight) async {
         guard let cur = all[f.id], f.updatedAt >= cur.updatedAt else { return }
-        all[f.id] = f
+        let changed = f != cur
+        if changed {
+            trackGate(f)
+            all[f.id] = f
+        }
         lastUpdated = max(lastUpdated ?? f.updatedAt, f.updatedAt)
         fetchedAt = Date.now
         // A pushed update came through the network: whatever the last load met, the device is online (E2).
         if isOffline || error == .offline { isOffline = false; error = nil }
-        onListChange?(Array(all.values))
+        guard changed else { return }
+        let list = Array(all.values)
+        onListChange?(list)
+        // Keep travel decisions across a cold offline launch, without rewriting the entire
+        // list for every position fix. Serialize the writes in the existing update loop.
+        if cur.gateOrigin != f.gateOrigin || cur.gateDestination != f.gateDestination ||
+            cur.status != f.status || cur.estimatedOut != f.estimatedOut || cur.estimatedIn != f.estimatedIn {
+            await cache?.save(flights: list)
+        }
     }
 
     /// Unfollows on the server, then drops the flight. A second call for a flight already on its way does
@@ -214,10 +249,13 @@ public final class MyFlightsStore {
             try await service.unfollow(flight.id)
             unfollowing.remove(flight.id)
             all[flight.id] = nil
+            previousGates[flight.id] = nil
             hidden.remove(flight.id)
             unfollowedDuringLoad.insert(flight.id)
             if actionError?.kind == .unfollow { actionError = nil }
-            onListChange?(Array(all.values))
+            let list = Array(all.values)
+            onListChange?(list)
+            await cache?.save(flights: list)
             return nil
         } catch {
             unfollowing.remove(flight.id)

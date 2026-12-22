@@ -98,6 +98,19 @@ private func normalized(_ code: String) -> String { code.trimmingCharacters(in: 
 // MARK: - FlightService
 
 public actor FakeFlightService: FlightService {
+    #if DEBUG
+    private var scenario = FlightQualityScenario.normal
+    private let staleAt = Date.now.addingTimeInterval(-4 * 3600)
+    func setLabScenario(_ mode: FlightQualityScenario) { scenario = mode }
+
+    private func labCopy(_ flight: Flight) -> Flight {
+        guard scenario == .stale else { return flight }
+        var copy = flight
+        copy.updatedAt = staleAt
+        copy.position = nil
+        return copy
+    }
+    #endif
     public var nextError: APIError?
     private var pool: [Flight.ID: Flight] = [:]
     private var followedIDs: [Flight.ID] = []
@@ -122,7 +135,17 @@ public actor FakeFlightService: FlightService {
     public func setNextError(_ error: APIError?) { nextError = error }
 
     private func check() throws(APIError) {
+        #if DEBUG
+        if let error = scenario.error { throw error }
+        #endif
         if let e = nextError { nextError = nil; throw e }
+    }
+
+    private func checkSave() throws(APIError) {
+        #if DEBUG
+        if let error = scenario.writeError { throw error }
+        #endif
+        try check()
     }
 
     private func matches(_ code: String, icao: String, iata: String?) -> Bool {
@@ -131,6 +154,9 @@ public actor FakeFlightService: FlightService {
     }
 
     public func lookup(_ query: FlightQuery) async throws(APIError) -> [Flight] {
+        #if DEBUG
+        try await scenario.wait()
+        #endif
         try check()
         let all = pool.values.sorted { ($0.scheduledOut ?? .distantFuture) < ($1.scheduledOut ?? .distantFuture) }
         let hits: [Flight]
@@ -151,12 +177,18 @@ public actor FakeFlightService: FlightService {
     }
 
     public func followed() async throws(APIError) -> [Flight] {
+        #if DEBUG
+        try await scenario.wait()
+        #endif
         try check()
+        #if DEBUG
+        if scenario == .stale { return followedIDs.compactMap { pool[$0] }.map(labCopy) }
+        #endif
         return followedIDs.compactMap { pool[$0] }
     }
 
     public func follow(_ id: Flight.ID, notify: Bool) async throws(APIError) {
-        try check()
+        try checkSave()
         guard pool[id] != nil else { throw .notFound }
         if !followedIDs.contains(id) { followedIDs.append(id) }
         self.notify[id] = notify
@@ -168,7 +200,7 @@ public actor FakeFlightService: FlightService {
     }
 
     public func unfollow(_ id: Flight.ID) async throws(APIError) {
-        try check()
+        try checkSave()
         followedIDs.removeAll { $0 == id }
         notify[id] = nil
         details[id] = nil
@@ -180,7 +212,7 @@ public actor FakeFlightService: FlightService {
     }
 
     public func saveFollowDetails(_ id: Flight.ID, _ new: FollowDetails) async throws(APIError) {
-        try check()
+        try checkSave()
         guard followedIDs.contains(id) else { throw .notFound }
         details[id] = new
     }
@@ -191,18 +223,31 @@ public actor FakeFlightService: FlightService {
     /// The stored flight: the seed already carries positions for flights in the air.
     public func refreshPosition(_ id: Flight.ID) async throws(APIError) -> Flight? {
         try check()
+        #if DEBUG
+        if scenario == .stale { return nil }
+        #endif
         positionRequests.append(id)
         return pool[id]
     }
 
     public func flight(_ id: Flight.ID) async throws(APIError) -> Flight {
+        #if DEBUG
+        try await scenario.wait()
+        #endif
         try check()
         guard let f = pool[id] else { throw .notFound }
+        #if DEBUG
+        return labCopy(f)
+        #else
         return f
+        #endif
     }
 
     public func events(_ id: Flight.ID) async throws(APIError) -> [FlightEvent] {
         try check()
+        #if DEBUG
+        if scenario == .partial { throw .providerUnavailable }
+        #endif
         guard let f = pool[id] else { throw .notFound }
         var out: [FlightEvent] = []
         func add(_ kind: FlightEventKind, _ at: Date?, _ payload: [String: String] = [:]) {
@@ -233,6 +278,10 @@ public actor FakeFlightService: FlightService {
 // MARK: - AirportService
 
 public actor FakeAirportService: AirportService {
+    #if DEBUG
+    private var scenario = FlightQualityScenario.normal
+    func setLabScenario(_ mode: FlightQualityScenario) { scenario = mode }
+    #endif
     public var nextError: APIError?
     private let airports: [Airport]
     private let boards: [AirportBoard]
@@ -256,6 +305,9 @@ public actor FakeAirportService: AirportService {
     public func setNextError(_ error: APIError?) { nextError = error }
 
     private func check() throws(APIError) {
+        #if DEBUG
+        if let error = scenario.error { throw error }
+        #endif
         if let e = nextError { nextError = nil; throw e }
     }
 
@@ -266,11 +318,17 @@ public actor FakeAirportService: AirportService {
     }
 
     public func airport(_ code: String) async throws(APIError) -> Airport {
+        #if DEBUG
+        try await scenario.wait()
+        #endif
         try check()
         return try resolve(code)
     }
 
     public func board(_ code: String, _ kind: BoardKind) async throws(APIError) -> AirportBoard {
+        #if DEBUG
+        try await scenario.wait()
+        #endif
         try check()
         let a = try resolve(code)
         guard kind == .departures || kind == .arrivals else { throw .decoding("no board of kind \(kind.rawValue)") }
@@ -279,6 +337,9 @@ public actor FakeAirportService: AirportService {
     }
 
     public func stats(_ code: String) async throws(APIError) -> (fetchedAt: Date, stale: Bool, departures: DelayStats, arrivals: DelayStats) {
+        #if DEBUG
+        try await scenario.wait()
+        #endif
         try check()
         let a = try resolve(code)
         guard let s = stats[a.id] else { throw .notFound }
@@ -286,6 +347,9 @@ public actor FakeAirportService: AirportService {
     }
 
     public func weather(_ code: String) async throws(APIError) -> (fetchedAt: Date, stale: Bool, weather: Weather) {
+        #if DEBUG
+        try await scenario.wait()
+        #endif
         try check()
         let a = try resolve(code)
         guard let w = weathers[a.id] else { throw .notFound }
@@ -364,6 +428,10 @@ public actor FakeAuthService: AuthService {
 // MARK: - HistoryService
 
 public actor FakeHistoryService: HistoryService {
+    #if DEBUG
+    private var scenario = FlightQualityScenario.normal
+    func setLabScenario(_ mode: FlightQualityScenario) { scenario = mode }
+    #endif
     public var nextError: APIError?
     private var past: [PastFlight]
 
@@ -376,10 +444,23 @@ public actor FakeHistoryService: HistoryService {
     public func setNextError(_ error: APIError?) { nextError = error }
 
     private func check() throws(APIError) {
+        #if DEBUG
+        if let error = scenario.error { throw error }
+        #endif
         if let e = nextError { nextError = nil; throw e }
     }
 
+    private func checkSave() throws(APIError) {
+        #if DEBUG
+        if let error = scenario.writeError { throw error }
+        #endif
+        try check()
+    }
+
     public func pastFlights() async throws(APIError) -> [PastFlight] {
+        #if DEBUG
+        try await scenario.wait()
+        #endif
         try check()
         return past
     }
@@ -416,14 +497,14 @@ public actor FakeHistoryService: HistoryService {
     }
 
     public func addAll(_ flights: [PastFlight]) async throws(APIError) -> [PastFlight] {
-        try check()
+        try checkSave()
         let s = flights.map(stored)
         past = (past + s).sorted { $0.date > $1.date }
         return s
     }
 
     public func update(_ flight: PastFlight) async throws(APIError) -> PastFlight {
-        try check()
+        try checkSave()
         guard let i = past.firstIndex(where: { $0.id == flight.id }), past[i].isEditable else { throw .notFound }
         var s = stored(flight)
         s.source = past[i].source
@@ -433,7 +514,7 @@ public actor FakeHistoryService: HistoryService {
     }
 
     public func delete(_ id: PastFlight.ID) async throws(APIError) {
-        try check()
+        try checkSave()
         guard let i = past.firstIndex(where: { $0.id == id }) else { throw .notFound }
         past.remove(at: i)
     }

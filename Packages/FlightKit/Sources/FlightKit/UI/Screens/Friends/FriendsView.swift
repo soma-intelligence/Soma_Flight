@@ -106,10 +106,18 @@ public struct FriendsView: View {
                     .scaledPadding(.bottom, 14)
                     .transition(reduceMotion ? .opacity : .codeReveal)
             }
-            if let error = store.error {
+            // Offline with a saved list is calm, as on My Flights: a pill with the list's age (E2, E12).
+            if store.isOffline, !store.friends.isEmpty {
+                OfflineBanner.Pill(retry: { Task { await store.load() } }, fetchedAt: store.fetchedAt, now: fixedNow)
+                    .scaledPadding(.bottom, 14)
+            } else if let error = store.error {
                 ErrorBanner(error: error, hasContent: !store.friends.isEmpty, retry: { Task { await store.load() } },
                             signIn: requestSignIn)
                     .scaledPadding(.bottom, 12)
+                if !store.friends.isEmpty, let fetchedAt = store.fetchedAt {
+                    StaleBadge(fetchedAt: fetchedAt, ttl: MyFlightsView.ttl, now: fixedNow)
+                        .scaledPadding(.bottom, 12)
+                }
             }
             // A failed action (accept, remove, a switch) with its own Retry, apart from the load (E6).
             FriendActionErrorBanner(store: store)
@@ -140,8 +148,7 @@ public struct FriendsView: View {
                 }
             } else {
                 ForEach(store.sections(), id: \.section) { group in
-                    CapsHeader(group.section.title,
-                               trailing: group.friends.count == 1 ? "1 friend" : "\(group.friends.count) friends")
+                    CapsHeader(group.section.title)
                         .scaledPadding(.top, 6)
                         .scaledPadding(.bottom, 4)
                     ForEach(group.friends) { friend in
@@ -312,12 +319,13 @@ struct FriendActionErrorBanner: View {
 }
 
 /// A friend in the list: their avatar and name, their next flight ("AF 84 · Paris → San Francisco"), then
-/// where it stands ("departs in 3h") in its status colour after a dot of that colour.
+/// where it stands ("Departs in 3h") in its status colour after a dot of that colour.
 struct FriendRow: View {
     var friend: Friend
     var next: Flight?
     var lookup: (String) -> Airport? = { _ in nil }
     var now: Date
+    @Environment(\.units) private var units
 
     var body: some View {
         VStack(spacing: 0) {
@@ -326,15 +334,16 @@ struct FriendRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(ui: friend.name).scaledFont(17, weight: .semibold).foregroundStyle(Theme.primary).lineLimit(1)
                     if let next {
-                        let when = FriendFacts.when(next, now: now)
+                        let when = FriendFacts.when(next, now: now, destination: lookup(next.destinationIcao), clock: units.clock)
                         Text(FriendFacts.route(next, lookup: lookup))
-                            .scaledFont(15).foregroundStyle(Theme.secondary).lineLimit(1)
+                            .scaledFont(15).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 6) {
                             Circle().fill(when.color).frame(width: 7, height: 7)
-                            Text(ui: when.text).scaledFont(15, weight: .medium).foregroundStyle(when.color).lineLimit(1)
+                            Text(ui: when.text).scaledFont(15, weight: .medium).foregroundStyle(when.color)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                    } else {
-                        Text(friend.sharesFlights ? FriendFacts.since(friend.since) : "Not sharing flights with you")
+                    } else if !friend.sharesFlights {
+                        Text("Not sharing flights with you")
                             .scaledFont(15).foregroundStyle(Theme.secondary).lineLimit(1)
                     }
                 }

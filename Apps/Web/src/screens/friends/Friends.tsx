@@ -16,6 +16,7 @@ import {
   type FriendFlight,
 } from "@/data/friends";
 import { useAirports } from "@/ui/airports";
+import { useUnits } from "@/ui/units";
 import { ErrorBanner } from "@/ui/ErrorBanner";
 import { errorCode, errorCopy } from "@/ui/errorCopy";
 import { JetIllustration } from "@/ui/JetIllustration";
@@ -27,7 +28,6 @@ import {
   SECTION_TITLE,
   route,
   sections,
-  since,
   upcomingFlight,
   when,
   type Tone,
@@ -35,9 +35,10 @@ import {
 import { FriendAvatar } from "./FriendAvatar";
 
 const TONE: Record<Tone, string> = {
-  "on-time": "var(--sf-on-time)",
-  "very-late": "var(--sf-very-late)",
-  diverted: "var(--sf-diverted)",
+  "on-time": "var(--sf-on-time-text)",
+  late: "var(--sf-late-text)",
+  "very-late": "var(--sf-very-late-text)",
+  diverted: "var(--sf-diverted-text)",
   secondary: "var(--sf-secondary)",
 };
 
@@ -84,6 +85,7 @@ export function Friends() {
   const nav = useShellNav();
   const now = useNow();
   const airport = useAirports();
+  const twelveHour = useUnits().clock === "h12";
   const me = useQuery({ queryKey: friendsMeKey, queryFn: fetchFriendsMe });
   const friends = useQuery({ queryKey: friendsKey, queryFn: fetchFriends });
   const flights = useQuery({
@@ -94,6 +96,8 @@ export function Friends() {
 
   const list: Friend[] = friends.data ?? [];
   const all: FriendFlight[] = flights.data ?? [];
+  const titles = all.some(({flight}) => flight.status === "departed")
+    ? {...SECTION_TITLE, "in-the-air": "In progress"} : SECTION_TITLE;
   const groups = useMemo(() => sections(list, all), [list, all]);
   const failed = [me, friends, flights].filter((q) => q.error);
   const failure = failed[0]?.error ?? invite.error;
@@ -157,7 +161,7 @@ export function Friends() {
         {failure != null && (
           <div className="pb-[14px]">
             <ErrorBanner
-              message={errorCopy(errorCode(failure))}
+              message={errorCopy(errorCode(failure), failed.length > 0 && friends.data !== undefined)}
               onRetry={failed.length ? () => failed.forEach((q) => void q.refetch()) : undefined}
             />
           </div>
@@ -182,7 +186,7 @@ export function Friends() {
                 type="button"
                 onClick={invite.make}
                 disabled={invite.pending}
-                className="mt-2.5 flex items-center gap-1.5 rounded-full bg-[var(--sf-accent)] px-5 py-[10px] text-[15px] font-semibold text-white disabled:opacity-60"
+                className="mt-2.5 flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--sf-action-fill)] px-5 py-[10px] text-[15px] font-semibold text-white disabled:opacity-60"
               >
                 <Send size={15} strokeWidth={2.4} aria-hidden />
                 Invite a Friend
@@ -191,14 +195,14 @@ export function Friends() {
           )
         ) : (
           groups.map((g) => (
-            <section key={g.id} aria-label={SECTION_TITLE[g.id]} className="pb-[14px]">
+            <section key={g.id} aria-label={titles[g.id]} className="pb-[14px]">
               <h2 className="flex justify-between pt-1.5 pb-1 text-[13px] text-[var(--sf-secondary)] uppercase">
-                <span>{SECTION_TITLE[g.id]}</span>
+                <span>{titles[g.id]}</span>
                 <span>{g.friends.length === 1 ? "1 friend" : `${g.friends.length} friends`}</span>
               </h2>
               {g.friends.map((f) => {
                 const next = upcomingFlight(all, f.id);
-                const w = next ? when(next, now) : null;
+                const w = next ? when(next, now, airport(next.destinationIcao)?.tz, twelveHour) : null;
                 return (
                   <button
                     key={f.id}
@@ -214,7 +218,7 @@ export function Friends() {
                       </span>
                       {next && w ? (
                         <>
-                          <span className="truncate text-[15px] text-[var(--sf-secondary)]">
+                          <span className="break-words text-[15px] text-[var(--sf-secondary)]">
                             {route(next, airport)}
                           </span>
                           <span
@@ -229,9 +233,9 @@ export function Friends() {
                             {w.text}
                           </span>
                         </>
-                      ) : (
+                      ) : f.sharesFlights ? null : (
                         <span className="truncate text-[15px] text-[var(--sf-secondary)]">
-                          {f.sharesFlights ? since(f.since) : "Not sharing flights with you"}
+                          Not sharing flights with you
                         </span>
                       )}
                     </span>
@@ -268,7 +272,7 @@ function PillButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex items-center gap-1.5 rounded-full bg-[var(--sf-pill)] px-3 py-[7px] text-[14px] font-semibold whitespace-nowrap text-[var(--sf-primary)] disabled:opacity-60"
+      className="flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--sf-pill)] px-3 py-[7px] text-[14px] font-semibold whitespace-nowrap text-[var(--sf-primary)] disabled:opacity-60"
     >
       <Icon size={14} strokeWidth={2.4} aria-hidden />
       {children}

@@ -84,7 +84,18 @@ public actor CacheStore: FlightListCache, PastFlightCache, OfflinePackCache, Fri
         CacheScope(store: self, owner: owner, generation: generation.withLock { $0 })
     }
 
-    public func save(flights: [Flight]) { put(flights, as: .flights) }
+    /// Keeps the followed list. A pack of a flight that is no longer in it loses the booking details: they go
+    /// when the traveller stops following, here or on another device.
+    public func save(flights: [Flight]) {
+        put(flights, as: .flights)
+        let followed = Set(flights.map(\.id)), kept = packs()
+        guard kept.contains(where: { $0.details != nil && !followed.contains($0.flight.id) }) else { return }
+        put(kept.map { pack in
+            var pack = pack
+            if !followed.contains(pack.flight.id) { pack.details = nil }
+            return pack
+        }, as: .offline)
+    }
     public func flights() -> [Flight] { get(.flights) ?? [] }
     public func save(past: [PastFlight]) { put(past, as: .past) }
     public func past() -> [PastFlight] { get(.past) ?? [] }

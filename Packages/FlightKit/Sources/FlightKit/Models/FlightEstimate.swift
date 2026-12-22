@@ -43,30 +43,28 @@ public struct FlightEstimate: Sendable, Equatable {
     /// The estimate for `flight` at `now`, or nil when the app should show what it has: the flight is not
     /// in the air (or, offline, not due to be), it is over (landed, arrived, canceled, diverted), or it is
     /// online and fresh.
-    /// - Parameters:
-    ///   - origin, destination: the two airports, for the position; nil leaves `coordinate` nil.
-    ///   - online: the device's connection (`Connectivity`).
-    ///   - aircraft: the type, for its cruise speed when no landing time is known.
-    public static func make(for flight: Flight, origin: CLLocationCoordinate2D?, destination: CLLocationCoordinate2D?,
-                            online: Bool, now: Date, aircraft: AircraftType? = nil) -> FlightEstimate? {
-        let airborne: Bool
+    /// The globe checks freshness before its cache lookup. No route construction on a cache hit.
+    static func isNeeded(for flight: Flight, online: Bool, now: Date) -> Bool {
         switch flight.status {
         case .departed, .enRoute:
-            airborne = true
+            let lastUpdate = max(flight.updatedAt, flight.position?.at ?? .distantPast)
+            return !online || now.timeIntervalSince(lastUpdate) > staleAfter
         case .scheduled, .unknown:
             // Offline, a flight whose departure time passed is probably flying: the app cannot hear the
             // take-off. Online, the backend would have said, so it stays scheduled.
             guard !online, let out = flight.actualOut ?? flight.estimatedOut ?? flight.scheduledOut, out <= now,
                   let inn = flight.estimatedIn ?? flight.scheduledIn,
-                  now < inn.addingTimeInterval(3 * 3600) else { return nil }
-            airborne = true
+                  now < inn.addingTimeInterval(3 * 3600) else { return false }
+            return true
         case .landed, .arrived, .canceled, .diverted:
-            return nil
+            return false
         }
-        guard airborne else { return nil }
+    }
+
+    public static func make(for flight: Flight, origin: CLLocationCoordinate2D?, destination: CLLocationCoordinate2D?,
+                            online: Bool, now: Date, aircraft: AircraftType? = nil) -> FlightEstimate? {
+        guard isNeeded(for: flight, online: online, now: now) else { return nil }
         let lastUpdate = max(flight.updatedAt, flight.position?.at ?? .distantPast)
-        let stale = now.timeIntervalSince(lastUpdate) > staleAfter
-        guard !online || stale else { return nil }
 
         let p = progress(of: flight, at: now)
         let due = flight.actualOn ?? flight.estimatedOn ?? flight.estimatedIn ?? flight.scheduledIn

@@ -20,7 +20,7 @@ public extension FlightWidgetDisplay {
         switch d.phase {
         case .scheduled, .boarding: return d.ringFraction
         case .landed: return 1
-        case .canceled, .diverted: return 0
+        case .taxiing, .canceled, .diverted: return 0
         case .airborne:
             guard let out = flight.bestOut, let inn = flight.bestIn, inn > out else { return d.progress }
             let step = WidgetTimeline.ringStep

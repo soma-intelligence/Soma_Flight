@@ -39,6 +39,7 @@ describe("FlightRow", () => {
     expect(screen.getByText("15:20")).toBeTruthy();
     expect(screen.getByText("10:15")).toBeTruthy();
     expect(screen.getByText("+1")).toBeTruthy();
+    expect(screen.getByRole("button", {name: /15:20.*10:15.*next day/i})).toBeTruthy();
     expect(screen.getByText("Fri, Oct 30")).toBeTruthy();
     expect(screen.getByText("UA")).toBeTruthy();
   });

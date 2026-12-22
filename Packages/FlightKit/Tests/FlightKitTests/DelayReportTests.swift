@@ -220,7 +220,7 @@ struct DelayFactsTests {
         #expect(DelayFacts.spoken(91) == "1 hour 31 minutes")
         #expect(DelayFacts.net(-12) == ("12m", "early"))
         #expect(DelayFacts.net(0) == ("0m", "on time"))
-        #expect(DelayFacts.shareLine(.init(late: 21, of: 47)) == "21 of 47 flights with times reached the gate after schedule")
+        #expect(DelayFacts.shareLine(.init(late: 21, of: 47)) == "21 of 47 flights")
         let r = DelayReport.compute(DelayReportTests.fixture, year: nil)
         #expect(DelayFacts.basis(r) == "Based on 6 of 9 flights with arrival times. 1 has none. 1 canceled and 1 diverted. Late means any minute after schedule.")
     }

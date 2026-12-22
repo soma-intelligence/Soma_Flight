@@ -91,7 +91,7 @@ import Testing
                                         now: Self.now)
         let r = try #require(rows.first)
         #expect(rows.count == 1)
-        #expect(r.title == "Disruption likely at CDG")
+        #expect(r.title == "Disruption likely")
         #expect(r.severity == .major)
         // The forecast reasons only: the runway notice is the NOTAM line's to say. 22:00 to 02:00 UTC is
         // 23:00 to 03:00 in Paris on 31 October (summer time ended on the 25th).
@@ -108,7 +108,7 @@ import Testing
                                      now: Self.now).isEmpty)
         let r = FAAFacts.airportRows(programs: p, notams: nil, code: "LHR", timeZone: Self.paris, clock: .h24,
                                      now: Self.now, includeWeatherNow: true)
-        #expect(r.first?.title == "Possible slowdowns at LHR")
+        #expect(r.first?.title == "Possible slowdowns")
         #expect(r.first?.severity == .moderate)
         #expect(r.first?.text == "Low clouds at the airport now")
     }

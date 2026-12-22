@@ -195,6 +195,9 @@ import Testing
                                  clock: .h24, now: Self.now)
         #expect(rows.map(\.title) == ["Ground delay program at SFO", "Runway closure at SFO"])
         #expect(rows.map(\.severity) == [.moderate, .moderate])
+        // On the airport's own sheet the title does not name the airport again.
+        let own = FAAFacts.airportRows(programs: p, notams: n, code: "SFO", timeZone: Self.la, clock: .h24, now: Self.now)
+        #expect(own.map(\.title) == ["Ground delay program", "Runway closure"])
         #expect(FAAFacts.issuesSeverity(stats: nil, rows: rows) == .moderate)
         #expect(FAAFacts.issuesSeverity(stats: nil, rows: []) == .normal)
         #expect(FAAFacts.issuesTitle(.moderate, programs: rows) == "Delays are building")

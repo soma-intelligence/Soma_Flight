@@ -45,6 +45,8 @@ public struct FormField<Field: Hashable>: View {
     var axis: Axis
     /// The lines a multi-line field shows (`axis: .vertical`); nil grows from one line.
     var lines: ClosedRange<Int>?
+    /// False when a heading right above already names the field; VoiceOver still reads the label.
+    var showsLabel: Bool
     var isSecure: Bool
     var focus: FocusState<Field?>.Binding?
     var field: Field?
@@ -65,12 +67,12 @@ public struct FormField<Field: Hashable>: View {
                 footnote: String? = nil, keyboard: Keyboard = .standard, content: Content = .none,
                 capitalization: Capitalization = .sentences, autocorrect: Bool = true,
                 submitLabel: SubmitLabel = .next, axis: Axis = .horizontal, lines: ClosedRange<Int>? = nil,
-                isSecure: Bool = false,
+                showsLabel: Bool = true, isSecure: Bool = false,
                 focus: FocusState<Field?>.Binding, field: Field, next: Field? = nil, onSubmit: (() -> Void)? = nil) {
         self.label = label; _text = text; self.prompt = prompt; self.error = error; self.footnote = footnote
         self.keyboard = keyboard; self.content = content; self.capitalization = capitalization
         self.autocorrect = autocorrect; self.submitLabel = submitLabel; self.axis = axis; self.lines = lines
-        self.isSecure = isSecure
+        self.showsLabel = showsLabel; self.isSecure = isSecure
         self.focus = focus; self.field = field; self.next = next; self.onSubmit = onSubmit
     }
 
@@ -81,10 +83,12 @@ public struct FormField<Field: Hashable>: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Theme.metric(Theme.Space.xs - 2, scale)) {
-            Text(ui: label)
-                .scaledFont(13, weight: .semibold)
-                .foregroundStyle(Theme.secondary)
-                .accessibilityHidden(true)
+            if showsLabel {
+                Text(ui: label)
+                    .scaledFont(13, weight: .semibold)
+                    .foregroundStyle(Theme.secondary)
+                    .accessibilityHidden(true)
+            }
             input
                 .scaledFont(17)
                 .foregroundStyle(Theme.primary)
@@ -152,11 +156,11 @@ public extension FormField where Field == Never {
          footnote: String? = nil, keyboard: Keyboard = .standard, content: Content = .none,
          capitalization: Capitalization = .sentences, autocorrect: Bool = true,
          submitLabel: SubmitLabel = .done, axis: Axis = .horizontal, lines: ClosedRange<Int>? = nil,
-         isSecure: Bool = false, onSubmit: (() -> Void)? = nil) {
+         showsLabel: Bool = true, isSecure: Bool = false, onSubmit: (() -> Void)? = nil) {
         self.label = label; _text = text; self.prompt = prompt; self.error = error; self.footnote = footnote
         self.keyboard = keyboard; self.content = content; self.capitalization = capitalization
         self.autocorrect = autocorrect; self.submitLabel = submitLabel; self.axis = axis; self.lines = lines
-        self.isSecure = isSecure
+        self.showsLabel = showsLabel; self.isSecure = isSecure
         self.focus = nil; self.field = nil; self.next = nil; self.onSubmit = onSubmit
     }
 }

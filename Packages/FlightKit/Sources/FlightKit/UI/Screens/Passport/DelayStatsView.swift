@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Delay Report, opened from the delays card. A red hero (the share of flights that landed late, the
+/// The Delay Report, opened from the delays card. A red hero (the share of flights that arrived late, the
 /// hours lost on a split-flap board, the longest wait on a dot-matrix strip, the airlines that lost the
 /// most time), then the sections on a dark ground: my performance, airlines, airports and every late
 /// arrival. Each section shares itself as an image; the top bar's share hands over the hero. The figures
@@ -32,14 +32,13 @@ struct DelayReportHero: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            masthead
             if report.flights == 0 {
                 Text(year.map { "No flights in \(String($0))" } ?? "No flights yet")
                     .scaledFont(20, weight: .semibold)
                     .foregroundStyle(.white)
                     .scaledPadding(.vertical, 40)
             } else {
-                share.scaledPadding(.top, 26)
+                share.scaledPadding(.top, 8)
                 lost.scaledPadding(.top, 28)
                 if let worst = report.worst {
                     worstDelay(worst).scaledPadding(.top, 30)
@@ -65,26 +64,6 @@ struct DelayReportHero: View {
         .background(DelayInk.hero)
     }
 
-    /// The app's name and the period, over an amber rule: what makes a shared image ours.
-    private var masthead: some View {
-        VStack(spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("SOMA FLIGHT")
-                    .scaledFont(15, weight: .heavy)
-                    .tracking(2)
-                    .foregroundStyle(.white)
-                Spacer(minLength: 8)
-                Text("\(year.map(String.init) ?? UIText.localized("All-time")) delay report")
-                    .scaledFont(15, weight: .semibold)
-                    .monospacedDigit()
-                    .foregroundStyle(DelayInk.amber)
-                    .lineLimit(1)
-            }
-            Rectangle().fill(DelayInk.amber).frame(height: 2)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
     private var share: some View {
         let s = report.lateArrivals
         return VStack(alignment: .leading, spacing: 2) {
@@ -93,7 +72,7 @@ struct DelayReportHero: View {
                 .monospacedDigit()
                 .rollingDigits(Double(s.percent))
                 .foregroundStyle(.white)
-            Text("of my flights landed late")
+            Text("of my flights arrived late")
                 .scaledFont(24, weight: .bold)
                 .foregroundStyle(.white)
             Text(DelayFacts.shareLine(s))
@@ -105,7 +84,7 @@ struct DelayReportHero: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(report.withTimes == 0 ? "No arrival times yet"
-                            : "\(s.percent) percent of my flights landed late. \(DelayFacts.shareLine(s))")
+                            : "\(s.percent) percent of my flights arrived late. \(DelayFacts.shareLine(s))")
     }
 
     private var lost: some View {
@@ -181,7 +160,7 @@ struct DelayReportSections: View {
         let net = DelayFacts.net(report.netMinutes)
         return VStack(alignment: .leading, spacing: 14) {
             BigFigure(value: net.value, unit: net.unit,
-                      caption: "net arrival time over \(DelayFacts.flights(report.withTimes)) with times")
+                      caption: "net arrival time")
             VStack(spacing: 10) {
                 ForEach(DelayReport.Bucket.allCases, id: \.self) { b in
                     HStack(spacing: 12) {
@@ -209,8 +188,7 @@ struct DelayReportSections: View {
 
     private func airlines(expanded: Bool) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            BigFigure(value: report.withTimes == 0 ? "None" : "\(report.lateArrivals.percent)%", unit: "late arrivals",
-                      caption: nil)
+            LateShareHead(report: report)
             let rows = expanded ? report.airlines : Array(report.airlines.prefix(Self.shown))
             ForEach(rows) { row in
                 let airline = reference.airline(row.key)
@@ -253,7 +231,7 @@ struct DelayReportSections: View {
 
     private func delays(expanded: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            BigFigure(value: "\(report.arrivalDelays.count)", unit: "total", caption: nil)
+            SharedTotal { BigFigure(value: "\(report.arrivalDelays.count)", unit: "total", caption: nil) }
             let rows = expanded ? report.arrivalDelays : Array(report.arrivalDelays.prefix(Self.shown))
             VStack(spacing: 0) {
                 ForEach(rows) { late in
@@ -268,6 +246,21 @@ struct DelayReportSections: View {
 
     private func empty(_ text: String) -> some View {
         Text(ui: text).scaledFont(15).foregroundStyle(Theme.secondary)
+    }
+}
+
+/// What the airline bars count. The top of the page gives the share, so only the shared image repeats it.
+private struct LateShareHead: View {
+    var report: DelayReport
+    @Environment(\.isSharedSection) private var shared
+
+    var body: some View {
+        if shared {
+            BigFigure(value: report.withTimes == 0 ? "None" : "\(report.lateArrivals.percent)%", unit: "late arrivals",
+                      caption: nil)
+        } else if !report.airlines.isEmpty {
+            Text("Late arrivals").scaledFont(15).foregroundStyle(Theme.secondary)
+        }
     }
 }
 
@@ -358,10 +351,10 @@ struct LateArrivalRow: View {
 
 /// The Delay Report's words and numbers as text.
 enum DelayFacts {
-    /// "21 of 47 flights with times reached the gate after schedule".
+    /// "21 of 47 flights": those with an arrival time (`basis` says what late means and what is left out).
     static func shareLine(_ s: DelayReport.Share) -> String {
         guard s.of > 0 else { return "None of these flights has an arrival time yet" }
-        return "\(s.late) of \(flights(s.of)) with times reached the gate after schedule"
+        return "\(s.late) of \(flights(s.of))"
     }
 
     /// "1 flight", "47 flights".

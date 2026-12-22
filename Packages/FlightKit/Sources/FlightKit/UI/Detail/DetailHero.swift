@@ -4,16 +4,15 @@ import SwiftUI
 
 /// The words of the flight sheet's hero status card (R3). No SwiftUI here, so the tests read the exact text.
 ///
-/// One card says what the old countdown banner, the canceled or diverted notice and the "At a glance" outlook
-/// said apart: the headline, the airline with where the flight stands and the time left, the line the outlook
-/// rested on (or the notice's sentence), and the progress along the route. Its colour is the level of
+/// One card says it all in as few words as it can: the headline, the time left, the line the outlook rests on
+/// (or the canceled or diverted sentence), and the progress along the route. Its colour is the level of
 /// `FlightStatusSummary`, so the hero and the home row always agree.
 struct HeroFacts: Equatable, Sendable {
-    /// "Landing 11m late", "Canceled", "Diverted to OAK".
+    /// "11m late", "Canceled", "Diverted to OAK".
     var headline: String
-    /// "Air France · in the air · arrives in 6h 49m".
+    /// "Arrives in 6h 49m · Airline estimate".
     var subline: String?
-    /// What the headline rests on ("Airline estimate", "Predicted. ..."), or the canceled or diverted sentence.
+    /// What the headline rests on ("Predicted. ..."), or the canceled or diverted sentence.
     var note: String?
     /// The delay level behind the bar, the headline and the progress colour.
     var level: DelayLevel
@@ -40,6 +39,10 @@ struct HeroFacts: Equatable, Sendable {
         switch f.status {
         case .canceled:
             headline = Format.words("Canceled"); note = UIText.localized(canceledNote)
+        case .departed, .enRoute:
+            headline = summary.text; note = nil
+        case .landed, .arrived:
+            headline = summary.text; note = nil
         case .diverted:
             headline = summary.text
             let to = actual.flatMap { $0.id == f.destinationIcao ? nil : "\($0.city) (\($0.iata ?? $0.id))" }
@@ -50,23 +53,13 @@ struct HeroFacts: Equatable, Sendable {
             headline = outlook?.title ?? countdown; note = outlook?.text
         }
 
-        // The airline, where the flight stands, then the time left or how the trip went.
-        var parts: [String] = []
-        if let name = airline?.name { parts.append(name) }
-        switch f.status {
-        case .canceled, .diverted:
-            break
-        case .landed, .arrived:
-            parts.append(stateWord(f.status))
-            if let total = DetailFacts.landedCaption(f, origin: origin, destination: planned, unit: unit) {
-                parts.append(lowerFirst(total))
-            }
+        // The time left and what it rests on, or how long the trip took.
+        let subline: String? = switch f.status {
+        case .canceled, .diverted: nil
+        case .landed, .arrived: DetailFacts.landedCaption(f, origin: origin, destination: planned, unit: unit)
         case .departed, .enRoute:
-            parts.append(stateWord(f.status))
-            if countdown != Format.words("In the air") { parts.append(lowerFirst(countdown)) }
-        case .scheduled, .unknown:
-            parts.append(stateWord(f.status))
-            if countdown != Format.words("Scheduled") { parts.append(lowerFirst(countdown)) }
+            f.estimatedIn == nil ? nil : [countdown, Format.words("Airline estimate")].joined(separator: " · ")
+        case .scheduled, .unknown: countdown == Format.words("Scheduled") || countdown == headline ? nil : countdown
         }
 
         let progress: Double? = switch f.status {
@@ -75,37 +68,17 @@ struct HeroFacts: Equatable, Sendable {
         case .departed, .enRoute: summary.progress ?? f.progress(at: now)
         case .scheduled, .unknown: 0
         }
-        return HeroFacts(headline: headline, subline: parts.isEmpty ? nil : parts.joined(separator: " · "),
+        return HeroFacts(headline: headline, subline: subline,
                          note: note, level: summary.level, progress: progress, showsGrid: GlanceFacts.isShown(f))
     }
 
-    /// "in the air", "left the gate", "at the gate": where the flight stands, in the middle of a line.
-    static func stateWord(_ s: FlightStatus) -> String {
-        let word: String = switch s {
-        case .scheduled, .unknown: "scheduled"
-        case .departed: "left the gate"
-        case .enRoute: "in the air"
-        case .landed: "landed"
-        case .arrived: "at the gate"
-        case .canceled: "canceled"
-        case .diverted: "diverted"
-        }
-        return UIText.localized(word)
-    }
-
-    /// "Departs in 1 day" as "departs in 1 day", for the middle of a line.
-    static func lowerFirst(_ s: String) -> String {
-        guard let first = s.first else { return s }
-        return first.lowercased() + s.dropFirst()
-    }
 }
 
 // MARK: - Card
 
 /// The flight sheet's hero (R3): one white card with a 4 pt delay-colour bar on its leading edge. The headline
 /// in the delay colour, the subline, the line it rests on, a progress bar with the two airport codes at its
-/// ends, then the gate grid (departure gate, boarding, arrival gate, baggage belt). Replaces the countdown
-/// banner, the canceled or diverted notice and the "At a glance" card, and keeps all they said.
+/// ends, then the two facts that still matter (`GlanceFacts.cells`).
 /// Penpot: Card/Status
 struct DetailHeroCard: View {
     var facts: HeroFacts
@@ -118,6 +91,7 @@ struct DetailHeroCard: View {
     /// once older than the TTL (E9); nil hides it (a Passport flight, or the refresh error card says it).
     var freshness: (fetchedAt: Date, ttl: Duration)? = nil
     var now: Date
+    var onAirport: (String) -> Void
     @Environment(\.units) private var units
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -127,10 +101,9 @@ struct DetailHeroCard: View {
                 headline
                 if let progress = facts.progress {
                     route(progress)
-                        .scaledPadding(.top, 12)
                 }
                 if facts.showsGrid {
-                    Hairline().scaledPadding(.top, 14).scaledPadding(.bottom, 14)
+                    Hairline().scaledPadding(.bottom, 14)
                     grid
                 }
             }
@@ -170,39 +143,46 @@ struct DetailHeroCard: View {
 
     private func route(_ progress: Double) -> some View {
         HStack(spacing: 12) {
-            Text(flight.originCode)
-                .scaledFont(13, weight: .bold)
-                .foregroundStyle(Theme.primary)
+            airportLink(arriving: false)
             FlightProgressBar(progress: progress, tone: facts.tone, showsHead: flight.status == .departed
                               || flight.status == .enRoute)
-            Text(flight.destinationCode)
+            airportLink(arriving: true)
+        }
+    }
+
+    private func airportLink(arriving: Bool) -> some View {
+        let code = arriving ? flight.destinationCode : flight.originCode
+        return Button {
+            onAirport(arriving ? flight.destinationIcao : flight.originIcao)
+        } label: {
+            Text(verbatim: code)
                 .scaledFont(13, weight: .bold)
                 .foregroundStyle(Theme.primary)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(flight.originCode) to \(flight.destinationCode)")
-        .accessibilityValue(FlightProgressBar.spokenProgress(progress))
+        .buttonStyle(.plain)
+        .accessibilityLabel(arriving ? "Arrival airport" : "Departure airport")
+        .accessibilityValue(Text(verbatim: code))
+        .accessibilityIdentifier(arriving ? "flight.route.arrival" : "flight.route.departure")
     }
 
     @ViewBuilder private var grid: some View {
-        let tz = origin?.timeZone ?? .current
-        let cells = [GlanceFacts.departureGate(flight, predicted: predictedGate),
-                     GlanceFacts.boarding(flight, pass: pass, aircraft: aircraft, tz: tz, clock: units.clock),
-                     GlanceFacts.arrivalGate(flight),
-                     GlanceFacts.belt(flight, now: now)]
+        let cells = GlanceFacts.cells(flight, pass: pass, aircraft: aircraft, predictedGate: predictedGate,
+                                      tz: origin?.timeZone ?? .gmt, clock: units.clock, now: now)
+        // The gate the traveller walks to next wears the yellow of the airport's signs.
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(Array(cells.enumerated()), id: \.offset) { i, c in cell(c, badge: i == 0) }
             }
         } else {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .top, spacing: 16) { cell(cells[0], badge: true); cell(cells[1], badge: false) }
-                HStack(alignment: .top, spacing: 16) { cell(cells[2], badge: false); cell(cells[3], badge: false) }
+            HStack(alignment: .top, spacing: 16) {
+                ForEach(Array(cells.enumerated()), id: \.offset) { i, c in cell(c, badge: i == 0) }
             }
         }
     }
 
-    /// One grid cell: the small caps label, the value (a yellow gate badge for the posted departure gate),
+    /// One grid cell: the small caps label, the value (a yellow badge for the posted gate),
     /// and its caption ("Terminal 2E", "Left at 03:12", "Predicted" in amber).
     private func cell(_ c: GlanceFacts.Cell, badge: Bool) -> some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -230,9 +210,8 @@ struct DetailHeroCard: View {
             if let caption = c.caption {
                 Text(ui: caption)
                     .scaledFont(13, weight: c.kind == .known ? .regular : .medium)
-                    .foregroundStyle(c.kind == .predicted || c.kind == .estimated ? Theme.late : Theme.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .foregroundStyle(c.kind == .predicted || c.kind == .estimated ? Theme.lateText : Theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .fixedSize(horizontal: false, vertical: true)

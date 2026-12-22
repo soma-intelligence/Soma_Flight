@@ -90,7 +90,7 @@ struct OpsReportTests {
             == "Fog, 12°C. Likely weather related. Low clouds and fog: arrivals likely slowed.")
         let clear = Self.weather(metar: "KAUS 231453Z 17012KT 10SM FEW040 24/17 A2998")
         #expect(AirportFacts.issuesWeatherLine(clear, departures: late, arrivals: fine)
-            == "Few Clouds, 12°C. The weather is fine, so the delays have another cause.")
+            == "Few Clouds, 12°C.")
         let gusty = Self.weather(metar: "KAUS 231453Z 17015G26KT 10SM FEW040 24/17 A2998", wind: 15, gust: 26)
         #expect(AirportFacts.issuesWeatherLine(gusty, departures: late, arrivals: fine)
             == "Few Clouds, 12°C. Weather is not the main cause: only gusty winds here.")
@@ -202,7 +202,7 @@ struct OpsReportTests {
         let (r, _) = await report("KAUS")
         guard case .notWeather = r.cause else { Issue.record("cause \(String(describing: r.cause))"); return }
         #expect(r.summary == "Flights at AUS are running late, departures by 39m and arrivals by 49m on average. "
-            + "The weather is fine, so the cause lies elsewhere. Expect thunderstorms from 16:00.")
+            + "Expect thunderstorms from 16:00.")
         #expect(r.conditionsTitle == "Mostly Cloudy")
         #expect(r.conditionsText == "Wind from the south at 22 km/h, gusting to 41 km/h. Visibility 10 km or more. "
             + "Few clouds at 4,000 ft, broken clouds at 25,000 ft. Temperature 24°C, dew point 17°C. Pressure 1015 hPa.")
@@ -229,7 +229,7 @@ struct OpsReportTests {
         // The seed's SFO runs 11 and 13 min late on average: Moderate since the 2026-11-18 rule, with fine weather.
         let (r, _) = await report("KSFO")
         guard case .notWeather = r.cause else { Issue.record("expected notWeather, got \(r.cause)"); return }
-        #expect(r.summary == "Flights at SFO are running late, departures by 11m and arrivals by 13m on average. The weather is fine, so the cause lies elsewhere.")
+        #expect(r.summary == "Flights at SFO are running late, departures by 11m and arrivals by 13m on average.")
     }
 
     @Test func summaryWhenWeatherIsPoorButFlightsAreOnTime() {

@@ -23,6 +23,13 @@ struct WatchFlightScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 header(d)
+                if let synced = model.snapshot?.flights.generatedAt,
+                   d.display.date.timeIntervalSince(synced) > 300,
+                   let age = model.updatedText(at: d.display.date) {
+                    Label(LocalizedStringKey("Phone sync: \(age)"), systemImage: "clock")
+                        .font(.footnote)
+                        .foregroundStyle(.yellow)
+                }
                 WatchEndRow(end: d.departure, word: "Departs")
                 if let progress = d.progress {
                     WatchProgress(progress: progress, color: ActivityPalette.color(d.level), left: d.timeLeft)

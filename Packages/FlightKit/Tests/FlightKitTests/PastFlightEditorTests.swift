@@ -98,7 +98,7 @@ import Testing
         await svc.setNextError(.offline)
         edit.notes = "Hello"
         #expect(await !edit.save(to: store, reference: Self.reference, now: Self.now))
-        #expect(edit.saveError == APIError.offline.message)
+        #expect(edit.saveError == "Not saved. You're offline.")
         #expect(await edit.delete(from: store))
         #expect(store.allFlights.count == count)
         // Gone already: the second delete says so.

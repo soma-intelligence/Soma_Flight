@@ -93,7 +93,7 @@ describe("groupMyFlights (MyFlightsView.groups)", () => {
       now,
     );
     expect(ids(g, "Upcoming")).toEqual(["c", "a", "b"]);
-    expect(ids(g, "In the Air")).toEqual(["y", "z"]);
+    expect(ids(g, "In progress")).toEqual(["y", "z"]);
   });
 
   // Review Focus 1

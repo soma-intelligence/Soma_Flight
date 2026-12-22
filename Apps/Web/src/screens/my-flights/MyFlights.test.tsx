@@ -89,7 +89,7 @@ describe("MyFlights", () => {
     expect(subscribeFlights).not.toHaveBeenCalled();
   });
 
-  it("groups rows under caps headers with their counts", async () => {
+  it("groups rows under caps headers", async () => {
     const now = Date.now();
     const at = (id: string, h: number) =>
       ua990({ id, scheduledOut: new Date(now + h * H), scheduledIn: new Date(now + (h + 3) * H) });
@@ -99,7 +99,7 @@ describe("MyFlights", () => {
     ]);
     show();
     const upcoming = await screen.findByRole("region", { name: "Upcoming" });
-    expect(within(upcoming).getByText("2 flights")).toBeTruthy();
+    expect(within(upcoming).getAllByTestId("flight-row")).toHaveLength(2);
   });
 
   it("a failed load with nothing shown keeps the error banner and its retry", async () => {

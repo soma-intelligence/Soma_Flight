@@ -36,7 +36,7 @@ export function SignIn({ notice }: { notice?: string }) {
         </p>
       </header>
       {notice && (
-        <p role="alert" className="text-[15px] text-[var(--sf-very-late)]">
+        <p role="alert" className="text-[15px] text-[var(--sf-very-late-text)]">
           {notice}
         </p>
       )}
@@ -48,7 +48,7 @@ export function SignIn({ notice }: { notice?: string }) {
           </p>
           <button
             type="button"
-            className="text-[15px] font-semibold text-[var(--sf-accent)]"
+            className="min-h-11 text-[15px] font-semibold text-[var(--sf-accent-text)]"
             onClick={() => setState({ kind: "idle" })}
           >
             Use a different email
@@ -66,14 +66,14 @@ export function SignIn({ notice }: { notice?: string }) {
             className="h-[54px] rounded-[14px] bg-[var(--sf-pill)] px-3.5 text-[17px] text-[var(--sf-primary)] placeholder:text-[var(--sf-secondary)]"
           />
           {state.kind === "failed" && (
-            <p role="alert" className="text-left text-[13px] text-[var(--sf-very-late)]">
+            <p role="alert" className="text-left text-[13px] text-[var(--sf-very-late-text)]">
               The link didn't go out. Check the address and try again.
             </p>
           )}
           <button
             type="submit"
             disabled={!canSend}
-            className="h-[54px] rounded-[14px] bg-[var(--sf-accent)] text-[17px] font-semibold text-white disabled:bg-[var(--sf-pill)] disabled:text-[var(--sf-secondary)]"
+            className="h-[54px] rounded-[14px] bg-[var(--sf-action-fill)] text-[17px] font-semibold text-white disabled:bg-[var(--sf-pill)] disabled:text-[var(--sf-secondary)]"
           >
             Email Me a Sign-In Link
           </button>

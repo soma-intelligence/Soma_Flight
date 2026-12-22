@@ -14,7 +14,7 @@ export function ErrorBanner({ message, onRetry }: { message: string; onRetry?: (
         <button
           type="button"
           onClick={onRetry}
-          className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--sf-primary)_12%,transparent)] px-3 py-1.5 text-[15px] font-semibold text-[var(--sf-primary)]"
+          className="min-h-11 shrink-0 rounded-full bg-[color-mix(in_srgb,var(--sf-primary)_12%,transparent)] px-3 py-1.5 text-[15px] font-semibold text-[var(--sf-primary)]"
         >
           Try again
         </button>

@@ -20,6 +20,7 @@ The goal is reached when all of these are true at the same time:
 ## Principles (hold on every task)
 
 - **Privacy first.** No ads, no analytics SDK, no tracking, no mailbox access (email import reads only an email the user shares or forwards, on the phone), no contacts, no precise location unless a feature needs it and the user turns it on. Data collected = what the App Store privacy manifest already declares.
+- **Two moments (owner, 2026-12-22).** During the trip, the flight pages may say a fact twice, so each part reads on its own. After the trip, the Passport is there to remember. Outside the flight pages, a screen says a fact once.
 - **Our own product.** Inspired by the reference screenshots, never their name, copy, marks or artwork. We never draw an airline trademark ourselves.
 - **Ask before money or deploys.** No paid key, licence, purchase, Supabase cloud change or deploy without the owner's explicit yes.
 - **Fail closed.** Release builds refuse to run without real config; a missing licence shows a monogram, not a borrowed mark.

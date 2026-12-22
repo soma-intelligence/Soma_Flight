@@ -17,7 +17,7 @@ import { ErrorBanner } from "@/ui/ErrorBanner";
 import { errorCode, errorCopy } from "@/ui/errorCopy";
 import { RoundButton } from "@/ui/RoundButton";
 import { useNow } from "@/ui/useNow";
-import { countdown, countdownCaption, landedCaption, landedTitle, statusTone, timetableRows } from "./facts";
+import { countdown, countdownCaption, gateSummary, landedCaption, landedTitle, statusTone, timetableRows } from "./facts";
 import { CountdownCard, Header } from "./Header";
 import { Progress } from "./Progress";
 import { GatesCard, TimetableCard } from "./Timetable";
@@ -163,7 +163,7 @@ export function FlightCard() {
       );
       if (!fakes) void qc.invalidateQueries({ queryKey: myFlightsKey });
     },
-    onError: (e) => setFollowError(errorCopy(errorCode(e))),
+    onError: (e) => setFollowError(errorCopy(errorCode(e), false)),
   });
   const unfollow = useMutation({
     mutationFn: async (f: Flight) => {
@@ -174,7 +174,7 @@ export function FlightCard() {
       qc.setQueryData<FollowedFlight[]>(myFlightsKey, (old) => old?.filter((x) => !sameId(x.flight.id, f.id)));
       if (!fakes) void qc.invalidateQueries({ queryKey: myFlightsKey });
     },
-    onError: (e) => setFollowError(errorCopy(errorCode(e))),
+    onError: (e) => setFollowError(errorCopy(errorCode(e), false)),
   });
 
   if (!flight) {
@@ -187,7 +187,7 @@ export function FlightCard() {
         {missing || q.error ? (
           <div className="p-4">
             <ErrorBanner
-              message={errorCopy(missing ? "not_found" : errorCode(q.error))}
+              message={errorCopy(missing ? "not_found" : errorCode(q.error), false)}
               onRetry={missing ? undefined : () => void q.refetch()}
             />
           </div>
@@ -203,6 +203,7 @@ export function FlightCard() {
   const origin = airport(flight.originIcao);
   const destination = airport(flight.destinationIcao);
   const landed = landedTitle(flight);
+  const arrival = zonesKnown ? gateSummary(flight, destination?.tz, units.clock === "h12") : null;
   const followed = !!followedRow;
   // Until the list of follows is in, the button cannot say which it is: it stays disabled.
   const busy = follow.isPending || unfollow.isPending || !mine.isSuccess;
@@ -225,10 +226,10 @@ export function FlightCard() {
             className="flex flex-col gap-4 px-5 pt-4"
             style={{ paddingBottom: readOnly ? 24 : footHeight + 8 }}
           >
-            {q.error && <ErrorBanner message={errorCopy(errorCode(q.error))} onRetry={() => void q.refetch()} />}
+            {q.error && <ErrorBanner message={errorCopy(errorCode(q.error), true)} onRetry={() => void q.refetch()} />}
             <Progress flight={flight} now={now} />
             <CountdownCard
-              title={landed ?? countdown(flight, now)}
+              title={landed ?? arrival ?? countdown(flight, now)}
               caption={
                 (landed && landedCaption(flight, airportKm(core, origin, destination), units.distance)) ||
                 countdownCaption(flight, airline)
@@ -261,7 +262,7 @@ export function FlightCard() {
               type="button"
               disabled={busy}
               onClick={() => follow.mutate(flight)}
-              className="pointer-events-auto h-[52px] rounded-full bg-[var(--sf-accent)] px-[22px] text-[18px] font-semibold text-white shadow-[0_6px_18px_rgba(0,0,0,0.18)] disabled:opacity-60"
+              className="pointer-events-auto h-[52px] rounded-full bg-[var(--sf-action-fill)] px-[22px] text-[18px] font-semibold text-white shadow-[0_6px_18px_rgba(0,0,0,0.18)] disabled:opacity-60"
             >
               Follow
             </button>

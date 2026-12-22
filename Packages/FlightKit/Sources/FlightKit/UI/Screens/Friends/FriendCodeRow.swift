@@ -19,8 +19,8 @@ enum FriendQR {
 // MARK: - Code card
 
 /// The user's friend code as one flat card (R6, R8): `FriendCodeLabel`, then Copy (a check for a moment once
-/// copied), QR and Share, which makes the invitation link when tapped, each a 44 pt glass circle. The tab's
-/// quieter actions (add a friend by code, pause every share, a new code, refresh) sit in the trailing menu and
+/// copied) and Share, which makes the invitation link when tapped, each a 44 pt glass circle. The tab's
+/// quieter actions (the QR code, add a friend by code, pause every share, a new code, refresh) sit in the trailing menu and
 /// on a long press of the card.
 struct FriendCodeRow: View {
     var store: FriendsStore
@@ -69,8 +69,6 @@ struct FriendCodeRow: View {
     @ViewBuilder private func buttons(_ code: String?) -> some View {
         icon(copied ? "checkmark" : "doc.on.doc", label: copied ? "Copied" : "Copy Friend Code",
              tint: copied ? Theme.onTime : Theme.primary, action: copy)
-            .disabled(code == nil)
-        icon("qrcode", label: "Show QR Code", action: onShowQR)
             .disabled(code == nil)
         InviteShareButton(store: store) { circle("square.and.arrow.up", tint: Theme.primary) }
             .buttonStyle(.plain)

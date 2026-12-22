@@ -21,6 +21,14 @@ import Testing
         FlightActivityDisplay(attributes, s, now: at(minutes))
     }
 
+    @Test func taxiIsNotAirborne() {
+        let d = display(State(status: .departed, estimatedOut: out, estimatedIn: inn), now: 10)
+        #expect(!d.isAirborne)
+        #expect(d.phase != .airborne)
+        #expect(d.statusText == "Left the gate")
+        #expect(d.ringFraction == 0)
+    }
+
     @Test func atTheGate() {
         let d = display(State(status: .scheduled, gateOrigin: "K40", estimatedOut: out, estimatedIn: inn,
                               boardingAt: at(-40)), now: -160)
@@ -70,11 +78,11 @@ import Testing
                               estimatedIn: inn, progress: 0.3), now: 250)
         #expect(d.phase == .airborne)
         #expect(d.countdownTarget == inn)
-        #expect(d.countdownLabel == "Lands in" && d.countdownText == "7:00:00")
+        #expect(d.countdownLabel == "Arrives in" && d.countdownText == "7:00:00")
         #expect(d.phaseSymbol == "airplane")
         #expect(d.compactLabel == "SFO" && !d.compactLabelIsGate)
         #expect(d.currentGate == "G91")
-        #expect(d.nightMapSubtitle == "to SFO, lands 15:20")
+        #expect(d.nightMapSubtitle == "to SFO, arrives 15:20")
         #expect(abs(d.ringFraction - 250.0 / 670) < 0.0001)
     }
 

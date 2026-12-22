@@ -5,8 +5,11 @@ import Synchronization
 
 private let wn4410 = UUID(uuidString: "20fae9c5-79ee-5ec3-a45a-015ed6c7fd9d")!
 
-@MainActor private func eventually(_ cond: () -> Bool) async {
-    for _ in 0..<300 where !cond() { try? await Task.sleep(for: .milliseconds(10)) }
+@MainActor private func eventually(_ cond: () async -> Bool) async {
+    for _ in 0..<300 {
+        if await cond() { return }
+        try? await Task.sleep(for: .milliseconds(10))
+    }
 }
 
 /// Wraps the fake. The first `followed()` and first `lookup()` read their data at call time and
@@ -74,6 +77,36 @@ private struct StubCache: FlightListCache {
 }
 
 @Suite @MainActor struct StoreRaceTests {
+    @Test func changedGatesAndCancellationsSurviveOfflineRestart() async throws {
+        let service = FakeFlightService()
+        let cache = try CacheStore.inMemory()
+        let list = MyFlightsStore(flights: service, cache: cache)
+        await list.load()
+        list.startUpdates()
+        var flight = try #require(list.upcoming.first { $0.ident == "UA1527" })
+        #expect(list.previousGates.isEmpty)
+        let id = flight.id
+        flight.gateOrigin = "G42"
+        flight.updatedAt = .now.addingTimeInterval(60)
+        await service.push(flight)
+        await eventually { list.previousGates[id] == "F11" }
+        await eventually { await cache.flights().first { $0.id == id }?.gateOrigin == "G42" }
+        await service.setNextError(.offline)
+        let restored = MyFlightsStore(flights: service, cache: cache)
+        await restored.load()
+        #expect(restored.flight(id)?.gateOrigin == "G42")
+        #expect(restored.previousGates.isEmpty)
+        await list.load()
+        #expect(list.previousGates[id] == "F11")
+        flight.status = .canceled
+        flight.updatedAt = flight.updatedAt.addingTimeInterval(60)
+        await service.push(flight)
+        await eventually { list.flight(id)?.status == .canceled }
+        #expect(list.previousGates[id] == nil)
+        await eventually { await cache.flights().first { $0.id == id }?.status == .canceled }
+        #expect(await cache.flights().first { $0.id == id }?.status == .canceled)
+    }
+
     @Test func staleLoadDoesNotOverwriteNewer() async throws {
         let svc = ScriptedFlights()
         let store = MyFlightsStore(flights: svc)

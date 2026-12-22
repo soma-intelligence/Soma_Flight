@@ -60,15 +60,16 @@ public enum FAAFacts {
     }
 
     /// One program as a title and a line, e.g. "Ground delay program at SFO" and
-    /// "Average 47m · Low clouds · Until 20:59". `code` is the airport as the app shows it.
+    /// "Average 47m · Low clouds · Until 20:59". `code` is the airport as the app shows it; `onAirport` drops it
+    /// from the title ("Ground delay program") on that airport's own sheet.
     public static func row(_ p: AirportProgram, code: String, timeZone: TimeZone, clock: TimeStyle = .h24,
-                           now: Date) -> (title: String, text: String) {
+                           now: Date, onAirport: Bool = false) -> (title: String, text: String) {
         let reason = p.reason.map { UIText.localized(capitalized($0)) }
         let when = window(p, timeZone: timeZone, clock: clock, now: now)
         func line(_ parts: [String?]) -> String { parts.compactMap { $0 }.joined(separator: " · ") }
         switch p.kind {
         case .groundDelay:
-            return (Format.words("Ground delay program at \(code)"),
+            return (onAirport ? Format.words("Ground delay program") : Format.words("Ground delay program at \(code)"),
                     line([average(p), reason, when]))
         case .groundStop:
             let ext: String? = switch p.extensionChance {
@@ -76,17 +77,17 @@ public enum FAAFacts {
             case .medium?: Format.words("May be extended")
             default: nil
             }
-            return (Format.words("Ground stop at \(code)"),
+            return (onAirport ? Format.words("Ground stop") : Format.words("Ground stop at \(code)"),
                     line([Format.words("Flights to \(code) are held before take-off"), reason, when, ext]))
         case .closure:
             return (Format.words("\(code) is closed"),
                     line([when ?? Format.words("Until further notice"), Format.words("Check with your airline")]))
         case .departureDelay:
-            return (Format.words("Departure delays at \(code)"), line([average(p), reason]))
+            return (onAirport ? Format.words("Departure delays") : Format.words("Departure delays at \(code)"), line([average(p), reason]))
         case .arrivalDelay:
-            return (Format.words("Arrival delays at \(code)"), line([average(p), reason]))
+            return (onAirport ? Format.words("Arrival delays") : Format.words("Arrival delays at \(code)"), line([average(p), reason]))
         case .deicing:
-            return (Format.words("Deicing at \(code)"),
+            return (onAirport ? Format.words("Deicing") : Format.words("Deicing at \(code)"),
                     Format.words("Planes are deiced before take-off, which adds a few minutes."))
         }
     }
@@ -94,7 +95,7 @@ public enum FAAFacts {
     /// The short NOTAM line of Good to Know: closures of the airport or whole runways, then ILS outages,
     /// e.g. "2 runway closures at SFO" and "Runway 10L/28R closed · Runway 01L/19R closed". nil when the
     /// notices hold none of those (taxiways, construction and obstacles only show in the report).
-    public static func notamLine(_ r: NotamReport?, code: String) -> (title: String, text: String)? {
+    public static func notamLine(_ r: NotamReport?, code: String, onAirport: Bool = false) -> (title: String, text: String)? {
         guard let r else { return nil }
         if let closed = r.notams.first(where: \.closesAirport) {
             return (Format.words("\(code) closed by NOTAM"),
@@ -104,10 +105,19 @@ public enum FAAFacts {
         let ils = r.notams.filter { $0.kind == .ilsOut }
         guard !runways.isEmpty || !ils.isEmpty else { return nil }
         let title: String = if runways.isEmpty {
-            ils.count == 1 ? Format.words("ILS out at \(code)") : Format.words("\(ils.count) ILS outages at \(code)")
+            switch (onAirport, ils.count == 1) {
+            case (false, true): Format.words("ILS out at \(code)")
+            case (false, false): Format.words("\(ils.count) ILS outages at \(code)")
+            case (true, true): Format.words("ILS out")
+            case (true, false): Format.words("\(ils.count) ILS outages")
+            }
         } else {
-            runways.count == 1 ? Format.words("Runway closure at \(code)")
-                : Format.words("\(runways.count) runway closures at \(code)")
+            switch (onAirport, runways.count == 1) {
+            case (false, true): Format.words("Runway closure at \(code)")
+            case (false, false): Format.words("\(runways.count) runway closures at \(code)")
+            case (true, true): Format.words("Runway closure")
+            case (true, false): Format.words("\(runways.count) runway closures")
+            }
         }
         let items = (runways + ils).prefix(3).map(\.title)
         return (title, items.joined(separator: " · "))

@@ -159,7 +159,12 @@ public struct Flight: Codable, Sendable, Hashable, Identifiable {
 
     /// Best known departure vs schedule (actual, else estimated).
     public var departureDelay: Duration? { Self.delay(scheduled: scheduledOut, actual: actualOut, estimated: estimatedOut) }
-    public var arrivalDelay: Duration? { Self.delay(scheduled: scheduledIn, actual: actualIn ?? actualOn, estimated: estimatedIn) }
+    public var arrivalDelay: Duration? {
+        if status == .landed, actualIn == nil {
+            return Self.delay(scheduled: scheduledOn, actual: actualOn, estimated: estimatedOn)
+        }
+        return Self.delay(scheduled: scheduledIn, actual: actualIn, estimated: estimatedIn)
+    }
 
     private static func delay(scheduled: Date?, actual: Date?, estimated: Date?) -> Duration? {
         guard let scheduled, let best = actual ?? estimated else { return nil }

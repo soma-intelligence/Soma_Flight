@@ -1,13 +1,13 @@
 import type { Flight } from "@/data/types";
 import { distanceText } from "@/ui/units";
-import { clock, delayLevel, headerDay, ident, span, type DelayLevel } from "@/ui/format";
+import { bestOut, clock, delayLevel, headerDay, ident, span, type DelayLevel } from "@/ui/format";
 
 type Zone = string | null | undefined;
 
 /** "UA 990 · FRI, 30 OCT": the number, then the day it leaves in the origin's zone (DetailFacts.headerLine). */
 export function headerLine(f: Flight, originTz: Zone): string {
   const id = ident(f.ident);
-  const out = f.scheduledOut ?? f.estimatedOut ?? f.actualOut;
+  const out = bestOut(f);
   return out ? `${id} · ${headerDay(out, originTz).toUpperCase()}` : id;
 }
 
@@ -26,7 +26,7 @@ export function countdown(f: Flight, now: Date): string {
     case "departed":
     case "en_route": {
       const end = f.actualIn ?? f.estimatedIn ?? f.scheduledIn;
-      if (!end) return "In the air";
+      if (!end) return statusWord(f);
       const m = minutesUntil(end, now);
       return m < 1 ? "Arriving now" : `Arrives in ${span(m)}`;
     }
@@ -72,7 +72,7 @@ function statusWord(f: Flight): string {
 function offsetMinutes(scheduled: Date | null, estimated: Date | null, actual: Date | null): number | null {
   const best = actual ?? estimated;
   if (!scheduled || !best) return null;
-  return Math.round((best.getTime() - scheduled.getTime()) / 60_000);
+  return Math.trunc((best.getTime() - scheduled.getTime()) / 60_000);
 }
 
 function offsetWord(m: number | null): string | null {
@@ -85,7 +85,7 @@ function offsetWord(m: number | null): string | null {
 /** "Arrived 32m Early", "Landed 3m Late"; null before landing (DetailFacts.landedTitle). */
 export function landedTitle(f: Flight): string | null {
   if (f.status !== "landed" && f.status !== "arrived") return null;
-  const word = offsetWord(offsetMinutes(f.scheduledIn, f.estimatedIn, f.actualIn ?? f.actualOn));
+  const word = offsetWord(arrivalOffset(f));
   return word ? `${f.status === "arrived" ? "Arrived" : "Landed"} ${word}` : null;
 }
 
@@ -104,12 +104,24 @@ export function landedCaption(f: Flight, km: number | null, unit: "km" | "mi" = 
   return parts.length ? parts.join(" · ") : null;
 }
 
-/** Green early or on time, red late, once in the air with an arrival to measure; else none (DetailFacts.statusTone). */
-export function statusTone(f: Flight): "on-time" | "very-late" | null {
+export function gateSummary(f: Flight, zone: Zone, twelveHour: boolean): string | null {
+  if (f.status !== "departed" && f.status !== "en_route") return null;
+  const eta = f.actualIn ?? f.estimatedIn;
+  if (!eta) return f.scheduledIn ? `Scheduled arrival ${clock(f.scheduledIn, zone, twelveHour)}` : null;
+  const change = offsetWord(offsetMinutes(f.scheduledIn, f.estimatedIn, f.actualIn));
+  return [`Gate arrival ${clock(eta, zone, twelveHour)}`, change].filter(Boolean).join(" · ");
+}
+
+function arrivalOffset(f: Flight) {
+  return f.status === "landed" && !f.actualIn
+    ? offsetMinutes(f.scheduledOn, f.estimatedOn, f.actualOn)
+    : offsetMinutes(f.scheduledIn, f.estimatedIn, f.actualIn);
+}
+
+export function statusTone(f: Flight): DelayLevel | null {
   if (!["departed", "en_route", "landed", "arrived"].includes(f.status)) return null;
-  const m = offsetMinutes(f.scheduledIn, f.estimatedIn, f.actualIn ?? f.actualOn);
-  if (m === null) return null;
-  return m >= 1 ? "very-late" : "on-time";
+  const minutes = arrivalOffset(f);
+  return minutes === null ? null : delayLevel(minutes * 60000, f.status);
 }
 
 export type TimetableRow = {

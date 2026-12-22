@@ -243,6 +243,10 @@ public struct AppEnvironment: Sendable {
         env.fixedConnectivity = !arguments.contains("-fakeOffline")
         if arguments.contains("-fakeConnection") { await env.addFakeConnection() }
         if arguments.contains("-fakeLanded") { await env.addFakeLanded() }
+        if let i = arguments.firstIndex(of: "-qualityLab"), arguments.indices.contains(i + 1),
+           let mode = FlightQualityScenario(rawValue: arguments[i + 1]) {
+            try await env.prepareLab(mode)
+        }
         env.planSync = FakePlanSyncService()
         // The Airports screens as a backend without a board provider shows them.
         if arguments.contains("-fakeNoProvider") { env.airportOverview = FakeAirportOverviewService(live: false) }
@@ -303,7 +307,9 @@ public struct AppEnvironment: Sendable {
     }
     /// The Pro store, syncing through `planSync`.
     @MainActor public func makeProStore() -> ProStore { ProStore(planSync: planSync) }
-    @MainActor public func makeSearchStore() -> SearchStore { SearchStore(flights: flights, schedules: schedules, defaults: recentsDefaults) }
+    @MainActor public func makeSearchStore(now: @escaping @Sendable () -> Date = { .now }) -> SearchStore {
+        SearchStore(flights: flights, schedules: schedules, defaults: recentsDefaults, now: now)
+    }
     @MainActor public func makeAirportStore(code: String) -> AirportStore {
         AirportStore(code: code, airports: airports, security: security, faa: faa, overview: airportOverview)
     }

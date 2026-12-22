@@ -27,7 +27,7 @@ public struct WatchFlightDetail: Sendable, Hashable, Identifiable {
     public var countdownLine: String {
         let c = display.countdown
         guard !c.value.isEmpty else { return c.unit.capitalized }
-        if display.isAirborne { return "Arrives in \(c.value)" }
+        if display.isAirborne || flight.status == .departed { return "Arrives in \(c.value)" }
         return "Departs in \(c.value) \(c.unit.lowercased())"
     }
 

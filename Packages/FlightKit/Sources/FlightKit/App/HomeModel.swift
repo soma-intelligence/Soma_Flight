@@ -289,7 +289,7 @@ public final class HomeModel {
     public var awaitingSession: Bool { env.requiresSignIn && !session.isResolved }
 
     /// Followed flights, the ones in the air first.
-    public var followed: [Flight] { myFlights.live + myFlights.upcoming }
+    public var followed: [Flight] { myFlights.flights }
 
     /// Arcs, planes and pins for the tab on show. Built again only when the flights behind it change:
     /// each arc is a great circle from the Rust core, and the shell reads this on every layout pass
@@ -298,13 +298,13 @@ public final class HomeModel {
         // The Airports list (and an airport opened from it) shows the list's airports as status dots.
         if shell.path.first == .airports { return airportsList.globe }
         let key: GlobeKey = switch tab {
-        case .flights: .flights(followed, estimating: estimateTick)
+        case .flights: .flights(followed, online: canReachBackend, estimating: estimateTick)
         case .friends: .friends(friends.flights)
         case .passport: .passport(passport.flights)
         }
         if let globeCache, globeCache.key == key { return globeCache.content }
         let content: GlobeContent = switch key {
-        case .flights(let flights, _): .followed(flights, lookup: env.lookup, online: canReachBackend, now: estimateClock)
+        case .flights(let flights, let online, _): .followed(flights, lookup: env.lookup, online: online, now: estimateClock)
         case .friends(let flights): .friends(flights, lookup: env.lookup)
         case .passport(let flights): .past(flights, lookup: env.lookup)
         }
@@ -313,7 +313,7 @@ public final class HomeModel {
     }
 
     private enum GlobeKey: Equatable {
-        case flights([Flight], estimating: Date?)
+        case flights([Flight], online: Bool, estimating: Date?)
         case friends([FriendFlight])
         case passport([PastFlight])
     }
@@ -329,7 +329,7 @@ public final class HomeModel {
     /// globe is not rebuilt for nothing). Reading it starts the minute tick.
     private var estimateTick: Date? {
         let online = canReachBackend, now = estimateClock
-        guard followed.contains(where: { $0.estimate(online: online, now: now, lookup: env.lookup) != nil }) else { return nil }
+        guard followed.contains(where: { FlightEstimate.isNeeded(for: $0, online: online, now: now) }) else { return nil }
         startEstimateClock()
         return now
     }
@@ -441,7 +441,19 @@ public final class HomeModel {
     /// appears.
     /// The home may first appear after a sign-in it did not see (Sign In was on screen): the stores are
     /// rebuilt then for the account signed in now.
+    /// The launch gate takes the home off screen while it reads the profile, which cancels the view's task.
+    /// The work belongs to the model, so it goes on, and the home coming back joins it.
     public func start() async {
+        if let starting { return await starting.value }
+        let work = Task { await begin() }
+        starting = work
+        await work.value
+        starting = nil
+    }
+
+    @ObservationIgnored private var starting: Task<Void, Never>?
+
+    private func begin() async {
         // Search's suggestion lists fold some 5,000 names once: build them now, off the main thread, so the
         // first keystroke in Search does not wait for it.
         Task.detached(priority: .utility) { _ = SearchSuggester.bundled() }
@@ -464,14 +476,18 @@ public final class HomeModel {
     }
 
     /// Loads both lists for the current owner and starts My Flights' live updates.
+    /// The tabs load together, so a slow answer holds back its own tab only.
     public func load() async {
+        let signedIn = !env.requiresSignIn || owner != nil
+        async let history: Void = passport.load()
+        async let settings: Void = signedIn ? notificationSettings.load() : ()
+        async let people: Void = signedIn ? friends.load() : ()
         await myFlights.load()
         myFlights.startUpdates()
-        await passport.load()
+        await history
         showLanded()
-        if !env.requiresSignIn || owner != nil {
-            await notificationSettings.load()
-            await friends.load()
+        _ = await (settings, people)
+        if signedIn {
             await profile.loadFriendPhotos()
             await previewWaitingInvite()
             await followWaiting()
@@ -537,6 +553,7 @@ public final class HomeModel {
     public func refreshAfterReconnect() async {
         guard started else { return }
         await myFlights.refreshIfNeeded()
+        if passport.isOffline { await passport.load() }
         if friends.error != nil { await friends.load() }
         if notificationSettings.loadFailed { await notificationSettings.load() }
     }

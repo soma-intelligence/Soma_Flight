@@ -32,6 +32,8 @@ describe("Globe", () => {
     loadMapKit.mockRejectedValue(new Error("no token"));
     setup();
     const retry = await screen.findByRole("button", { name: "Retry" });
+    expect(screen.getByText("Map unavailable")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Labels" })).toBeNull();
     expect(loadMapKit).toHaveBeenCalledTimes(1);
     fireEvent.click(retry);
     await waitFor(() => expect(loadMapKit).toHaveBeenCalledTimes(2));

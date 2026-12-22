@@ -84,16 +84,6 @@ struct AccountProfileView: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .accessibilityAddTraits(.isHeader)
-            if let method {
-                // The chip: the accent at 14 % behind accent words.
-                Text(verbatim: method)
-                    .scaledFont(12, weight: .semibold)
-                    .foregroundStyle(Theme.accent)
-                    .scaledPadding(.horizontal, 10)
-                    .frame(minHeight: Theme.metric(26, scale))
-                    .background(Theme.accent.opacity(0.14), in: .capsule)
-                    .accessibilityIdentifier("profile.methodBadge")
-            }
         }
         .frame(maxWidth: .infinity)
         .scaledPadding(.top, 8)
@@ -109,7 +99,7 @@ struct AccountProfileView: View {
         return ProfileSection(title: "Account", id: "profile.account") {
             if let profile, profile.owner != nil {
                 ProfileRow(title: "Name and Photo",
-                           value: name.isEmpty ? UIText.localized("Add your name and photo") : name,
+                           value: name.isEmpty ? UIText.localized("Add your name and photo") : nil,
                            last: !showsEmail && short == nil && !showsSync,
                            id: "profile.account.name") { editing = true }
                     .accessibilityHint(UIText.localized("Edit your name and photo"))
@@ -126,7 +116,7 @@ struct AccountProfileView: View {
             }
             if let flights {
                 TimelineView(.periodic(from: .now, by: 60)) { context in
-                    ProfileRow(title: "Sync",
+                    ProfileRow(title: "Flight Sync",
                                value: ProfileFacts.syncLine(ProfileFacts.SyncState(flights), now: context.date),
                                accessory: nil, last: true, id: "profile.account.sync")
                 }

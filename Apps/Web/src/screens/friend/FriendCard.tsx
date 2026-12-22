@@ -4,7 +4,6 @@ import { useParams } from "react-router";
 import { useShellNav } from "@/app/nav";
 import { fetchFriendFlights, fetchFriends, friendFlightsKey, friendName, friendsKey } from "@/data/friends";
 import { FriendAvatar } from "@/screens/friends/FriendAvatar";
-import { since } from "@/screens/friends/facts";
 import { useAirports } from "@/ui/airports";
 import { ErrorBanner } from "@/ui/ErrorBanner";
 import { errorCode, errorCopy } from "@/ui/errorCopy";
@@ -32,7 +31,6 @@ export function FriendCard() {
           <FriendAvatar id={friend.id} name={friend.displayName} emoji={friend.emoji} size={60} />
           <div className="min-w-0">
             <h1 className="text-[28px] leading-[34px] font-bold text-[var(--sf-primary)]">{friendName(friend)}</h1>
-            <p className="text-[15px] text-[var(--sf-secondary)]">{since(friend.since)}</p>
           </div>
         </div>
       ) : (
@@ -43,15 +41,12 @@ export function FriendCard() {
       <div className="px-4 pb-8">
         {error != null && (
           <div className="pb-[14px]">
-            <ErrorBanner message={errorCopy(errorCode(error))} />
+            <ErrorBanner message={errorCopy(errorCode(error), friend !== undefined)} />
           </div>
         )}
         {friend && (
           <section aria-label="Their Flights">
-            <h2 className="flex justify-between pb-2 text-[13px] text-[var(--sf-secondary)] uppercase">
-              <span>Their Flights</span>
-              {list.length > 0 && <span>{list.length === 1 ? "1 flight" : `${list.length} flights`}</span>}
-            </h2>
+            <h2 className="pb-2 text-[13px] text-[var(--sf-secondary)] uppercase">Their Flights</h2>
             {list.length === 0 ? (
               !flights.isPending && (
                 <p className="py-2 text-[15px] text-[var(--sf-secondary)]">

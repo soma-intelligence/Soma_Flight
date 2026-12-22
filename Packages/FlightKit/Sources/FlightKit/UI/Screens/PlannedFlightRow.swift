@@ -29,13 +29,16 @@ enum PlannedFlight {
         return ("", "PLANNED")
     }
 
-    /// True when `f` is `u` followed: same flight number and the same departure day at the origin.
+    /// Use the same normalized number and local departure day as the import queue.
+    static func followKey(_ f: Flight, reference: ReferenceData, airport: (String) -> Airport?) -> String? {
+        guard let out = f.scheduledOut ?? f.estimatedOut ?? f.actualOut else { return nil }
+        let day = LocalDay(out, in: airport(f.originIcao)?.timeZone ?? .gmt)
+        return FlightImportPlan.followKey(f.ident, day, reference: reference)
+    }
+
     static func matches(_ u: UpcomingFlight, _ f: Flight, reference: ReferenceData,
                         airport: (String) -> Airport?) -> Bool {
-        guard let out = f.scheduledOut ?? f.estimatedOut ?? f.actualOut else { return false }
-        let zone = airport(f.originIcao)?.timeZone ?? .gmt
-        return FlightImportPlan.followKey(f.ident, LocalDay(out, in: zone), reference: reference)
-            == FlightImportPlan.followKey(u.ident, u.day, reference: reference)
+        followKey(f, reference: reference, airport: airport) == FlightImportPlan.followKey(u.ident, u.day, reference: reference)
     }
 
     /// The word under the unit when there is a figure above it.

@@ -29,8 +29,12 @@ public final class FollowLaterQueue {
     }
 
     public func add(_ flights: [UpcomingFlight]) {
-        for f in flights where !items.contains(where: { $0.id == f.id }) { items.append(f) }
-        items.sort { $0.day < $1.day }
+        guard !flights.isEmpty else { return }
+        var seen = Set(items.map(\.id))
+        let additions = flights.filter { seen.insert($0.id).inserted }
+        guard !additions.isEmpty else { return }
+        // Publish one sorted list. Keep the saved copy when another import repeats a flight.
+        items = (items + additions).sorted { $0.day < $1.day }
         save()
     }
 

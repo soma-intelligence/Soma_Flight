@@ -48,6 +48,10 @@ public final class FriendsStore {
     public private(set) var isShowingCache = false
     /// When the copy on show was saved, while `isShowingCache`.
     public private(set) var cachedAt: Date?
+    /// When the list on show was last confirmed: the last load that worked, or the saved copy's time.
+    public private(set) var fetchedAt: Date?
+    /// The last load found no connection.
+    public var isOffline: Bool { error == .offline }
     /// Why the last load failed. Actions report in `actionError` instead (E6).
     public private(set) var error: APIError?
     /// Why the last action failed (accept, decline, cancel, remove, a switch, the code), with a retry that
@@ -132,8 +136,10 @@ public final class FriendsStore {
             if let me { self.me = me }
             error = nil
             isShowingCache = false; cachedAt = nil
+            let confirmed = clock()
+            fetchedAt = confirmed
             await cache?.save(friends: FriendsSnapshot(friends: friends, requests: requests, flights: self.flights,
-                                                       me: self.me, savedAt: clock()))
+                                                       me: self.me, savedAt: confirmed))
         } catch {
             _ = try? await m
             guard gen == generation else { return }
@@ -156,7 +162,7 @@ public final class FriendsStore {
         requests = saved.requests
         flights = Self.sorted(saved.friendFlights)
         if me == nil { me = saved.me }
-        cachedAt = saved.savedAt
+        cachedAt = saved.savedAt; fetchedAt = saved.savedAt
         isShowingCache = true
     }
 
@@ -215,7 +221,7 @@ public final class FriendsStore {
 
         public var title: String {
             switch self {
-            case .inTheAir: "In the Air"
+            case .inTheAir: "In progress"
             case .upcoming: "Upcoming"
             case .noFlights: "No Upcoming Flights"
             }

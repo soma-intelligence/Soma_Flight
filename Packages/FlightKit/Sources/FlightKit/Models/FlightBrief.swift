@@ -64,11 +64,7 @@ public enum BriefFacts {
 
     /// "14:35" at `tz`, always 24 hour (the backend's format whatever the user's clock).
     static func clock(_ date: Date, _ tz: TimeZone) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = tz
-        f.dateFormat = "HH:mm"
-        return f.string(from: date)
+        DateFormatters.string(date, "HH:mm", tz)
     }
 
     static func clamp(_ n: Int, _ range: ClosedRange<Int>) -> Int { min(range.upperBound, max(range.lowerBound, n)) }

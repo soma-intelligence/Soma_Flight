@@ -31,7 +31,8 @@ public final class PassportStore {
     public private(set) var revision = 0
 
     private var all: [PastFlight] = [] {
-        didSet { remap() }
+        // A refresh that brings back the same history leaves every figure as it is.
+        didSet { if all != oldValue { remap() } }
     }
     /// Followed flights that are over but not archived yet (`showLanded`), shown until the history has
     /// their archived row. Never saved to the device's copy.
@@ -60,7 +61,13 @@ public final class PassportStore {
     /// `all` as the core reads it: airlines as ICAO codes, countries filled from the airports.
     private var mapped: [PastFlight] = []
     private var core: [FlightCore.PastFlight] = []
-    private var facts: [AircraftFact] = []
+    private var facts: [AircraftFact] = [] {
+        didSet { if facts != oldValue { figures = [:] } }
+    }
+    /// The figures already worked out, by year (nil: all time): going back to a year shows them at once.
+    @ObservationIgnored private var figures: [Int?: Figures] = [:]
+    /// The Schengen count of the last day asked for; the card asks on every render.
+    @ObservationIgnored private var schengenAnswer: (day: Schengen.Day, summary: Schengen.Summary?)?
     /// The registrations `facts` was asked for, so a reload with the same tails does not ask again.
     private var factsAskedFor: [String]?
 
@@ -126,16 +133,21 @@ public final class PassportStore {
 
     /// CO2 for one passenger over the selected year's flights (`FlightEmissions`, economy when the class is
     /// not noted), and how many flights it counts (canceled and private ones add nothing).
-    public var emissions: (kilograms: Double, flights: Int) { FlightEmissions.total(flights) }
+    public private(set) var emissions: (kilograms: Double, flights: Int) = (0, 0)
 
     /// The Schengen 90/180 count on `now`'s date (in `zone`) over the whole history, whatever the year; nil
     /// when the history never shows the traveller in the area.
     public func schengen(on now: Date, in zone: TimeZone = .current) -> Schengen.Summary? {
-        Schengen.summary(mapped, on: Schengen.Day(now, in: zone), airport: airport)
+        let day = Schengen.Day(now, in: zone)
+        _ = revision // the count follows the history: whoever reads it is told when the figures change
+        if let held = schengenAnswer, held.day == day { return held.summary }
+        let summary = Schengen.summary(mapped, on: day, airport: airport)
+        schengenAnswer = (day, summary)
+        return summary
     }
 
     /// The selected year's flights that arrived latest, most late first, ten at most (the delay page's list).
-    public var mostDelayed: [PastFlight] { PassportPicks.mostDelayed(flights) }
+    public private(set) var mostDelayed: [PastFlight] = []
 
     /// The most flown aircraft type of the year, from the reference list when it knows the designator.
     public var mostFlownType: AircraftType? { aircraft.mostFlown.flatMap { reference.type($0.icaoType) } }
@@ -293,6 +305,8 @@ public final class PassportStore {
         let had = years
         mapped = Self.mapped(rows, reference: reference, airport: airport)
         core = mapped.map(\.coreFlight)
+        figures = [:]; schengenAnswer = nil
+        years = Array(Set(mapped.map(\.localYear))).sorted(by: >)
         // The chosen year lost its last flight (deleted, or edited to another year): its chip is gone, so
         // the page goes back to All-Time instead of staying on an empty year nothing leads out of. Only a
         // year the history held before this change: a year chosen ahead of its flights is left alone.
@@ -327,19 +341,36 @@ public final class PassportStore {
         return t.uppercased()
     }
 
+    /// Everything the Passport shows for one year.
+    private struct Figures {
+        var flights: [PastFlight]
+        var mappedInYear: [PastFlight]
+        var stats: PassportStats
+        var delayReport: DelayReport
+        var detail: PassportDetail
+        var aircraft: AircraftStats
+        var emissions: (kilograms: Double, flights: Int)
+        var mostDelayed: [PastFlight]
+    }
+
     private func recompute() {
-        let y = year.map(Int32.init)
-        let history = rows
-        let historyYears = history.map(\.localYear)
-        years = Array(Set(historyYears)).sorted(by: >)
-        flights = zip(history, historyYears).filter { year == nil || $0.1 == year }.map(\.0).sorted { $0.date > $1.date }
-        mappedInYear = mapped.filter { year == nil || $0.localYear == year }
-        stats = PassportStats.compute(core: core, year: year)
-        delayReport = DelayReport.compute(mapped, year: year)
-        detail = FlightCore.computePassportDetail(flights: core, year: y, countries: countries)
-        aircraft = FlightCore.computeAircraftStats(flights: core, year: y, types: types, facts: facts.map(\.coreFact),
-                                                   asOf: Int64(asOf.timeIntervalSince1970))
+        let f = figures[year] ?? work(out: year)
+        figures[year] = f
+        flights = f.flights; mappedInYear = f.mappedInYear; stats = f.stats; delayReport = f.delayReport
+        detail = f.detail; aircraft = f.aircraft; emissions = f.emissions; mostDelayed = f.mostDelayed
         revision += 1
+    }
+
+    private func work(out year: Int?) -> Figures {
+        let y = year.map(Int32.init)
+        let kept = rows.filter { year == nil || $0.localYear == year }.sorted { $0.date > $1.date }
+        return Figures(
+            flights: kept, mappedInYear: mapped.filter { year == nil || $0.localYear == year },
+            stats: PassportStats.compute(core: core, year: year), delayReport: DelayReport.compute(mapped, year: year),
+            detail: FlightCore.computePassportDetail(flights: core, year: y, countries: countries),
+            aircraft: FlightCore.computeAircraftStats(flights: core, year: y, types: types, facts: facts.map(\.coreFact),
+                                                      asOf: Int64(asOf.timeIntervalSince1970)),
+            emissions: FlightEmissions.total(kept), mostDelayed: PassportPicks.mostDelayed(kept))
     }
 }
 

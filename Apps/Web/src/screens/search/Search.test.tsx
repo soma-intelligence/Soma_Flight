@@ -165,8 +165,8 @@ describe("Search", () => {
   });
 
   it.each([
-    ["rate_limited", "Too many searches. Try again in a few minutes."],
-    ["provider_unavailable", "Flight data is temporarily unavailable. Showing the last update."],
+    ["rate_limited", "Too many requests. Try again in a few minutes."],
+    ["provider_unavailable", "Flight data is temporarily unavailable. Try again in a moment."],
   ] as const)("%s shows the app's error copy and keeps the query", async (code, copy) => {
     failWith(new ApiError(code, code === "rate_limited" ? 429 : 503));
     show();

@@ -163,12 +163,13 @@ final class PastFlightEditorModel {
         defer { isSaving = false }
         saveError = nil
         if await store.delete(original.id) { return true }
-        saveError = store.writeError.map(Self.message) ?? "This flight could not be deleted."
+        saveError = store.writeError.map { $0 == .notFound ? Self.message($0) : $0.message(hasContent: false) }
+            ?? "This flight could not be deleted."
         return false
     }
 
     static func message(_ error: APIError) -> String {
-        error == .notFound ? "This flight is no longer in your history." : error.message
+        error == .notFound ? "This flight is no longer in your history." : error.saveMessage
     }
 
     // MARK: Search
@@ -413,9 +414,8 @@ struct PastFlightEditorSheet: View {
             heading("Notes").scaledPadding(.top, 24)
                 .id(Anchor.problem(.notes))
             FormField("Notes", text: $model.notes, prompt: "Anything to remember", error: model.errors[.notes],
-                      capitalization: .sentences, submitLabel: .return, axis: .vertical,
+                      capitalization: .sentences, submitLabel: .return, axis: .vertical, lines: 3...8, showsLabel: false,
                       focus: $focus, field: .notes)
-                .lineLimit(3...8)
                 .onChange(of: model.notes) { model.errors[.notes] = nil }
 
             if model.isEditing {

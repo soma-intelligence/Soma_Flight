@@ -135,9 +135,9 @@ struct DepartArrive: View {
 
     var body: some View {
         let out = DetailFacts.bestOut(flight), arr = DetailFacts.bestIn(flight)
-        // Both zones must be known: a guess from the phone's zone could show a wrong day.
-        let marker: String? = if let out, let arr, let o = origin, let d = destination {
-            DetailFacts.dayMarker(departure: out, depTz: o.timeZone, arrival: arr, arrTz: d.timeZone)
+        let marker: String? = if let out, let arr {
+            DetailFacts.dayMarker(departure: out, depTz: origin?.timeZone ?? .gmt,
+                                  arrival: arr, arrTz: destination?.timeZone ?? .gmt)
         } else { nil }
         VStack(alignment: .leading, spacing: 0) {
             side(arriving: false, code: flight.originCode, icao: flight.originIcao, airport: origin, time: out,
@@ -155,7 +155,7 @@ struct DepartArrive: View {
                                             actual: flight.actualIn),
                  scheduled: flight.scheduledIn,
                  offset: DetailFacts.offsetMinutes(scheduled: flight.scheduledIn, estimated: flight.estimatedIn,
-                                                   actual: flight.actualIn ?? flight.actualOn),
+                                                   actual: flight.actualIn),
                  gate: flight.gateDestination, terminal: flight.terminalDestination, belt: flight.baggageBelt,
                  marker: marker)
         }
@@ -184,20 +184,23 @@ struct DepartArrive: View {
     private func side(arriving: Bool, code: String, icao: String, airport: Airport?, time: Date?, word: String,
                       scheduled: Date?, offset: Int?, gate: String?, terminal: String?, belt: String?,
                       marker: String?) -> some View {
-        let tz = airport?.timeZone ?? .current
         // Late in the flight's delay colour, early or on time in green, plain while only the schedule is known.
         let tone: Color = switch offset {
         case nil: Theme.primary
         case let m? where m >= 1: lateTone
-        default: Theme.onTime
+        default: Theme.onTimeText
         }
-        // "16m late", "On time": sentence case, as on the hero and the home row.
-        let status = DetailFacts.offsetPhrase(offset) ?? word
-        let statusTone = offset == nil ? Theme.secondary : tone
         // The schedule, struck through beside the time, once the best time moved off it.
         let struck: String? = if let scheduled, let offset, offset != 0 {
-            Format.clock(scheduled, tz, units.clock)
+            Format.airportClock(scheduled, airport, units.clock)
         } else { nil }
+        // The struck schedule already says how late: the line under it only marks an estimate. Otherwise
+        // "On time", or "Scheduled" while only the schedule is known.
+        let status: String? = struck == nil ? DetailFacts.offsetPhrase(offset) ?? word
+            : word == "Estimated" ? word : nil
+        let statusTone = struck == nil && offset != nil ? tone : Theme.secondary
+        // The hero shows the next gate too. On purpose: during the trip each end reads whole on its own.
+        let terminalText = terminal.map { Format.words("Terminal \($0)") }
         return VStack(alignment: .leading, spacing: 4) {
             Button { onAirport(airport?.id ?? icao) } label: {
                 HStack(spacing: 6) {
@@ -222,12 +225,11 @@ struct DepartArrive: View {
             // Time and gate side by side; at accessibility sizes the gate and terminal go under the time
             // so the time keeps its size.
             let stacked = typeSize.isAccessibilitySize
-            let terminalText = "Terminal \(terminal ?? "--")"
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .center) {
                     HStack(alignment: .lastTextBaseline, spacing: 6) {
                         HStack(alignment: .top, spacing: 2) {
-                            Text(time.map { Format.clock($0, tz, units.clock) } ?? "--:--")
+                            Text(time.map { Format.airportClock($0, airport, units.clock) } ?? "--:--")
                                 .scaledFont(40, weight: .semibold)
                                 .monospacedDigit()
                                 .foregroundStyle(time == nil ? Theme.secondary : tone)
@@ -256,16 +258,16 @@ struct DepartArrive: View {
                     }
                 }
                 if stacked {
-                    Text(ui: status).scaledFont(14, weight: .medium).foregroundStyle(statusTone)
+                    if let status { Text(ui: status).scaledFont(14, weight: .medium).foregroundStyle(statusTone) }
                     badges(gate: gate, belt: belt, arriving: arriving).scaledPadding(.top, 6)
-                    Text(ui: terminalText).scaledFont(14).foregroundStyle(Theme.secondary)
-                } else {
+                    if let terminalText { Text(ui: terminalText).scaledFont(14).foregroundStyle(Theme.secondary) }
+                } else if status != nil || terminalText != nil {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(ui: status)
+                        Text(ui: status ?? "")
                             .scaledFont(14, weight: offset == nil ? .regular : .medium)
                             .foregroundStyle(statusTone)
                         Spacer(minLength: 12)
-                        Text(ui: terminalText)
+                        Text(ui: terminalText ?? "")
                             .scaledFont(14)
                             .foregroundStyle(Theme.secondary)
                             .lineLimit(1)
@@ -277,14 +279,14 @@ struct DepartArrive: View {
     }
 
     /// The arrival's baggage belt (once known) beside the gate; before the departure gate is known, its
-    /// likely value in the dashed guess style.
+    /// likely value in the dashed guess style. Nothing for a gate nobody posted.
     @ViewBuilder private func badges(gate: String?, belt: String?, arriving: Bool) -> some View {
         HStack(spacing: 6) {
             if let belt { BeltBadge(belt: belt) }
-            if gate == nil, !arriving, let guess = predictedGate?.badge {
+            if gate == nil, !arriving, !GlanceFacts.hasLeft(flight), let guess = predictedGate?.badge {
                 PredictedGateBadge(label: guess, arriving: arriving)
-            } else {
-                GateBadge(gate: gate, arriving: arriving)
+            } else if let gate {
+                GateBadge(gate: gate, arriving: arriving, past: !arriving && GlanceFacts.hasLeft(flight))
             }
         }
     }
@@ -314,6 +316,8 @@ struct BeltBadge: View {
 struct GateBadge: View {
     var gate: String?
     var arriving: Bool
+    /// The plane left it: grey, so it never outshines the gate that comes next.
+    var past = false
 
     /// The badge's yellow and the ink on it, the same in both schemes.
     static let yellow = Theme.gateBadge
@@ -326,10 +330,10 @@ struct GateBadge: View {
                         .scaledFont(14, weight: .heavy)
                     Text(ui: gate).scaledFont(18, weight: .bold)
                 }
-                .foregroundStyle(.black)
+                .foregroundStyle(past ? Theme.secondary : .black)
                 .scaledPadding(.horizontal, 10)
                 .scaledPadding(.vertical, 5)
-                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Self.yellow))
+                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(past ? Theme.pill : Self.yellow))
             } else {
                 Text("Gate --")
                     .scaledFont(17, weight: .semibold)

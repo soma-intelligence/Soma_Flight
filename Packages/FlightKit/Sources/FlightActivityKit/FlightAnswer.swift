@@ -22,10 +22,14 @@ public enum FlightAnswer {
             return "\(d.ident) to \(to) is canceled."
         case .diverted:
             return "\(d.ident) to \(to) was diverted."
-        case .landed, .arrived:
-            return "\(d.ident) landed in \(to) at \(d.arrivalTime)" + place(nil, flight.gateDestination) + "."
-        case .departed, .enRoute:
-            return "\(d.ident) to \(to) is in the air and lands at \(d.arrivalTime)"
+        case .landed:
+            return "\(d.ident) landed in \(to)" + place(nil, flight.gateDestination) + "."
+        case .arrived:
+            return "\(d.ident) arrived in \(to) at \(d.arrivalTime)" + place(nil, flight.gateDestination) + "."
+        case .departed:
+            return "\(d.ident) to \(to) left the gate. Gate arrival \(d.arrivalTime)."
+        case .enRoute:
+            return "\(d.ident) to \(to) is in the air and arrives at the gate at \(d.arrivalTime)"
                 + delay(flight.arrivalDelayMinutes) + place(flight.terminalDestination, flight.gateDestination) + "."
         case .scheduled, .unknown:
             return "\(d.ident) to \(to) departs at \(d.departureTime)"

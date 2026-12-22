@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Friend, FriendFlight } from "@/data/friends";
 import { ua990 } from "@/test/flight";
-import { sections, since, upcomingFlight, waitSpan, when } from "./facts";
+import { sections, upcomingFlight, waitSpan, when } from "./facts";
 
 const NOW = new Date("2026-10-30T12:00:00Z");
 const friend = (id: string, name: string): Friend => ({
@@ -27,10 +27,13 @@ describe("friends facts", () => {
   });
 
   it("words a flight's status", () => {
-    expect(when(ua990({ scheduledOut: new Date(NOW.getTime() + 3 * 3600_000) }), NOW).text).toBe("departs in 3h");
-    expect(when(ua990({ status: "canceled" }), NOW)).toEqual({ text: "canceled", tone: "very-late" });
-    expect(when(ua990({ status: "en_route", scheduledIn: new Date(NOW.getTime() + 80 * 60_000) }), NOW).text).toBe(
-      "in the air · lands in 1h 20m",
+    expect(when(ua990({ scheduledOut: new Date(NOW.getTime() + 3 * 3600_000) }), NOW).text).toBe("Departs in 3h");
+    expect(when(ua990({ status: "canceled" }), NOW)).toEqual({ text: "Canceled", tone: "very-late" });
+    const scheduledIn = new Date("2026-10-31T01:39:00Z");
+    const air = { status: "en_route" as const, scheduledIn, estimatedIn: null };
+    expect(when(ua990(air), NOW, "Europe/Paris").text).toBe("Scheduled arrival 02:39");
+    expect(when(ua990({ ...air, estimatedIn: new Date("2026-10-31T01:50:00Z") }), NOW, "Europe/Paris").text).toBe(
+      "Arrives 02:50 · 11m late",
     );
   });
 
@@ -52,9 +55,5 @@ describe("friends facts", () => {
     const flights = [ff("a", { id: "f1", status: "landed" }), ff("a", { id: "f2", status: "scheduled" })];
     expect(upcomingFlight(flights, "a")?.id).toBe("f2");
     expect(upcomingFlight([ff("a", { status: "arrived" })], "a")).toBeNull();
-  });
-
-  it("words the friendship's start", () => {
-    expect(since(new Date("2026-10-15T12:00:00Z"))).toBe("Friends since October 2026");
   });
 });

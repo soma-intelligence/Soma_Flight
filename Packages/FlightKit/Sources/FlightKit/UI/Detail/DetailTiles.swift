@@ -148,7 +148,7 @@ struct NotesCard: View {
                     .foregroundStyle(notes == nil ? Theme.secondary.opacity(0.8) : Theme.primary)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
                     .scaledPadding(.horizontal, 16)
                     .scaledPadding(.vertical, 14)
             }
@@ -253,7 +253,7 @@ final class DetailEditModel {
         isSaving = true
         defer { isSaving = false }
         if await store.saveDetails(next) { return true }
-        error = store.detailsError?.message ?? "This flight is no longer in My Flights."
+        error = store.detailsError?.saveMessage ?? "This flight is no longer in My Flights."
         return false
     }
 }
@@ -317,7 +317,6 @@ struct DetailEditSheet: View {
             #if os(iOS)
             .toolbar(.hidden, for: .navigationBar)
             #endif
-            .keyboardDoneBar()
             .onChange(of: model.text) { model.error = nil }
         }
         .guardsUnsavedChanges(isDirty: model.isDirty, isSaving: model.isSaving)
@@ -329,14 +328,14 @@ struct DetailEditSheet: View {
         Task { if await model.save(to: store) { dismiss() } }
     }
 
-    /// The notes as a labelled multi-line field, the count of characters under it.
+    /// The notes as a multi-line field (the header names it); the count shows only near the limit.
     private var notesField: some View {
         @Bindable var model = model
+        let count = model.text.unicodeScalars.count
         return FormField("Notes", text: $model.text, error: model.error,
-                         footnote: String(localized: "\(model.text.unicodeScalars.count) of \(FollowDetails.maxNotes)",
-                                          bundle: .main),
-                         submitLabel: .return, axis: .vertical)
-            .lineLimit(8...20)
+                         footnote: count < FollowDetails.maxNotes * 9 / 10 ? nil
+                             : String(localized: "\(count) of \(FollowDetails.maxNotes)", bundle: .main),
+                         submitLabel: .return, axis: .vertical, lines: 8...20, showsLabel: false)
     }
 
     private var form: some View {

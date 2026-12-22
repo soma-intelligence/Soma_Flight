@@ -1,7 +1,7 @@
 import type { Friend, FriendFlight } from "@/data/friends";
 import { friendName } from "@/data/friends";
 import type { Flight } from "@/data/types";
-import { bestIn, bestOut, destinationCode, ident, originCode } from "@/ui/format";
+import { bestIn, bestOut, clock, delayLevel, destinationCode, duration, ident, originCode } from "@/ui/format";
 import type { AirportInfo } from "@/ui/airports";
 
 export const EMPTY_TITLE = "Fly apart, stay close";
@@ -62,29 +62,40 @@ export function waitSpan(minutes: number): string {
   return d === 1 ? "1 day" : `${d} days`;
 }
 
-export type Tone = "on-time" | "very-late" | "diverted" | "secondary";
+export type Tone = "on-time" | "late" | "very-late" | "diverted" | "secondary";
 
-/** The short status after the route on a friend's row, with its tone: "departs in 3h", "in the air · lands in 1h 20m". */
-export function when(f: Flight, now: Date): { text: string; tone: Tone } {
+/**
+ * The short status under the route on a friend's row, with its tone: "Departs in 3h", "Arrives 02:50 · 11m late"
+ * in the arrival airport's time (what a pickup needs). Without an estimate it says the time is the schedule's.
+ */
+export function when(f: Flight, now: Date, arrivalZone?: string | null, twelveHour = false): { text: string; tone: Tone } {
   switch (f.status) {
     case "canceled":
-      return { text: "canceled", tone: "very-late" };
+      return { text: "Canceled", tone: "very-late" };
     case "diverted":
-      return { text: "diverted", tone: "diverted" };
+      return { text: "Diverted", tone: "diverted" };
     case "landed":
     case "arrived":
-      return { text: "landed", tone: "secondary" };
+      return { text: "Landed", tone: "secondary" };
     case "departed":
     case "en_route": {
       const end = bestIn(f);
-      const left = end ? Math.trunc((end.getTime() - now.getTime()) / 60_000) : 0;
-      return { text: left > 0 ? `in the air · lands in ${waitSpan(left)}` : "in the air", tone: "on-time" };
+      const time = clock(end, arrivalZone, twelveHour);
+      const text = !end
+        ? f.status === "departed" ? "Left the gate" : "In the air"
+        : f.actualIn || f.estimatedIn ? `Arrives ${time}` : `Scheduled arrival ${time}`;
+      const delta = f.estimatedIn && f.scheduledIn ? f.estimatedIn.getTime() - f.scheduledIn.getTime() : null;
+      const tone = delayLevel(delta, f.status);
+      return {
+        text: delta && delta >= 60000 ? `${text} · ${duration(Math.trunc(delta / 60000))} late` : text,
+        tone: tone === "canceled" || !delta ? "secondary" : tone,
+      };
     }
     default: {
       const out = bestOut(f);
-      if (!out) return { text: "scheduled", tone: "on-time" };
+      if (!out) return { text: "Scheduled", tone: "on-time" };
       const m = Math.trunc((out.getTime() - now.getTime()) / 60_000);
-      return { text: m <= 0 ? "departing now" : `departs in ${waitSpan(m)}`, tone: "on-time" };
+      return { text: m <= 0 ? "Departing now" : `Departs in ${waitSpan(m)}`, tone: "on-time" };
     }
   }
 }
@@ -94,9 +105,4 @@ export function route(f: Flight, lookup: (code: string) => AirportInfo | null): 
   const from = lookup(f.originIcao)?.city ?? originCode(f);
   const to = lookup(f.destinationIcao)?.city ?? destinationCode(f);
   return `${ident(f.ident)} · ${from} → ${to}`;
-}
-
-/** "Friends since October 2026". */
-export function since(d: Date): string {
-  return `Friends since ${new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(d)}`;
 }

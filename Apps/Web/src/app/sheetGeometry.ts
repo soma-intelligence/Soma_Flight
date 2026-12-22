@@ -11,6 +11,8 @@ export type Detent = "collapsed" | "medium" | "expanded";
 export const DETENTS: readonly Detent[] = ["collapsed", "medium", "expanded"];
 
 export type SheetGeometry = {
+  /** Keep recovery controls visible when the map is unavailable. */
+  mapFailed?: boolean;
   /** The full window height. */
   screenHeight: number;
   /** Room kept above the expanded sheet. */
@@ -63,6 +65,7 @@ export function sheetTop(detent: Detent, g: SheetGeometry): number {
     case "expanded":
       return g.safeTop;
     case "medium": {
+      if (g.mapFailed) return Math.min(140, Math.max(g.safeTop, sheetTop("collapsed", g) - MINIMUM_STEP));
       const top = round(g.safeTop + usable(g) * MEDIUM_FRACTION);
       return Math.min(top, sheetTop("collapsed", g) - MINIMUM_STEP);
     }

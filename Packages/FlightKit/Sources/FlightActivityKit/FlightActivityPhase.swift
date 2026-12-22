@@ -3,7 +3,7 @@ import Foundation
 /// Where the flight is for the animated Live Activity (FL-32): at the gate, boarding, in the air, down, or
 /// off the plan.
 public enum FlightActivityPhase: String, Sendable, Hashable {
-    case scheduled, boarding, airborne, landed, canceled, diverted
+    case scheduled, boarding, taxiing, airborne, landed, canceled, diverted
 
     /// Before take-off: the departure gate and the time to departure lead.
     public var isBeforeDeparture: Bool { self == .scheduled || self == .boarding }
@@ -16,7 +16,8 @@ public extension FlightActivityDisplay {
         case .canceled: return .canceled
         case .diverted: return .diverted
         case .landed, .arrived: return .landed
-        case .departed, .enRoute: return .airborne
+        case .departed: return .taxiing
+        case .enRoute: return .airborne
         case .scheduled, .unknown:
             if let boarding = state.boardingAt, (now ?? .now) >= boarding { return .boarding }
             return .scheduled
@@ -27,7 +28,7 @@ public extension FlightActivityDisplay {
     var countdownTarget: Date? {
         switch phase {
         case .scheduled, .boarding: state.estimatedOut
-        case .airborne: state.estimatedIn
+        case .taxiing, .airborne: state.estimatedIn
         default: nil
         }
     }
@@ -40,7 +41,7 @@ public extension FlightActivityDisplay {
         switch phase {
         case .scheduled: countdownRuns ? "Departs in" : "Departing"
         case .boarding: countdownRuns ? "Boarding, departs in" : "Boarding"
-        case .airborne: countdownRuns ? "Lands in" : "Arriving"
+        case .taxiing, .airborne: countdownRuns ? "Arrives in" : "Arriving"
         case .landed: state.status == .arrived ? "Arrived" : "Landed"
         case .canceled: "Canceled"
         case .diverted: "Diverted"
@@ -57,7 +58,7 @@ public extension FlightActivityDisplay {
         switch phase {
         case .landed: return Self.clock(state.phaseStartedAt ?? state.estimatedIn, destinationZone, twelveHour: twelveHour)
         case .scheduled, .boarding: return departureTime
-        case .airborne: return arrivalTime
+        case .taxiing, .airborne: return arrivalTime
         case .canceled: return "Canceled"
         case .diverted: return "Diverted"
         }
@@ -75,6 +76,7 @@ public extension FlightActivityDisplay {
     var phaseSymbol: String {
         switch phase {
         case .scheduled, .boarding: "door.left.hand.open"
+        case .taxiing: "airplane.departure"
         case .airborne: "airplane"
         case .landed: "airplane.arrival"
         case .canceled: "xmark"
@@ -86,7 +88,7 @@ public extension FlightActivityDisplay {
     var currentGate: String? {
         switch phase {
         case .scheduled, .boarding: state.gateOrigin
-        case .airborne, .landed: state.gateDestination
+        case .taxiing, .airborne, .landed: state.gateDestination
         case .canceled, .diverted: nil
         }
     }
@@ -102,7 +104,7 @@ public extension FlightActivityDisplay {
     var compactLabel: String {
         switch phase {
         case .scheduled, .boarding: state.gateOrigin ?? attributes.destinationIata
-        case .airborne: attributes.destinationIata
+        case .taxiing, .airborne: attributes.destinationIata
         case .landed: state.gateDestination ?? attributes.destinationIata
         case .canceled, .diverted: attributes.destinationIata
         }
@@ -121,7 +123,7 @@ public extension FlightActivityDisplay {
             return min(1, max(0, 1 - left / Self.ringLead))
         case .airborne: return progress
         case .landed: return 1
-        case .canceled, .diverted: return 0
+        case .taxiing, .canceled, .diverted: return 0
         }
     }
 
@@ -135,7 +137,8 @@ public extension FlightActivityDisplay {
         switch phase {
         case .scheduled: return String(localized: "Departs \(departureTime), \(origin) to \(dest)", bundle: .main)
         case .boarding: return String(localized: "Boarding, departs \(departureTime)", bundle: .main)
-        case .airborne: return String(localized: "to \(dest), lands \(arrivalTime)", bundle: .main)
+        case .taxiing: return UIText.localized("Left the gate")
+        case .airborne: return String(localized: "to \(dest), arrives \(arrivalTime)", bundle: .main)
         case .landed:
             return [dest, state.gateDestination.map { "Gate \($0)" }, state.belt.map { "Belt \($0)" }]
                 .compactMap { $0 }.joined(separator: ", ")

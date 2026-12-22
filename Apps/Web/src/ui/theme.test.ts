@@ -8,7 +8,7 @@ const css = readFileSync(path.join(import.meta.dirname, "theme.css"), "utf8");
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 const colors = [
-  ...swift.matchAll(/static let (\w+)\s*=\s*Color\(light:\s*0x([0-9A-Fa-f]{6}),\s*dark:\s*0x([0-9A-Fa-f]{6})\)/g),
+  ...swift.matchAll(/static let (\w+)\s*=\s*Color\(light:\s*0x([0-9A-Fa-f]{6}),\s*dark:\s*0x([0-9A-Fa-f]{6})[,)]/g),
 ].map((m) => ({ name: m[1], light: m[2].toLowerCase(), dark: m[3].toLowerCase() }));
 
 /** Body of the first block whose selector line starts with `selector`. */

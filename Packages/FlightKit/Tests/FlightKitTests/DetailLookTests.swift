@@ -28,7 +28,12 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
         #expect(DetailFacts.statusTone(f) == Theme.onTime)
         f.actualIn = date("2026-04-25T18:45:00Z"); f.status = .landed
         #expect(DetailFacts.landedTitle(f) == "Landed 5m Late")
-        #expect(DetailFacts.statusTone(f) == Theme.veryLate)
+        #expect(DetailFacts.statusTone(f) == Theme.onTime)
+        f.actualIn = nil
+        f.estimatedIn = nil
+        f.actualOn = date("2026-04-25T18:35:00Z")
+        f.scheduledOn = date("2026-04-25T18:30:00Z")
+        #expect(DetailFacts.landedTitle(f) == "Landed 5m Late")
         f.status = .scheduled
         #expect(DetailFacts.landedTitle(f) == nil)
         #expect(DetailFacts.statusTone(f) == nil)

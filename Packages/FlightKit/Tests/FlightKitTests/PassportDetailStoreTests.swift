@@ -54,6 +54,36 @@ private func flight(_ day: Int, airline: String? = "United", type: String? = "B7
         #expect(Set(s.detail.countries.map(\.iso2)) == ["US", "FR"])
     }
 
+    /// A refresh that brings nothing new costs nothing: no figure moves, so no card is drawn again.
+    @Test func aRefreshWithNothingNewLeavesTheFiguresAlone() async {
+        let s = await store([flight(1), flight(2, delay: 20)])
+        let before = s.revision
+        await s.load()
+        #expect(s.revision == before)
+    }
+
+    /// The figures are kept by year: they still follow a year, its return, and a deleted flight.
+    @Test func keptYearsNeverShowOldFigures() async throws {
+        let s = PassportStore(history: FakeHistoryService(), facts: FakeAircraftFactsService(), asOf: asOf)
+        await s.load()
+        let all = s.stats.flights, emitted = s.emissions.flights, schengen = s.schengen(on: asOf)
+        s.year = 2025
+        #expect(s.stats.flights == 12)
+        #expect(!s.flights.isEmpty && s.flights.allSatisfy { $0.localYear == 2025 })
+        s.year = nil
+        #expect(s.stats.flights == all)
+        #expect(s.emissions.flights == emitted)
+        #expect(s.schengen(on: asOf) == schengen)
+        let gone = try #require(s.flights.first { $0.status == .completed })
+        s.hide(gone.id)
+        #expect(s.stats.flights == all - 1)
+        s.year = 2025
+        s.year = nil
+        #expect(s.stats.flights == all - 1)
+        s.unhide(gone.id)
+        #expect(s.stats.flights == all)
+    }
+
     @Test func yearChangeRecomputes() async {
         let s = PassportStore(history: FakeHistoryService(), facts: FakeAircraftFactsService(), asOf: asOf)
         await s.load()

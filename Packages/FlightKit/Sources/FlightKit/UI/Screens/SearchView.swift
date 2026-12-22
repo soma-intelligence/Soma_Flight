@@ -177,9 +177,12 @@ public struct SearchView: View {
                 ProgressView().controlSize(.small)
             } else if !store.text.isEmpty {
                 Button { store.text = "" } label: {
+                    // A 44 pt target around the small cross; the field keeps its size.
                     Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.secondary)
+                        .padding(14).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .padding(-14)
                 .accessibilityLabel("Clear")
             }
         }
@@ -294,11 +297,6 @@ public struct SearchView: View {
 
     private var results: some View {
         VStack(alignment: .leading, spacing: 0) {
-            let count = store.items.count
-            CapsHeader("Results", trailing: count == 1 ? "1 flight" : String(localized: "\(count) flights", bundle: .main))
-                .scaledPadding(.horizontal, 16)
-                .scaledPadding(.top, 8)
-                .scaledPadding(.bottom, 2)
             ForEach(store.items) { item in
                 switch item {
                 case .live(let flight):
@@ -589,6 +587,21 @@ struct ResultRow: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
+            if let onOpen {
+                Button(action: onOpen) { resultLabel }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text("Open flight"))
+            } else {
+                resultLabel
+            }
+            followButton
+        }
+        .scaledPadding(.horizontal, 16)
+        .scaledPadding(.vertical, 8)
+    }
+
+    private var resultLabel: some View {
+        HStack(spacing: 12) {
             AirlineMark(code: airline.code, key: airline.key, size: mark, decorative: true)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
@@ -596,25 +609,28 @@ struct ResultRow: View {
                     Text("\(originCode) \u{2192} \(destinationCode)").scaledFont(16).foregroundStyle(Theme.primary)
                 }
                 .lineLimitUnlessLargeText(1)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: Self.spoken(result, from: origin?.city ?? originCode,
+                                                                to: destination?.city ?? destinationCode)))
                 HStack(spacing: 5) {
                     if case .live(let f) = result {
                         Circle().fill(f.level.color).frame(width: 7, height: 7)
                     }
-                    Text(ui: times).scaledFont(13).foregroundStyle(Theme.secondary).monospacedDigit()
-                        .lineLimitUnlessLargeText(1)
+                    Text(verbatim: times(spoken: false)).scaledFont(13).foregroundStyle(Theme.secondary).monospacedDigit()
+                        .accessibilityLabel(Text(verbatim: times(spoken: true)))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if case .live(let flight) = result {
+                    let status = FlightStatusSummary.make(for: flight, now: .now, origin: origin,
+                                                          destination: destination, clock: units.clock)
+                    Text(verbatim: status.text).scaledFont(13).foregroundStyle(status.textTone)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer(minLength: 8)
-            followButton
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .scaledPadding(.horizontal, 16)
-        .scaledPadding(.vertical, 8)
         .contentShape(Rectangle())
-        // The Add button keeps its own taps; the rest of the row opens the flight.
-        .onTapGesture { onOpen?() }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Self.spoken(result, from: origin?.city ?? originCode, to: destination?.city ?? destinationCode))
-        .accessibilityAction(named: "Open flight") { onOpen?() }
+        .accessibilityElement(children: .combine)
     }
 
     /// "AF 84, Paris to New York": the cities the codes stand for.
@@ -623,17 +639,25 @@ struct ResultRow: View {
     }
 
     /// Each end's time in its own airport's zone.
-    private var times: String {
+    private func times(spoken: Bool) -> String {
         let o = origin?.timeZone ?? .gmt, d = destination?.timeZone ?? .gmt
         let (outDate, inDate): (Date?, Date?) = switch result {
-        case .live(let f): (f.estimatedOut ?? f.scheduledOut, f.estimatedIn ?? f.scheduledIn)
+        case .live(let f): (DetailFacts.bestOut(f), DetailFacts.bestIn(f))
         case .planned(let p): (p.scheduledOut, p.scheduledIn)
         }
-        let out = outDate.map { Format.clock($0, o, units.clock) } ?? "--:--"
-        let inn = inDate.map { Format.clock($0, d, units.clock) } ?? "--:--"
-        let day = result.scheduledOut.map { ScreenFormat.chipDay($0, o) } ?? ""
-        let planned = if case .planned = result { "  \u{00B7}  Planned" } else { "" }
-        return "\(day)  \(out) \u{2192} \(inn)\(planned)"
+        let out = outDate.map { Format.airportClock($0, origin, units.clock) } ?? "--:--"
+        let inn = inDate.map { Format.airportClock($0, destination, units.clock) } ?? "--:--"
+        let day = outDate.map { ScreenFormat.chipDay($0, o) } ?? ""
+        let marker = outDate.flatMap { start in inDate.flatMap {
+            DetailFacts.dayMarker(departure: start, depTz: o, arrival: $0, arrTz: d)
+        } }
+        let planned = if case .planned = result { " · " + UIText.localized("Planned") } else { "" }
+        let suffix: String = switch (spoken, marker) {
+        case (true, "+1"): ", " + UIText.localized("Next day")
+        case (true, "-1"): ", " + UIText.localized("Previous day")
+        default: marker ?? ""
+        }
+        return "\(day)  \(out) → \(inn)\(suffix)\(planned)"
     }
 
     /// Add morphs into a spinner, then into "Added" with a checkmark that pops in (a cross-fade under
@@ -660,7 +684,9 @@ struct ResultRow: View {
             .scaledPadding(.horizontal, 12)
             .scaledPadding(.vertical, 4)
             .frame(minHeight: 30)
-            .background(Capsule().fill(state == .following ? Theme.pill : Theme.accent))
+            .background(Capsule().fill(state == .following ? Theme.pill : Color(red: 0, green: 0.38, blue: 0.79)))
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
             .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.35, bounce: 0.25), value: state)
         }
         .buttonStyle(.plain)

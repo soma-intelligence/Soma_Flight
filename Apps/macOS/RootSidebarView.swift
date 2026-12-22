@@ -18,6 +18,12 @@ struct RootSidebarView: View {
     @Environment(\.openSettings) private var openSettings
 
     static let panelWidth: CGFloat = 360
+    @State private var width = Self.panelWidth
+    @State private var dragStart: CGFloat?
+
+    private func resize(_ proposed: CGFloat) {
+        width = min(500, max(Self.panelWidth, proposed))
+    }
     /// Space between the panel and the window's left and bottom edges.
     static let panelInset: CGFloat = 12
     static let panelRadius: CGFloat = 26
@@ -46,7 +52,7 @@ struct RootSidebarView: View {
                  isolation: home.isolation)
             // The map fills the window; the panel's side counts as covered, so the camera fits arcs and
             // centres airports in the part of the globe left in view.
-            .safeAreaPadding(.leading, Self.panelWidth + Self.panelInset)
+            .safeAreaPadding(.leading, width + Self.panelInset)
             .ignoresSafeArea(.container, edges: .top)
             .background(Color.black)
             .overlay(alignment: .topLeading) { panel }
@@ -103,7 +109,7 @@ struct RootSidebarView: View {
                 }
         }
         .environment(\.metricsScale, Self.metricsScale)
-        .frame(width: Self.panelWidth)
+        .frame(width: width)
         .background(Theme.background)
         .clipShape(.rect(cornerRadius: Self.panelRadius, style: .continuous))
         .overlay {
@@ -111,6 +117,24 @@ struct RootSidebarView: View {
                 .strokeBorder(.white.opacity(0.08), lineWidth: 1)
         }
         .shadow(color: .black.opacity(0.35), radius: 18, y: 6)
+        .overlay(alignment: .trailing) {
+            Capsule().fill(.secondary.opacity(0.6))
+                .frame(width: 4, height: 40)
+                .frame(width: 16, height: 72)
+                .contentShape(Rectangle())
+                .gesture(DragGesture(coordinateSpace: .global)
+                    .onChanged { value in
+                        if dragStart == nil { dragStart = width }
+                        resize((dragStart ?? width) + value.translation.width)
+                    }
+                    .onEnded { _ in dragStart = nil })
+                .onTapGesture(count: 2) { resize(Self.panelWidth) }
+                .accessibilityElement()
+                .accessibilityLabel("Panel width")
+                .accessibilityValue("\(Int(width))")
+                .accessibilityAdjustableAction { resize(width + ($0 == .increment ? 20 : -20)) }
+                .help("Drag to resize. Double-click to reset.")
+        }
         .padding([.leading, .bottom], Self.panelInset)
     }
 

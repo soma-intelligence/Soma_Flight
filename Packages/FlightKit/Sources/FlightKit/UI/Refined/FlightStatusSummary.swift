@@ -9,16 +9,15 @@ import SwiftUI
 /// The level comes from the delay the words name, through `DelayLevel.for(delay:status:)` (on time under
 /// 15 min, late 15 to 44, very late 45 or more), so the colour and the words always speak of the same delay.
 public struct FlightStatusSummary: Hashable, Sendable {
-    /// "Departed 16m late · lands 05:28", "On time · gate B22", "Canceled", "Diverted to OAK". Built from
-    /// format keys in the app's catalog ("Departed %@ late", "lands %@", "gate %@"), so it reads in the
-    /// user's language; the pieces are joined with " · " (A1).
+    /// "11m late", "On time · gate B22", "Canceled", "Diverted to OAK". The times stand beside it on every
+    /// screen, so it never repeats them. Built from format keys in the app's catalog ("%@ late", "gate %@"),
+    /// so it reads in the user's language; the pieces are joined with " · " (A1).
     public var text: String
     /// The delay level behind the colour.
     public var level: DelayLevel
     /// Fraction of the trip flown, 0...1, while departed or en route; nil otherwise.
     public var progress: Double?
-    /// The text ends with the landing time ("· lands 05:28"), so a caller may mark it estimated without
-    /// searching the (localized) words.
+    /// The text ends with the scheduled arrival ("Scheduled arrival 05:17"): in the air with no estimate.
     public var showsLandingTime: Bool
 
     public init(text: String, level: DelayLevel, progress: Double? = nil, showsLandingTime: Bool = false) {
@@ -70,37 +69,42 @@ public struct FlightStatusSummary: Hashable, Sendable {
             return .init(text: words("Diverted to \(code)"), level: .diverted)
 
         case .landed, .arrived:
-            guard let delay = flight.arrivalDelay else { return .init(text: words("Landed"), level: .onTime) }
+            let atGate = flight.status == .arrived || flight.actualIn != nil
+            guard let delay = flight.arrivalDelay else {
+                return .init(text: atGate ? words("Arrived") : words("Landed"), level: .onTime)
+            }
             let m = Format.minutes(delay)
             let text: String
             if m >= 1 {
                 let span = Format.minutes(m)
-                text = words("Landed \(span) late")
+                text = atGate ? words("Arrived \(span) late") : words("Landed \(span) late")
             } else if m <= -1 {
                 let span = Format.minutes(-m)
-                text = words("Landed \(span) early")
+                text = atGate ? words("Arrived \(span) early") : words("Landed \(span) early")
             } else {
-                text = words("Landed on time")
+                text = atGate ? words("Arrived on time") : words("Landed on time")
             }
             return .init(text: text, level: DelayLevel.for(delay: delay, status: flight.status))
 
         case .departed, .enRoute:
-            let lands = DetailFacts.bestIn(flight).map { date -> String in
-                let time = Format.clock(date, destination?.timeZone ?? .current, clock)
-                return words("lands \(time)")
+            let taxi = flight.status == .departed ? words("Left the gate") : nil
+            let posted = flight.actualIn ?? flight.estimatedIn
+            // Without an estimate the line says the time is only the schedule.
+            let arrival = posted != nil ? nil : flight.scheduledIn.map { date -> String in
+                let time = Format.airportClock(date, destination, clock)
+                return words("Scheduled arrival \(time)")
             }
-            let lead: String, named: Duration?
-            if let dep = flight.departureDelay, Format.minutes(dep) >= 1 {
-                let span = Format.minutes(Format.minutes(dep))
-                lead = words("Departed \(span) late"); named = dep
-            } else if let arr = flight.arrivalDelay, Format.minutes(arr) >= 1 {
-                let span = Format.minutes(Format.minutes(arr))
-                lead = words("\(span) late"); named = arr
-            } else {
-                lead = words("On time"); named = nil
+            let delay = posted.flatMap { eta in flight.scheduledIn.map { Duration.seconds(eta.timeIntervalSince($0)) } }
+            let change = delay.map { value -> String in
+                let minutes = Format.minutes(value)
+                if minutes == 0 { return words("On time") }
+                let span = Format.minutes(abs(minutes))
+                return minutes > 0 ? words("\(span) late") : words("\(span) early")
             }
-            return .init(text: joined(lead, lands), level: DelayLevel.for(delay: named, status: flight.status),
-                         progress: flight.progress(at: now), showsLandingTime: lands != nil)
+            let text = joined(taxi, change, arrival)
+            return .init(text: text.isEmpty ? words("In the air") : text,
+                         level: DelayLevel.for(delay: delay, status: flight.status),
+                         progress: flight.progress(at: now), showsLandingTime: arrival != nil)
 
         case .scheduled, .unknown:
             let gate = flight.gateOrigin.flatMap { g -> String? in g.isEmpty ? nil : words("gate \(g)") }
@@ -110,12 +114,8 @@ public struct FlightStatusSummary: Hashable, Sendable {
             }
             let m = Format.minutes(dep)
             guard m >= 1 else { return .init(text: joined(words("On time"), gate), level: .onTime) }
-            let departs = DetailFacts.bestOut(flight).map { date -> String in
-                let time = Format.clock(date, origin?.timeZone ?? .current, clock)
-                return words("departs \(time)")
-            }
             let span = Format.minutes(m)
-            return .init(text: joined(words("\(span) late"), departs, gate),
+            return .init(text: joined(words("\(span) late"), gate),
                          level: DelayLevel.for(delay: dep, status: flight.status))
         }
     }

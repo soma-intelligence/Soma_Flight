@@ -53,7 +53,7 @@ public struct FlightWidgetDisplay: Sendable, Hashable {
         case .diverted: return ("", "DIVERTED")
         case .landed, .arrived: return ("", "LANDED")
         case .departed, .enRoute:
-            guard let end = flight.bestIn else { return ("", "IN AIR") }
+            guard let end = flight.bestIn else { return ("", flight.status == .departed ? "DEPARTED" : "IN AIR") }
             let m = Int(end.timeIntervalSince(date) / 60)
             guard m >= 1 else { return ("", "ARRIVING") }
             return (m >= 60 ? "\(m / 60)h" : "\(m)m", "LEFT")
@@ -90,11 +90,15 @@ public struct FlightWidgetDisplay: Sendable, Hashable {
 
     /// How a time is coloured on the flight sheet: late in red, early or on time in green, plain while
     /// only the schedule is known.
-    public enum Tone: Sendable, Hashable { case neutral, onTime, late }
+    public enum Tone: Sendable, Hashable { case neutral, onTime, late, veryLate }
 
     public static func tone(_ minutes: Int?) -> Tone {
         guard let minutes else { return .neutral }
-        return minutes >= 1 ? .late : .onTime
+        switch DelayLevel.for(delay: .seconds(minutes * 60), status: .scheduled) {
+        case .veryLate: return .veryLate
+        case .late: return .late
+        default: return .onTime
+        }
     }
 
     public var departureTone: Tone { Self.tone(flight.departureDelayMinutes) }
@@ -143,9 +147,10 @@ public struct FlightWidgetDisplay: Sendable, Hashable {
         switch flight.status {
         case .canceled: return "Canceled"
         case .diverted: return "Diverted"
-        case .landed, .arrived:
-            return "Landed \(arrivalTime)"
-        case .departed, .enRoute:
+        case .landed: return "Landed"
+        case .arrived: return "Arrived \(arrivalTime)"
+        case .departed: return "Left the gate · \(arrivalTime)"
+        case .enRoute:
             let c = countdown
             let left = c.value.isEmpty ? c.unit.capitalized : "\(c.value) left"
             return "Arrives \(arrivalTime) · \(left)"

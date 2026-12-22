@@ -61,6 +61,10 @@ public struct UnavailableFriendsService: FriendsService {
 /// invitation link that answers as Jun's. Their flights are the seed's, under new ids, so the globe can tell
 /// them from the user's own.
 public actor FakeFriendsService: FriendsService {
+    #if DEBUG
+    private var scenario = FlightQualityScenario.normal
+    func setLabScenario(_ mode: FlightQualityScenario) { scenario = mode }
+    #endif
     public static let maya = UUID(uuidString: "F7E4D000-0000-4000-8000-00000000A0A1")!
     public static let theo = UUID(uuidString: "F7E4D000-0000-4000-8000-00000000A0A2")!
     public static let samRequest = UUID(uuidString: "F7E4D000-0000-4000-8000-00000000B0B1")!
@@ -112,6 +116,9 @@ public actor FakeFriendsService: FriendsService {
     public func setNextError(_ error: APIError?) { nextError = error }
 
     private func check() throws(APIError) {
+        #if DEBUG
+        if let error = scenario.error { throw error }
+        #endif
         if let e = nextError { nextError = nil; throw e }
     }
 
@@ -124,7 +131,13 @@ public actor FakeFriendsService: FriendsService {
 
     public func setPaused(_ paused: Bool) async throws(APIError) { try check(); me.sharingPaused = paused }
 
-    public func friends() async throws(APIError) -> [Friend] { try check(); return friendList }
+    public func friends() async throws(APIError) -> [Friend] {
+        #if DEBUG
+        try await scenario.wait()
+        #endif
+        try check()
+        return friendList
+    }
 
     public func requests() async throws(APIError) -> [FriendRequest] { try check(); return pending }
 

@@ -309,7 +309,7 @@ public struct OpsReport: Sendable, Hashable {
             first = "Flights at \(code) are running late, \(delays) on average. "
                 + "\(capitalized(labels(i))) \(plural(i) ? "are" : "is") the likely cause, \(effect(i, continuous: true))."
         case .notWeather?:
-            first = "Flights at \(code) are running late, \(delays) on average. The weather is fine, so the cause lies elsewhere."
+            first = "Flights at \(code) are running late, \(delays) on average."
         case .weatherAhead(let i)?:
             first = "Flights at \(code) are close to time for now, but \(labels(i)) could \(effect(i, continuous: false))."
         case .normal?:
@@ -385,8 +385,8 @@ extension AirportFacts {
         switch cause {
         case .weather(let i): Format.words("Likely weather related. \(i.reason).")
         case .notWeather(let i):
-            i.level == .minor ? Format.words("Weather is not the main cause: only \(OpsReport.labels(i)) here.")
-                : Format.words("The weather is fine, so the delays have another cause.")
+            // Nothing to say with fine weather: the FAA's own reason may still be low clouds earlier on.
+            i.level == .minor ? Format.words("Weather is not the main cause: only \(OpsReport.labels(i)) here.") : nil
         case .weatherAhead(let i): Format.words("Weather to watch. \(i.reason).")
         case .normal: nil
         }

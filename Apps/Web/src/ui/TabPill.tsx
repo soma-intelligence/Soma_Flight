@@ -41,7 +41,7 @@ export function TabPill({ tab, onTab, onSearch }: { tab: Tab; onTab: (t: Tab) =>
               aria-pressed={selected}
               onClick={() => onTab(t)}
               className={`relative flex h-[51px] flex-1 flex-col items-center justify-center gap-[2px] rounded-full ${
-                selected ? "text-[var(--sf-accent)]" : "text-[var(--sf-primary)]"
+                selected ? "text-[var(--sf-accent-text)]" : "text-[var(--sf-primary)]"
               }`}
             >
               <Icon size={21} strokeWidth={2} aria-hidden />

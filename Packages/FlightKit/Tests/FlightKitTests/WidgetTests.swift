@@ -249,8 +249,9 @@ import Testing
         let plain = FlightWidgetDisplay(widgetFlight(), at: now)
         #expect(plain.statusLine == "Departs \(plain.departureTime) · Scheduled")
         #expect(plain.departureTone == .neutral && plain.scheduledDeparture == nil)
-        #expect(FlightWidgetDisplay(widgetFlight(status: .landed, out: -300, duration: 240), at: now).statusLine
-                .hasPrefix("Landed "))
+        #expect(FlightWidgetDisplay(widgetFlight(status: .landed, out: -300, duration: 240), at: now).statusLine == "Landed")
+        #expect(FlightWidgetDisplay.tone(14) == .onTime)
+        #expect(FlightWidgetDisplay.tone(45) == .veryLate)
         #expect(FlightWidgetDisplay.offsetWord(65) == "1h 5m Late")
     }
 

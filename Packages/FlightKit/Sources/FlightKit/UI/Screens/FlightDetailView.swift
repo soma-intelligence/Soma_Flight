@@ -27,10 +27,12 @@ public struct FlightDetailView: View {
     @Environment(\.requestSignIn) private var requestSignIn
     @Environment(\.stopFollowing) private var stopFollowing
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.connectivity) private var connectivity
     /// "Stop following AF 84?" when no Undo is on offer (`stopFollowing` not wired or the flight not listed).
     @State private var confirmingStop = false
     /// The system drops this app's alerts (E5): the bell shows off and opens Settings.
-    @State private var alertsDenied = false
+    @State private var permission: NotificationPermission?
+    private var alertsDenied: Bool { permission == .denied }
     @State private var askingSettings = false
     /// The flight's live link (made on Share, stopped from the menu); nil for Passport flights.
     @State private var sharing: FlightShareModel?
@@ -73,9 +75,16 @@ public struct FlightDetailView: View {
                         .scaledPadding(.top, 10)
                         .scaledPadding(.bottom, 4)
                     ScrollViewReader { proxy in
-                        ScreenScroll(scrolls: scrolls) { sections(flight, now: now) }
+                        ScreenScroll(scrolls: scrolls) { sections(flight, now: now, proxy: proxy) }
                             .defaultScrollAnchor(Self.startAnchor)
                             .task(id: store.routeHistory != nil) { await jumpForScreenshots(proxy) }
+                    }
+                    // Reserve the bar's actual height, including Dynamic Type. Keep the scroll
+                    // viewport and its hit targets entirely above the controls.
+                    if !Self.barInHeader && barShown {
+                        actionBar(flight)
+                            .padding(.top, 8)
+                            .transition(.opacity)
                     }
                 } else {
                     if let onClose {
@@ -92,10 +101,6 @@ public struct FlightDetailView: View {
             }
         }
         .background(Theme.background)
-        // The glass action bar (R4), pinned above the home indicator; the content pads itself to end above it.
-        .detailActionBar(shown: store.flight != nil && !Self.barInHeader && barShown) {
-            if let flight = store.flight { actionBar(flight) }
-        }
         // Only the flip is state: a height written every frame of a drag re-ran the whole page.
         .onGeometryChange(for: Bool.self) { Self.showsBar(height: $0.size.height) } action: { shown in
             withAnimation(.snappy) { barShown = shown }
@@ -129,6 +134,9 @@ public struct FlightDetailView: View {
         }
         // Read again when the app comes back: the user may have turned alerts on in Settings.
         .task(id: scenePhase) { await readAlertPermission() }
+        .onChange(of: connectivity?.isOnline) { _, online in
+            if online == true, !store.isArchived { reload() }
+        }
         .sensoryFeedback(Haptics.error, trigger: pasteFailures)
         .task(id: store.flight?.id) {
             if store.flight != nil { await store.loadExtras(now: fixedNow ?? .now) }
@@ -152,8 +160,11 @@ public struct FlightDetailView: View {
     /// True when the system drops this app's alerts. iOS only, and never for previews or tests (`now` fixed).
     private func readAlertPermission() async {
         #if os(iOS)
-        guard fixedNow == nil, store.isFollowed else { return }
-        alertsDenied = await SystemNotificationAuthorizer().status() == .denied
+        // Permission belongs to the device. The follow record may still be loading on appearance.
+        guard fixedNow == nil, scenePhase == .active else { return }
+        let status = await SystemNotificationAuthorizer().status()
+        guard !Task.isCancelled else { return }
+        permission = status
         #endif
     }
 
@@ -236,12 +247,15 @@ public struct FlightDetailView: View {
         f.status == .departed || f.status == .enRoute ? .seconds(300) : .seconds(3600)
     }
 
-    private func sections(_ flight: Flight, now: Date) -> some View {
+    private func sections(_ flight: Flight, now: Date, proxy: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             // Lazy: the cards below the fold are built as they scroll in, not while the card rises.
             LazyVStack(alignment: .leading, spacing: 16) {
                 // A failed refresh keeps the last known flight on screen under one inline card (R8).
-                if let error = store.error {
+                if !store.isArchived, connectivity?.isOnline == false || store.error == .offline {
+                    OfflineBanner.Pill(retry: reload, fetchedAt: flight.updatedAt, now: now)
+                        .accessibilityIdentifier("flight.offline")
+                } else if let error = store.error {
                     RefreshErrorCard(error: error, updatedAt: flight.updatedAt, now: now, retry: reload, signIn: signIn)
                 }
                 if let error = store.detailsError {
@@ -252,9 +266,9 @@ public struct FlightDetailView: View {
                                aircraft: flight.aircraftType.flatMap { reference.type($0) },
                                pass: store.boardingPass, predictedGate: store.gatePrediction,
                                // "Updated 12 min. ago" once older than its TTL (E9); the error card says it otherwise.
-                               freshness: store.isArchived || store.error != nil
+                               freshness: store.isArchived || store.error != nil || connectivity?.isOnline == false
                                    ? nil : (flight.updatedAt, Self.ttl(flight)),
-                               now: now)
+                               now: now, onAirport: onAirport)
                     // Reloads a stale flight; drawn as a background so it adds no stack spacing.
                     .background {
                         if !store.isArchived {
@@ -263,6 +277,15 @@ public struct FlightDetailView: View {
                             }
                         }
                     }
+                if !store.isArchived, !store.events.isEmpty {
+                    Button {
+                        proxy.scrollTo("flightUpdates", anchor: .top)
+                    } label: {
+                        Label("Changes", systemImage: "clock.arrow.circlepath")
+                            .frame(minHeight: 44)
+                    }
+                    .foregroundStyle(Theme.accentText)
+                }
                 if !store.isArchived {
                     EstimatedProgressCard(flight: flight, origin: store.origin, destination: plannedDestination(flight), now: now)
                 }
@@ -357,8 +380,8 @@ public struct FlightDetailView: View {
                     LandmarksCard(lines: landmarks)
                         .id("landmarks")
                 }
-                TimetableCard(rows: Timetable.rows(flight, originTz: store.origin?.timeZone ?? .gmt,
-                                                   destinationTz: plannedDestination(flight)?.timeZone ?? .gmt,
+                TimetableCard(rows: Timetable.rows(flight, originTz: store.origin?.timeZone,
+                                                   destinationTz: plannedDestination(flight)?.timeZone,
                                                    clock: units.clock))
                     .id("timetable")
                 AirlineCard(airline: airline(flight))
@@ -377,7 +400,8 @@ public struct FlightDetailView: View {
                 if let history = store.routeHistory {
                     RouteHistoryCard(history: history, from: flight.originCode, to: flight.destinationCode)
                 }
-                UpdatesCard(events: store.events, timeZone: store.origin?.timeZone ?? .current)
+                UpdatesCard(events: store.events, timeZone: store.origin?.timeZone ?? .gmt)
+                    .id("flightUpdates")
                 if store.sectionErrors[.events] != nil, store.events.isEmpty {
                     SectionNote(text: DetailFacts.updatesNote)
                 }
@@ -413,8 +437,7 @@ public struct FlightDetailView: View {
             }
             .scaledPadding(.horizontal, Theme.gutter)
         }
-        // The last card ends above the glass action bar (R4); the Mac has the actions in its header.
-        .modifier(ActionBarRoom(on: !Self.barInHeader))
+        .scaledPadding(.bottom, Self.barInHeader ? 24 : 12)
         .connectionUpdates(store.connections, flight: flight, now: now)
     }
 
@@ -431,6 +454,9 @@ public struct FlightDetailView: View {
     /// the system drops this app's alerts (E5), whatever the server holds.
     private func notify(_ flight: Flight) -> Bool? {
         guard DetailFacts.takesAlerts(flight), !store.isArchived, let on = store.notify else { return nil }
+        #if os(iOS)
+        if fixedNow == nil && permission == nil { return nil }
+        #endif
         return alertsDenied ? false : on
     }
 
@@ -461,10 +487,10 @@ public struct FlightDetailView: View {
                 .accessibilityLabel("More")
             if let notify {
                 Button { toggleNotify(!notify) } label: {
-                    GlassActionLabel(title: "Alerts", systemImage: notify ? "bell.fill" : "bell.slash",
+                    GlassActionLabel(title: alertsDenied ? "Alerts off" : "Alerts", systemImage: notify ? "bell.fill" : "bell.slash",
                                      tint: notify ? Theme.accent : nil)
                 }
-                .accessibilityLabel(notify ? "Turn Off Alerts" : "Turn On Alerts")
+                .accessibilityLabel(alertsDenied ? "Notifications Are Off" : notify ? "Turn Off Alerts" : "Turn On Alerts")
                 .accessibilityValue(notify ? "On" : "Off")
                 .accessibilityHint(alertsDenied ? "Notifications are off in Settings" : "")
             }
@@ -597,7 +623,7 @@ public struct FlightDetailView: View {
 
     /// A late side's colour in Depart / Arrive: red when the flight is very late, else amber.
     static func lateTone(_ level: DelayLevel) -> Color {
-        level == .veryLate ? Theme.veryLate : Theme.late
+        level.textColor
     }
 
     /// The hero card's words and colour (R3), from the same summary as the home row.
@@ -688,20 +714,6 @@ struct SectionNote: View {
             .foregroundStyle(Theme.secondary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// Pads the sheet's content to end above the glass action bar: `refinedActionBarInset()` on the phone, a
-/// plain 24 pt on the Mac, whose actions sit in the header.
-private struct ActionBarRoom: ViewModifier {
-    var on: Bool
-
-    func body(content: Content) -> some View {
-        if on {
-            content.refinedActionBarInset()
-        } else {
-            content.scaledPadding(.bottom, 24)
-        }
     }
 }
 

@@ -119,7 +119,7 @@ import Testing
 
     @Test func outlookBeforeDeparture() {
         #expect(GlanceFacts.outlook(Self.flight(), prediction: nil)
-            == .init(title: "On time so far", text: "No sign of a delay yet", tone: .good))
+            == .init(title: "On time so far", text: nil, tone: .good))
         let p = DelayPrediction(minutes: 25, reason: .lateInbound, confidence: .high, reasonTitle: "Late inbound aircraft",
                                 summary: "Likely 25 min late: inbound aircraft running late")
         #expect(GlanceFacts.outlook(Self.flight(), prediction: p)
@@ -134,7 +134,7 @@ import Testing
     @Test func outlookInTheAirAndLanded() {
         let sIn = Self.out.addingTimeInterval(11 * 3600)
         #expect(GlanceFacts.outlook(Self.flight(status: .enRoute, estimatedIn: sIn.addingTimeInterval(-8 * 60)),
-                                    prediction: nil)?.title == "Landing 8m early")
+                                    prediction: nil)?.title == "Arriving 8m early")
         #expect(GlanceFacts.outlook(Self.flight(status: .arrived, actualIn: sIn.addingTimeInterval(72 * 60)),
                                     prediction: nil)?.title == "Arrived 1h 12m late")
         #expect(GlanceFacts.outlook(Self.flight(status: .canceled), prediction: nil) == nil)

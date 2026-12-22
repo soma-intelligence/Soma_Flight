@@ -144,6 +144,7 @@ extension CardStack {
                             if close { onPop() }
                         }
                     })
+            // VoiceOver closes a card with its button or the escape gesture.
             .accessibilityHidden(true)
     }
 }

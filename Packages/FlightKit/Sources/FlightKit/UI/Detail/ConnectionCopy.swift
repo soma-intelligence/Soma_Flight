@@ -156,6 +156,6 @@ enum ConnectionCopy {
     }
 
     static func followFailed(_ e: APIError) -> String {
-        e == .notFound ? "Could not find this flight to follow it. Try Search." : e.message
+        e == .notFound ? "Could not find this flight to follow it. Try Search." : e.message(hasContent: false)
     }
 }

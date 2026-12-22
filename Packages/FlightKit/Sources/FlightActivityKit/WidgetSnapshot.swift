@@ -35,7 +35,7 @@ public struct WidgetSnapshot: Codable, Hashable, Sendable {
         flights
             .filter { f in f.droppedAt.map { date < $0 } ?? true }
             .sorted { a, b in
-                let x = a.isAirborne, y = b.isAirborne
+                let x = a.isAirborne || a.status == .departed, y = b.isAirborne || b.status == .departed
                 if x != y { return x }
                 let p = a.bestOut ?? a.scheduledOut ?? .distantFuture, q = b.bestOut ?? b.scheduledOut ?? .distantFuture
                 return p == q ? a.id.uuidString < b.id.uuidString : p < q
@@ -140,8 +140,7 @@ public struct WidgetFlight: Codable, Hashable, Sendable, Identifiable {
         self.progress = progress.isFinite ? min(1, max(0, progress)) : 0
     }
 
-    /// Departed or en route as last seen.
-    public var isAirborne: Bool { status == .departed || status == .enRoute }
+    public var isAirborne: Bool { status == .enRoute }
 
     /// When the widgets stop showing it: an hour after the best arrival, else after the departure.
     public var droppedAt: Date? {

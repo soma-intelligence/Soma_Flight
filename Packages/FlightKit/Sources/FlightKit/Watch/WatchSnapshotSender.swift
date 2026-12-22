@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import Synchronization
 
 public extension WatchSnapshot {
     /// The watch's snapshot of My Flights at `now`: the widget snapshot of `flights`, with the baggage
@@ -31,8 +32,20 @@ public extension WatchPass {
 
 public extension PassBarcodeImage {
     /// The barcode as a grid of modules, one pixel of Core Image's output each (`make` at scale 1); nil
-    /// when the generator refuses the message.
+    /// when the generator refuses the message. Drawn once per barcode: a pass does not change, the list does.
     static func modules(_ barcode: PassBarcode) -> BarcodeMatrix? {
+        if let held = drawnModules.withLock({ $0[barcode] }) { return held }
+        let matrix = drawModules(barcode)
+        if let matrix { drawnModules.withLock { $0[barcode] = matrix } }
+        return matrix
+    }
+
+    /// Draws the modules of `barcodes` off the main actor, so `modules` answers at once afterwards.
+    @concurrent internal static func prepareModules(_ barcodes: [PassBarcode]) async {
+        for barcode in barcodes { _ = modules(barcode) }
+    }
+
+    private static func drawModules(_ barcode: PassBarcode) -> BarcodeMatrix? {
         guard let image = make(barcode, scale: 1) else { return nil }
         let width = image.width, height = image.height
         guard width > 0, height > 0, width * height <= 200_000 else { return nil }
@@ -50,6 +63,8 @@ public extension PassBarcodeImage {
         return BarcodeMatrix(width: width, height: height, modules: pixels.map { $0 < 128 })
     }
 }
+
+private let drawnModules = Mutex<[PassBarcode: BarcodeMatrix]>([:])
 
 /// Carries an encoded snapshot to the watch. The app's is `PhoneWatchSession` (WatchConnectivity);
 /// tests record what was sent.
@@ -111,10 +126,13 @@ public final class WatchSnapshotSender {
         generation += 1
         let mine = generation
         lastFlights = flights
+        // No watch to send to: no pass to read and no barcode to draw.
+        guard transport.canSend else { return }
         var passes: [Flight.ID: BoardingPass] = [:]
         for f in flights {
             if let pass = await self.passes(f.id) { passes[f.id] = pass }
         }
+        await PassBarcodeImage.prepareModules(passes.values.compactMap(\.barcode))
         guard mine == generation else { return }
         send(.from(flights, passes: passes, lookup: lookup, twelveHour: twelveHour(), now: now()))
     }

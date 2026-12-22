@@ -57,8 +57,22 @@ struct SectionShareButton<Content: View>: View {
         .background(Theme.background)
         .environment(\.units, units)
         .environment(\.reference, reference)
+        .environment(\.isSharedSection, true)
         .environment(\.colorScheme, .dark)
     }
+}
+
+extension EnvironmentValues {
+    /// The section is drawn for a shared image, away from the page that already gives its total.
+    @Entry var isSharedSection = false
+}
+
+/// A section's total. The card at the top of the page says it, so only the shared image repeats it.
+struct SharedTotal<Content: View>: View {
+    @ViewBuilder var content: Content
+    @Environment(\.isSharedSection) private var shared
+
+    var body: some View { if shared { content } }
 }
 
 /// Builds and renders a section to PNG on demand, on the main actor.
@@ -172,11 +186,13 @@ private struct FlightsBody: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(PassportFacts.count(detail.flights))
-                .scaledFont(46, weight: .bold)
-                .monospacedDigit()
-                .rollingDigits(Double(detail.flights))
-                .foregroundStyle(Theme.primary)
+            SharedTotal {
+                Text(PassportFacts.count(detail.flights))
+                    .scaledFont(46, weight: .bold)
+                    .monospacedDigit()
+                    .rollingDigits(Double(detail.flights))
+                    .foregroundStyle(Theme.primary)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 line(detail.domestic, "domestic")
                 line(detail.international, "international")
@@ -343,11 +359,13 @@ struct PassportDistanceSection: View {
         let other: DistanceUnit = units.distance == .km ? .mi : .km
         let main = TravelFacts.distanceParts(km, units.distance)
         return VStack(alignment: .leading, spacing: 2) {
-            UnitNumber(parts: [(main.number, " " + main.unit)], size: 46, unitSize: 32)
-            Text(TravelFacts.distance(km, other))
-                .scaledFont(21)
-                .monospacedDigit()
-                .foregroundStyle(Theme.secondary)
+            SharedTotal {
+                UnitNumber(parts: [(main.number, " " + main.unit)], size: 46, unitSize: 32)
+                Text(TravelFacts.distance(km, other))
+                    .scaledFont(21)
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.secondary)
+            }
             Text("Average distance: \(TravelFacts.distance(Int(detail.avgDistanceKm), units.distance))")
                 .scaledFont(16)
                 .monospacedDigit()
@@ -460,7 +478,9 @@ struct PassportTimeSection: View {
     var body: some View {
         PassportSection(title: "Flight time") {
             VStack(alignment: .leading, spacing: 0) {
-                UnitNumber(parts: PassportFacts.hoursMinutes(detail.flightMinutes), size: 46, unitSize: 36)
+                SharedTotal {
+                    UnitNumber(parts: PassportFacts.hoursMinutes(detail.flightMinutes), size: 46, unitSize: 36)
+                }
                 grid.scaledPadding(.top, 18)
                 if PassportFacts.showsExtremes(detail) {
                     ExtremeBlock(title: "Shortest flight", flight: detail.shortestByTime, lookup: lookup) {

@@ -67,7 +67,7 @@ export function AddPastFlight({
           onChange={(e) => set(e.target.value)}
           className="mt-1.5 block h-11 w-full rounded-[12px] bg-[var(--sf-pill)] px-3 text-[17px] text-[var(--sf-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--sf-accent)]"
         />
-        {msg && <span className="mt-1 block text-[13px] text-[var(--sf-very-late)]">{msg}</span>}
+        {msg && <span className="mt-1 block text-[13px] text-[var(--sf-very-late-text)]">{msg}</span>}
       </label>
     );
   };
@@ -84,7 +84,7 @@ export function AddPastFlight({
           Add Past Flight
         </h2>
         {failure && (
-          <p role="alert" className="pt-3 text-[15px] text-[var(--sf-very-late)]">
+          <p role="alert" className="pt-3 text-[15px] text-[var(--sf-very-late-text)]">
             {failure}
           </p>
         )}
@@ -103,7 +103,7 @@ export function AddPastFlight({
           <button
             type="submit"
             disabled={saving}
-            className="h-11 flex-1 rounded-full bg-[var(--sf-accent)] text-[17px] font-semibold text-white disabled:opacity-60"
+            className="h-11 flex-1 rounded-full bg-[var(--sf-action-fill)] text-[17px] font-semibold text-white disabled:opacity-60"
           >
             Save
           </button>

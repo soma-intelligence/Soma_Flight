@@ -85,7 +85,7 @@ describe("Friends", () => {
     const row = await screen.findByTestId("friend-row");
     expect(row.textContent).toContain("Maya");
     await waitFor(() => expect(row.textContent).toContain("UA 990 · San Francisco → Paris"));
-    expect(row.textContent).toContain("in the air");
+    expect(row.textContent).toContain("Scheduled arrival 10:15");
     expect(screen.getByRole("region", { name: "In the Air" })).toBeTruthy();
     fireEvent.click(row);
     expect(screen.getByTestId("where").textContent).toBe("/friend/a-1");

@@ -337,6 +337,7 @@ struct MetricToggle<Metric: RankMetric>: View where Metric.AllCases: RandomAcces
         ViewThatFits(in: .horizontal) {
             pills
             ScrollView(.horizontal, showsIndicators: false) { pills }
+                .contentMargins(.vertical, 0, for: .scrollContent) // not the page's bottom margin (`PillFadeMask`)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Rank by")
@@ -404,7 +405,7 @@ struct PassportAirportsSection: View {
     var body: some View {
         PassportSection(title: "Top visited airports") {
             VStack(alignment: .leading, spacing: 0) {
-                TotalLine(parts: PassportLists.total(bars.count, "airport", "airports"))
+                SharedTotal { TotalLine(parts: PassportLists.total(bars.count, "airport", "airports")) }
                 Text("A stop of less than 8 hours between two flights counts as one visit.")
                     .scaledFont(14)
                     .foregroundStyle(Theme.secondary)
@@ -428,7 +429,7 @@ struct PassportAirlinesSection: View {
     var body: some View {
         PassportSection(title: "Top airlines") {
             VStack(alignment: .leading, spacing: 0) {
-                TotalLine(parts: PassportLists.total(rankings.airlinesByFlights.count, "airline", "airlines"))
+                SharedTotal { TotalLine(parts: PassportLists.total(rankings.airlinesByFlights.count, "airline", "airlines")) }
                 MetricToggle(metric: $metric).scaledPadding(.top, 18).scaledPadding(.bottom, 14)
                 RankedBars(items: rankings.airlines(metric), noun: "airlines",
                            showMore: openBinding($opened, year: year))

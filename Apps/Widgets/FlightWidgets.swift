@@ -106,7 +106,7 @@ struct UpcomingFlightsWidget: Widget {
             .containerBackground(ActivityPalette.background, for: .widget)
         }
         .configurationDisplayName("Upcoming Flights")
-        .description("Your next flights at a glance.")
+        .description("Your next flights.")
         .supportedFamilies([.systemLarge])
     }
 }

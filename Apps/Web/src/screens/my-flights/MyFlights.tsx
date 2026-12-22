@@ -31,7 +31,7 @@ export function MyFlights() {
       <div className="px-4 pb-6">
         {q.error && (
           <div className="pb-[14px]">
-            <ErrorBanner message={errorCopy(errorCode(q.error))} onRetry={() => void q.refetch()} />
+            <ErrorBanner message={errorCopy(errorCode(q.error), groups.length > 0)} onRetry={() => void q.refetch()} />
           </div>
         )}
         {groups.length === 0 ? (
@@ -45,10 +45,7 @@ export function MyFlights() {
         ) : (
           groups.map((g) => (
             <section key={g.title} aria-label={g.title} className="pb-[14px]">
-              <h2 className="flex justify-between pt-1.5 pb-2.5 text-[13px] text-[var(--sf-secondary)] uppercase">
-                <span>{g.title}</span>
-                <span>{g.rows.length === 1 ? "1 flight" : `${g.rows.length} flights`}</span>
-              </h2>
+              <h2 className="pt-1.5 pb-2.5 text-[13px] text-[var(--sf-secondary)] uppercase">{g.title}</h2>
               {g.rows.map((f) => (
                 <FlightRow
                   key={f.id}

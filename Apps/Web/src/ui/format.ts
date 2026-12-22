@@ -2,15 +2,14 @@ import type { Flight, FlightStatus } from "@/data/types";
 
 /**
  * The display formatters the My Flights row and the flight card use, after UI/Format.swift,
- * FlightActivityDisplay and DetailFacts in FlightKit. English only, like the app. A zone of null reads
- * in the browser's zone (the app's `.current`).
+ * FlightActivityDisplay and DetailFacts in FlightKit. Missing airport zones use labeled UTC.
  */
 
 type Zone = string | null | undefined;
 
 function parts(date: Date, tz: Zone): Record<string, string> {
   const f = new Intl.DateTimeFormat("en-US", {
-    timeZone: tz ?? undefined,
+    timeZone: tz ?? "UTC",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -36,11 +35,12 @@ function safeZone(tz: Zone): Zone {
 /** "18:25" in `tz`, or "6:25 PM" with `twelveHour`; "--:--" when unknown. */
 export function clock(date: Date | null, tz: Zone, twelveHour = false): string {
   if (!date) return "--:--";
-  const p = parts(date, safeZone(tz));
+  const zone = safeZone(tz);
+  const p = parts(date, zone);
   const h = Number(p.hour) % 24;
   const m = p.minute;
-  if (!twelveHour) return `${String(h).padStart(2, "0")}:${m}`;
-  return `${h % 12 === 0 ? 12 : h % 12}:${m} ${h < 12 ? "AM" : "PM"}`;
+  const time = twelveHour ? `${h % 12 || 12}:${m} ${h < 12 ? "AM" : "PM"}` : `${String(h).padStart(2, "0")}:${m}`;
+  return zone ? time : `${time} UTC`;
 }
 
 /** "2h 37m", "50m", "2h". */
@@ -111,7 +111,7 @@ export function rowDay(f: Flight, originTz: Zone): string | null {
   const out = bestOut(f);
   if (!out) return null;
   return new Intl.DateTimeFormat("en-US", {
-    timeZone: safeZone(originTz) ?? undefined,
+    timeZone: safeZone(originTz) ?? "UTC",
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -129,7 +129,7 @@ export function rowMarker(f: Flight, originTz: Zone, destinationTz: Zone): strin
 /** "FRI, 30 OCT" style day for the card header: "Fri, 30 Oct" in `tz` (DetailFacts.headerDay). */
 export function headerDay(date: Date, tz: Zone): string {
   const p = new Intl.DateTimeFormat("en-US", {
-    timeZone: safeZone(tz) ?? undefined,
+    timeZone: safeZone(tz) ?? "UTC",
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -138,9 +138,11 @@ export function headerDay(date: Date, tz: Zone): string {
   return `${get("weekday")}, ${get("day")} ${get("month")}`;
 }
 
+const twoDigits = (m: number) => String(m).padStart(2, "0");
+
 /**
  * The big figure and the word under it at the start of a row (DetailFacts.countdownColumn): time to the
- * gate departure, time left in the air, or a word with no figure. Whole units, rounded down.
+ * gate departure ("3h" "52m"), time left in the air ("6h" "49m left"), or a word with no figure. Rounded down.
  */
 export function countdownColumn(f: Flight, now: Date): { value: string; unit: string } {
   switch (f.status) {
@@ -154,10 +156,11 @@ export function countdownColumn(f: Flight, now: Date): { value: string; unit: st
     case "departed":
     case "en_route": {
       const end = bestIn(f);
-      if (!end) return { value: "", unit: "IN AIR" };
+      if (!end) return { value: "", unit: f.status === "departed" ? "DEPARTED" : "IN AIR" };
       const m = Math.trunc((end.getTime() - now.getTime()) / 60_000);
       if (m < 1) return { value: "", unit: "ARRIVING" };
-      return { value: m >= 60 ? `${Math.floor(m / 60)}h` : `${m}m`, unit: "LEFT" };
+      if (m < 60) return { value: `${m}m`, unit: "left" };
+      return { value: `${Math.floor(m / 60)}h`, unit: `${twoDigits(m % 60)}m left` };
     }
     default: {
       const out = bestOut(f);
@@ -169,8 +172,8 @@ export function countdownColumn(f: Flight, now: Date): { value: string; unit: st
         return { value: `${d}`, unit: d === 1 ? "DAY" : "DAYS" };
       }
       if (s >= 3600) {
-        const h = Math.floor(s / 3600);
-        return { value: `${h}`, unit: h === 1 ? "HR" : "HRS" };
+        const m = Math.floor(s / 60);
+        return { value: `${Math.floor(m / 60)}h`, unit: `${twoDigits(m % 60)}m` };
       }
       return { value: `${Math.floor(s / 60)}`, unit: "MIN" };
     }
@@ -192,9 +195,9 @@ export function delayLevel(delayMs: number | null, status: FlightStatus): DelayL
 
 /** The theme token for a level. */
 export const LEVEL_COLOR: Record<DelayLevel, string> = {
-  "on-time": "var(--sf-on-time)",
-  late: "var(--sf-late)",
-  "very-late": "var(--sf-very-late)",
-  canceled: "var(--sf-canceled)",
-  diverted: "var(--sf-diverted)",
+  "on-time": "var(--sf-on-time-text)",
+  late: "var(--sf-late-text)",
+  "very-late": "var(--sf-very-late-text)",
+  canceled: "var(--sf-canceled-text)",
+  diverted: "var(--sf-diverted-text)",
 };

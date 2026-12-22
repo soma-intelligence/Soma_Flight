@@ -101,7 +101,7 @@ const stat = (label: string) => screen.getByText(label).parentElement!.textConte
 describe("Passport", () => {
   it("shows the stats from the core for all time", async () => {
     show();
-    await screen.findByText("All-Time Soma Flight Passport");
+    await screen.findByRole("region", { name: "Passport, All-Time" });
     await waitFor(() => expect(stat("Flights")).toContain("3"));
     expect(stat("Distance")).toContain("21,720 km");
     expect(stat("Airports")).toContain("4");
@@ -113,7 +113,7 @@ describe("Passport", () => {
     localStorage.setItem("sf.units", JSON.stringify({ distance: "mi", clock: "h24" }));
     try {
       show();
-      await screen.findByText("All-Time Soma Flight Passport");
+      await screen.findByRole("region", { name: "Passport, All-Time" });
       await waitFor(() => expect(stat("Distance")).toContain("13,496 mi"));
       const list = screen.getByRole("list", { name: "Past flights" });
       expect(list.textContent).toContain(" mi");
@@ -134,9 +134,9 @@ describe("Passport", () => {
 
   it("the year switch filters stats and list", async () => {
     show();
-    await screen.findByText("All-Time Soma Flight Passport");
+    await screen.findByRole("region", { name: "Passport, All-Time" });
     fireEvent.click(screen.getByRole("button", { name: "2026" }));
-    await screen.findByText("2026 Soma Flight Passport");
+    await screen.findByRole("region", { name: "Passport, 2026" });
     await waitFor(() => expect(stat("Flights")).toContain("2"));
     expect(stat("Distance")).toContain("12,770 km");
     const list = screen.getByRole("list", { name: "Past flights" });
@@ -153,6 +153,8 @@ describe("Passport", () => {
     // In document.body, so the narrow sheet's transform never carries it off screen.
     expect(dialog.parentElement?.parentElement).toBe(document.body);
     expect(within(dialog).getByText("Delete this flight from your history?")).toBeTruthy();
+    expect(within(dialog).getByText(/UA1 · KSFO → KJFK · /)).toBeTruthy();
+    expect(document.activeElement).toBe(within(dialog).getByRole("button", {name: "Cancel"}));
     expect(deletePastFlight).not.toHaveBeenCalled();
     fetchPastFlights.mockResolvedValue(FLIGHTS.filter((f) => f.ident !== "UA1"));
     fireEvent.click(within(dialog).getByRole("button", { name: "Delete Flight" }));
@@ -220,7 +222,7 @@ describe("Passport", () => {
   it("shows a dash, not dots, when the core fails", async () => {
     detailFails = true;
     show();
-    await screen.findByText("All-Time Soma Flight Passport");
+    await screen.findByRole("region", { name: "Passport, All-Time" });
     await waitFor(() => expect(stat("Countries")).toContain("-"));
     expect(screen.queryByText("...")).toBeNull();
     detailFails = false;
@@ -252,6 +254,6 @@ describe("Passport", () => {
     const alert = await screen.findByRole("alert", {}, { timeout: 4000 });
     fetchPastFlights.mockResolvedValue([...FLIGHTS]);
     fireEvent.click(within(alert).getByRole("button", { name: "Try again" }));
-    await screen.findByText("All-Time Soma Flight Passport");
+    await screen.findByRole("region", { name: "Passport, All-Time" });
   });
 });

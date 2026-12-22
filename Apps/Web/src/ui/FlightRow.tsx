@@ -4,12 +4,14 @@ import type { Flight } from "@/data/types";
 import { airlineOf, useAirlines } from "./airlines";
 import { airportsReady, useAirports, type AirportInfo } from "./airports";
 import { AirlineMark } from "./AirlineMark";
+import { useOnline } from "@/screens/flight/Progress";
 import {
   airlineCode,
   bestIn,
   bestOut,
   clock,
   countdownColumn,
+  delayLevel,
   destinationCode,
   ident,
   originCode,
@@ -43,19 +45,41 @@ export function FlightRow({
   const airline = airlineOf(flight, useAirlines());
   const unitColor =
     flight.status === "canceled"
-      ? "var(--sf-very-late)"
+      ? "var(--sf-canceled-text)"
       : flight.status === "diverted"
-        ? "var(--sf-diverted)"
+        ? "var(--sf-diverted-text)"
         : "var(--sf-secondary)";
   const from = origin?.city ?? originCode(flight);
   const to = destination?.city ?? destinationCode(flight);
   const day = ready ? rowDay(flight, origin?.tz) : null;
+  const out = ready ? clock(bestOut(flight), origin?.tz, twelveHour) : "--:--";
+  const arrival = ready ? clock(bestIn(flight), destination?.tz, twelveHour) : "--:--";
+  const marker = ready ? rowMarker(flight, origin?.tz, destination?.tz) : null;
+  const online = useOnline();
+  const moving = flight.status === "departed" || flight.status === "en_route";
+  const active = moving || flight.status === "scheduled" || flight.status === "unknown";
+  const age = Math.max(0, Math.floor((now.getTime() - flight.updatedAt.getTime()) / 60000));
+  const stale = active && (!online || age >= (moving ? 5 : 60));
+  const scheduled = moving ? flight.scheduledIn : flight.scheduledOut;
+  const eta = moving ? flight.estimatedIn : flight.estimatedOut;
+  const delta = scheduled && eta ? Math.trunc((eta.getTime() - scheduled.getTime()) / 60000) : null;
+  const gate = moving ? flight.gateDestination : flight.gateOrigin;
+  const status = active ? [
+    flight.status === "departed" && "Left the gate",
+    moving && !eta && scheduled && "Scheduled arrival",
+    delta && `${Math.abs(delta)}m ${delta > 0 ? "late" : "early"}`,
+    gate && `${stale ? "Last known gate" : "Gate"} ${gate}`,
+    stale && `${online ? "" : "Offline · "}Updated ${age}m ago${moving ? " · estimated" : ""}`,
+  ].filter(Boolean).join(" · ") : "";
   const said = [
     ident(flight.ident),
     `${from} to ${to}`,
     ...(day ? [day] : []),
     count.value ? `${count.value} ${count.unit.toLowerCase()}` : capitalized(count.unit),
-  ].join(", ");
+    ready && `Departure ${out}, arrival ${arrival}`,
+    marker === "+1" ? "next day" : marker === "-1" ? "previous day" : marker,
+    status,
+  ].filter(Boolean).join(", ");
 
   return (
     <button
@@ -88,14 +112,16 @@ export function FlightRow({
             <span className="font-semibold">{from}</span> to <span className="font-semibold">{to}</span>
           </p>
           <div className="flex flex-wrap gap-x-[14px] gap-y-1 pt-0.5">
-            <End icon={ArrowUpRight} code={originCode(flight)} time={ready ? clock(bestOut(flight), origin?.tz, twelveHour) : "--:--"} />
+            <End icon={ArrowUpRight} code={originCode(flight)} time={out} />
             <End
               icon={ArrowDownRight}
               code={destinationCode(flight)}
-              time={ready ? clock(bestIn(flight), destination?.tz, twelveHour) : "--:--"}
-              marker={ready ? rowMarker(flight, origin?.tz, destination?.tz) : null}
+              time={arrival}
+              marker={marker}
             />
           </div>
+          {status && <p className="text-sm font-medium" style={{color: delta && delta > 0 ?
+            `var(--sf-${delayLevel(delta * 60000, flight.status)}-text)` : "var(--sf-secondary)"}}>{status}</p>}
         </div>
       </div>
     </button>

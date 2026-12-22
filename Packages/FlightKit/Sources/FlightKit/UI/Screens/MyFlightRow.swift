@@ -1,11 +1,17 @@
 import SwiftUI
 
+extension Format {
+    static func airportClock(_ date: Date, _ airport: Airport?, _ style: TimeStyle) -> String {
+        clock(date, airport?.timeZone ?? .gmt, style) + (airport == nil ? " UTC" : "")
+    }
+}
+
 // MARK: - Wording
 
 extension DetailFacts {
     /// The big figure and the word under it at the start of a My Flights row: time to the gate departure
-    /// ("1" "DAY", "3" "DAYS", "5" "HRS", "1" "HR", "40" "MIN"), time left in the air ("2h" "LEFT", "40m"
-    /// "LEFT"), or a word with no figure: how it ended ("LANDED", "CANCELED", "DIVERTED"), "DEPARTING" past
+    /// ("1" "DAY", "3" "DAYS", "3h" "52m", "40" "MIN"), time left in the air ("6h" "49m left", "40m"
+    /// "left"), or a word with no figure: how it ended ("LANDED", "CANCELED", "DIVERTED"), "DEPARTING" past
     /// its departure time while still at the gate, "ARRIVING" past its arrival time while still in the air,
     /// and "SCHEDULED" / "IN AIR" when the time is unknown. Whole units, rounded down.
     static func countdownColumn(_ f: Flight, now: Date) -> (value: String, unit: String) {
@@ -14,10 +20,12 @@ extension DetailFacts {
         case .diverted: return ("", "DIVERTED")
         case .landed, .arrived: return ("", "LANDED")
         case .departed, .enRoute:
-            guard let end = bestIn(f) else { return ("", "IN AIR") }
+            guard let end = bestIn(f) else { return ("", f.status == .departed ? "DEPARTED" : "IN AIR") }
             let m = Int(end.timeIntervalSince(now) / 60)
             guard m >= 1 else { return ("", "ARRIVING") }
-            return (m >= 60 ? "\(m / 60)h" : "\(m)m", "LEFT")
+            guard m >= 60 else { return ("\(m)m", "left") }
+            let rest = twoDigits(m % 60)
+            return ("\(m / 60)h", Format.words("\(rest)m left"))
         case .scheduled, .unknown:
             guard let out = bestOut(f) else { return ("", "SCHEDULED") }
             let s = out.timeIntervalSince(now)
@@ -27,12 +35,15 @@ extension DetailFacts {
                 return ("\(d)", d == 1 ? "DAY" : "DAYS")
             }
             if s >= 3600 {
-                let h = Int(s / 3600)
-                return ("\(h)", h == 1 ? "HR" : "HRS")
+                let m = Int(s / 60)
+                return ("\(m / 60)h", "\(twoDigits(m % 60))m")
             }
             return ("\(Int(s / 60))", "MIN")
         }
     }
+
+    /// "05" for 5: the minutes under an hour figure keep their width as they count down.
+    private static func twoDigits(_ m: Int) -> String { m < 10 ? "0\(m)" : "\(m)" }
 }
 
 // MARK: - Shared chrome
@@ -202,7 +213,7 @@ struct FlightRowEnd: View {
             Text(ui: code)
                 .foregroundStyle(Theme.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 1) {
-                Text(time.map { Format.clock($0, tz ?? .current, units.clock) } ?? "--:--")
+                Text(time.map { Format.clock($0, tz ?? .gmt, units.clock) + (tz == nil ? " UTC" : "") } ?? "--:--")
                     .fontWeight(.semibold)
                     .foregroundStyle(tone ?? Theme.primary)
                 if let marker {
@@ -220,11 +231,11 @@ struct FlightRowEnd: View {
                     .scaledFont(13)
                     .foregroundStyle(Theme.secondary)
             } else if let was = Self.struck(time: time, scheduled: scheduled) {
-                Text(Format.clock(was, tz ?? .current, units.clock))
+                Text(Format.clock(was, tz ?? .gmt, units.clock))
                     .scaledFont(13)
                     .strikethrough(true, color: Theme.secondary)
                     .foregroundStyle(Theme.secondary)
-                    .accessibilityLabel(Text("scheduled \(Format.clock(was, tz ?? .current, units.clock))"))
+                    .accessibilityLabel(Text("scheduled \(Format.clock(was, tz ?? .gmt, units.clock))"))
             }
     }
 }
@@ -234,7 +245,7 @@ struct FlightRowEnd: View {
 /// A followed flight in My Flights (R1): the countdown column, then the airline logo, flight number and
 /// date, the route by city, the two codes with their local times (the arrival's "+1" when it lands on a
 /// later local date; a moved time in the status colour beside the struck scheduled one), a progress bar
-/// while in the air, and the status line in words and colour ("Departed 16m late · lands 05:28"). A
+/// while in the air, and the status line in words and colour ("11m late"). A
 /// hairline closes it under the text.
 public struct MyFlightRow: View {
     var flight: Flight
@@ -253,13 +264,12 @@ public struct MyFlightRow: View {
         self.airline = airline; self.now = now; self.estimated = estimated
     }
 
-    /// The row's status: `FlightStatusSummary`, with " est." after an estimated landing time offline. The
-    /// summary says whether its text ends on the landing time (`showsLandingTime`), so this holds in every
-    /// language (A1).
+    /// The row's status: `FlightStatusSummary`, with " est." in the air offline, where the delay rests on the
+    /// last estimate.
     static func status(_ f: Flight, now: Date, origin: Airport?, destination: Airport?, clock: TimeStyle,
                        estimated: Bool) -> FlightStatusSummary {
         var s = FlightStatusSummary.make(for: f, now: now, origin: origin, destination: destination, clock: clock)
-        if estimated, s.progress != nil, s.showsLandingTime { s.text += " " + UIText.localized("est.") }
+        if estimated, s.progress != nil { s.text += " " + UIText.localized("est.") }
         return s
     }
 
@@ -268,13 +278,13 @@ public struct MyFlightRow: View {
     static func timeTone(_ f: Flight, time: Date?, scheduled: Date?, status: FlightStatusSummary) -> Color? {
         if f.status == .canceled { return Theme.secondary }
         guard let time, let scheduled, time.timeIntervalSince(scheduled) >= 60 else { return nil }
-        return status.tone
+        return status.textTone
     }
 
     /// "Fri, Oct 30" ("ven. 30 oct." in French): the day it leaves as best known (the time shown beside the origin), in the origin's zone.
     static func day(_ f: Flight, origin: Airport?) -> String? {
         guard let out = DetailFacts.bestOut(f) else { return nil }
-        var style = Date.FormatStyle(locale: FlightActivityDisplay.uiLocale, timeZone: origin?.timeZone ?? .current)
+        var style = Date.FormatStyle(locale: FlightActivityDisplay.uiLocale, timeZone: origin?.timeZone ?? .gmt)
         style = style.weekday(.abbreviated).month(.abbreviated).day()
         return out.formatted(style)
     }
@@ -282,8 +292,8 @@ public struct MyFlightRow: View {
     /// The arrival's day marker ("+1"), from the detail sheet's rule.
     static func marker(_ f: Flight, origin: Airport?, destination: Airport?) -> String? {
         guard let out = DetailFacts.bestOut(f), let arr = DetailFacts.bestIn(f) else { return nil }
-        return DetailFacts.dayMarker(departure: out, depTz: origin?.timeZone ?? .current,
-                                     arrival: arr, arrTz: destination?.timeZone ?? .current)
+        return DetailFacts.dayMarker(departure: out, depTz: origin?.timeZone ?? .gmt,
+                                     arrival: arr, arrTz: destination?.timeZone ?? .gmt)
     }
 
     public var body: some View {
@@ -350,22 +360,33 @@ public struct MyFlightRow: View {
     }
 
     private func accessibilityText(_ c: (value: String, unit: String), status: FlightStatusSummary) -> String {
-        Self.spoken(flight, origin: origin, destination: destination, countdown: c, status: status)
+        Self.spoken(flight, origin: origin, destination: destination, countdown: c, status: status, clock: units.clock)
     }
 
     /// VoiceOver's sentence for a row, from localized pieces (A1): "AF 84, Paris to New York, Fri, Oct 30,
-    /// 2h left, Departed 16m late, lands 05:28". Each piece is already in the user's language (the
+    /// 6h 49m left, 11m late, SFO 05:28". Each piece is already in the user's language (the
     /// countdown's word through the catalog, the status from `FlightStatusSummary.make`), and the status's
     /// middle dots read as pauses.
     static func spoken(_ f: Flight, origin: Airport?, destination: Airport?, countdown c: (value: String, unit: String),
-                       status: FlightStatusSummary) -> String {
+                       status: FlightStatusSummary, clock: TimeStyle = .h24) -> String {
         let from = UIText.localized(origin?.city ?? f.originCode)
         let to = UIText.localized(destination?.city ?? f.destinationCode)
         var parts = [Format.ident(f.ident), String(localized: "\(from) to \(to)", bundle: .main)]
         if let day = Self.day(f, origin: origin) { parts.append(day) }
         let unit = UIText.localized(c.unit)
         parts.append(c.value.isEmpty ? unit.capitalized : "\(c.value) \(unit.lowercased())")
+        if let out = DetailFacts.bestOut(f) {
+            let time = Format.airportClock(out, origin, clock)
+            if !status.text.contains(time) { parts.append("\(f.originCode) \(time)") }
+        }
         parts.append(status.text.replacingOccurrences(of: FlightStatusSummary.separator, with: ", "))
+        if let arrival = DetailFacts.bestIn(f), !status.showsLandingTime {
+            parts.append("\(f.destinationCode) \(Format.airportClock(arrival, destination, clock))")
+        }
+        if let marker = Self.marker(f, origin: origin, destination: destination) {
+            parts.append(marker == "+1" ? UIText.localized("Next day") :
+                         marker == "-1" ? UIText.localized("Previous day") : marker)
+        }
         return parts.joined(separator: ", ")
     }
 }

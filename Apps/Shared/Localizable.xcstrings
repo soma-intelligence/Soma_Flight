@@ -2,6 +2,67 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    "Follow as many flights as you like.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Suis autant de vols que tu veux."}}}},
+    "Your next flights.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Tes prochains vols."}}}},
+    "You can leave the app. We'll notify you when it's done.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Tu peux quitter l'app. On te prévient à la fin."}}}},
+    "Add %@ to keep this pass.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Ajoute %@ pour garder cette carte."}}}},
+    "No flight on this pass.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Aucun vol sur cette carte."}}}},
+    "Not saved. Try again.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Non enregistré. Réessaie."}}}},
+    "Not saved. You're offline.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Non enregistré. Tu es hors ligne."}}}},
+    "%@ ILS outages": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%@ pannes d'ILS"}}}},
+    "%@ percent of my flights arrived late. %@": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%1$@ pour cent de mes vols sont arrivés en retard. %2$@"}}}},
+    "%@ runway closures": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%@ pistes fermées"}}}},
+    "%@m left": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%@m restant"}}}},
+    "Arrival delays": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Retards à l'arrivée"}}}},
+    "Changes": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Changements"}}}},
+    "Ground delay program": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Programme de retards au sol"}}}},
+    "ILS out": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"ILS hors service"}}}},
+    "Rebooking options": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Options de réacheminement"}}}},
+    "Runway closure": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Piste fermée"}}}},
+    "of my flights arrived late": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"de mes vols sont arrivés en retard"}}}},
+    "Disruption likely": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Perturbations probables"}}}},
+    "Possible slowdowns": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Ralentissements possibles"}}}},
+    "Flight Sync": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Synchro des vols"}}}},
+    "Not synced": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Non synchronisé"}}}},
+    "Paused for every friend": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"En pause pour tous tes amis"}}}},
+    "No flight list": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Sans la liste des vols"}}}},
+    "Never your seat, booking code or notes": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Jamais ton siège, ton code de réservation ou tes notes"}}}},
+    "Take-off, landing and delays of 30 minutes or more": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Décollage, atterrissage et retards de 30 minutes ou plus"}}}},
+    "Needs attention": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"À vérifier"}}}},
+    "Still waiting for flight data…": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Toujours en attente des données de vol…"}}}},
+    "Still waiting for a response…": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Toujours en attente d’une réponse…"}}}},
+    "Refreshing flights": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Actualisation des vols"}}}},
+    "Too many requests. Try again in a few minutes.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Trop de requêtes. Réessaie dans quelques minutes."}}}},
+    "No flights saved on this device": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Aucun vol enregistré sur cet appareil"}}}},
+    "We’ll check again when you reconnect.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Les vols seront actualisés dès le retour de la connexion."}}}},
+    "Still offline": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Toujours hors ligne"}}}},
+    "Checking connection…": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Vérification de la connexion…"}}}},
+    "Alerts off": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Alertes désactivées"}}}},
+    "Arriving %@ early": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Arrivée avec %@ d’avance"}}}},
+    "Arriving %@ late": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Arrivée avec %@ de retard"}}}},
+    "Arriving on time": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Arrivée à l’heure"}}}},
+    "Scheduled arrival %@": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Arrivée prévue à %@"}}}},
+    "gate arrival %@": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"arrivée à la porte à %@"}}}},
+    "DEPARTED": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"PARTI"}}}},
+    "Next day": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Le lendemain"}}}},
+    "Previous day": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"La veille"}}}},
+    "arrives in %@": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"arrive dans %@"}}}},
+    "to %@, arrives %@": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"vers %@, arrivée à %@"}}}},
+    "Arrives in": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Arrivée dans"}}}},
+    "Phone sync: %@": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Synchronisation avec l’iPhone : %@"}}}},
+    "Panel width": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Largeur du panneau"}}}},
+    "Drag to resize. Double-click to reset.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Faites glisser pour redimensionner. Double-cliquez pour réinitialiser."}}}},
+    "%@ of %@ late": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%@ sur %@ en retard"}}}},
+    "Faded bars are scheduled, not flown yet. Tap a bar for canceled and diverted.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Les barres estompées indiquent les vols à venir. Touchez une barre pour voir les annulations et les déroutements."}}}},
+    "Flights per weekday, busiest %@, %@ of %@ flights": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Vols par jour de la semaine, maximum le %@, %@ vols sur %@"}}}},
+    "Flights per weekday, no flights": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Vols par jour de la semaine, aucun vol"}}}},
+    "Time lost by airline": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Temps perdu par compagnie"}}}},
+    "Your busiest day, %@ of %@ flights": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Ton jour le plus chargé, %@ vols sur %@"}}}},
+    "all late": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"tous en retard"}}}},
+    "average now, falling": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"moyenne actuelle, en baisse"}}}},
+    "average now, rising": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"moyenne actuelle, en hausse"}}}},
+    "average now, steady": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"moyenne actuelle, stable"}}}},
+    "few late": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"peu de retards"}}}},
     "%.1fx around the world": {
       "localizations": {
         "fr": {
@@ -62,16 +123,6 @@
         }
       }
     },
-    "%@ Soma Flight Passport": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Passeport Soma Flight %@"
-          }
-        }
-      }
-    },
     "%@ airport": {
       "localizations": {
         "fr": {
@@ -108,16 +159,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ jour"
-          }
-        }
-      }
-    },
-    "%@ delay report": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rapport de retards %@"
           }
         }
       }
@@ -258,16 +299,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@ de retard au total"
-          }
-        }
-      }
-    },
-    "%@ · updated %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · mis à jour à %2$@"
           }
         }
       }
@@ -682,16 +713,6 @@
         }
       }
     },
-    "1 cause": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 cause"
-          }
-        }
-      }
-    },
     "1 country": {
       "localizations": {
         "fr": {
@@ -788,16 +809,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 vol · %@"
-          }
-        }
-      }
-    },
-    "1 friend": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 ami"
           }
         }
       }
@@ -1508,16 +1519,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "JSON ou CSV"
-          }
-        }
-      }
-    },
-    "Show all": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tout afficher"
           }
         }
       }
@@ -5042,16 +5043,6 @@
         }
       }
     },
-    "Delays and weather, decoded": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retards et météo, décodés"
-          }
-        }
-      }
-    },
     "Delays are building": {
       "localizations": {
         "fr": {
@@ -6942,16 +6933,6 @@
         }
       }
     },
-    "Flights, distance and places counted, no flight list.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vols, distance et lieux comptés, sans liste de vols."
-          }
-        }
-      }
-    },
     "Flights, light": {
       "localizations": {
         "fr": {
@@ -7238,16 +7219,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les amis voient les prochains vols l'un de l'autre. Soma Flight ne lit jamais tes contacts et ne cherche personne par téléphone ou e-mail."
-          }
-        }
-      }
-    },
-    "Friends since %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amis depuis %@"
           }
         }
       }
@@ -8972,6 +8943,16 @@
         }
       }
     },
+    "Late arrivals": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrivées en retard"
+          }
+        }
+      }
+    },
     "Late flights per hour, today": {
       "localizations": {
         "fr": {
@@ -10032,16 +10013,6 @@
         }
       }
     },
-    "Most frequent tails": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Immatriculations les plus fréquentes"
-          }
-        }
-      }
-    },
     "Most punctual airline": {
       "localizations": {
         "fr": {
@@ -10922,16 +10893,6 @@
         }
       }
     },
-    "No sign of a delay yet": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun signe de retard pour l'instant"
-          }
-        }
-      }
-    },
     "No suggestions": {
       "localizations": {
         "fr": {
@@ -10958,16 +10919,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun vol à venir"
-          }
-        }
-      }
-    },
-    "No weather likely to slow flights": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune météo susceptible de ralentir les vols"
           }
         }
       }
@@ -11168,16 +11119,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pas encore synchronisé"
-          }
-        }
-      }
-    },
-    "Not synced yet. The last try didn't go through.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas encore synchronisé. La dernière tentative n'a pas abouti."
           }
         }
       }
@@ -11922,6 +11863,16 @@
         }
       }
     },
+    "Other tails": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres immatriculations"
+          }
+        }
+      }
+    },
     "Our jet": {
       "localizations": {
         "fr": {
@@ -12228,16 +12179,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suspendre tous les partages"
-          }
-        }
-      }
-    },
-    "Paused for every friend (the menu by your friend code)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suspendu pour tous les amis (le menu à côté de ton code ami)"
           }
         }
       }
@@ -13098,16 +13039,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Affiche des trajets"
-          }
-        }
-      }
-    },
-    "Route, times, status, gate and belt. Never your seat, booking code or notes.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trajet, horaires, statut, porte et tapis. Jamais ton siège, ton code de réservation ni tes notes."
           }
         }
       }
@@ -14382,16 +14313,6 @@
         }
       }
     },
-    "Soma Flight could not keep this boarding pass on your phone. Try again.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Soma Flight n'a pas pu conserver cette carte d'embarquement sur ton téléphone. Réessaie."
-          }
-        }
-      }
-    },
     "Soma Flight could not open its storage. Restart the app to try again.": {
       "localizations": {
         "fr": {
@@ -15002,16 +14923,6 @@
         }
       }
     },
-    "TRAVEL RECORD": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "HISTORIQUE DE VOYAGE"
-          }
-        }
-      }
-    },
     "Tail Number": {
       "localizations": {
         "fr": {
@@ -15078,16 +14989,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Décollage et atterrissage"
-          }
-        }
-      }
-    },
-    "Take-off, landing and delays of 30 minutes or more. Your Delays and Take-off and Landing settings still apply.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Décollage, atterrissage et retards de 30 minutes ou plus. Tes réglages Retards et Décollage et atterrissage s'appliquent toujours."
           }
         }
       }
@@ -15288,16 +15189,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce code d'aéroport est inconnu."
-          }
-        }
-      }
-    },
-    "That boarding pass does not say which flight it is for.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cette carte d'embarquement n'indique pas de quel vol il s'agit."
           }
         }
       }
@@ -15662,32 +15553,12 @@
         }
       }
     },
-    "The weather is fine, so the delays have another cause.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La météo est bonne, les retards ont donc une autre cause."
-          }
-        }
-      }
-    },
     "The weather there is fine, so it's not the cause.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "La météo là-bas est bonne, ce n'est donc pas la cause."
-          }
-        }
-      }
-    },
-    "The whole day, flown and planned": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toute la journée, effectuée et prévue"
           }
         }
       }
@@ -16232,16 +16103,6 @@
         }
       }
     },
-    "Today so far and the hours ahead": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aujourd'hui jusqu'ici et les heures à venir"
-          }
-        }
-      }
-    },
     "Tomorrow": {
       "localizations": {
         "fr": {
@@ -16268,16 +16129,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trop de requêtes à la fois. Réessaie dans quelques minutes."
-          }
-        }
-      }
-    },
-    "Too many searches. Try again in a few minutes.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trop de recherches. Réessaie dans quelques minutes."
           }
         }
       }
@@ -16468,16 +16319,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Réessayer"
-          }
-        }
-      }
-    },
-    "Try Syncing Again": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Relancer la synchronisation"
           }
         }
       }
@@ -17652,16 +17493,6 @@
         }
       }
     },
-    "You can close this screen or leave the app. The import keeps going, and you'll get a notification when it's done.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu peux fermer cet écran ou quitter l'app. L'import continue, et tu recevras une notification à la fin."
-          }
-        }
-      }
-    },
     "You can follow up to 3 flights at a time.": {
       "localizations": {
         "fr": {
@@ -17678,16 +17509,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tu peux rester jusqu'au %@"
-          }
-        }
-      }
-    },
-    "You do not follow %@ yet. Follow it to keep this boarding pass with the flight.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu ne suis pas encore %@. Suis-le pour garder cette carte d'embarquement avec le vol."
           }
         }
       }
@@ -18032,16 +17853,6 @@
         }
       }
     },
-    "Your next flights at a glance.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tes prochains vols en un coup d'œil."
-          }
-        }
-      }
-    },
     "Your number is used for flight alerts only. It is never shared, sold or used for anything else. Reply STOP to any text to stop them.": {
       "localizations": {
         "fr": {
@@ -18182,16 +17993,6 @@
         }
       }
     },
-    "departing now": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "décolle maintenant"
-          }
-        }
-      }
-    },
     "departs %@": {
       "localizations": {
         "fr": {
@@ -18208,16 +18009,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "décolle dans"
-          }
-        }
-      }
-    },
-    "departs in %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "part dans %@"
           }
         }
       }
@@ -18388,16 +18179,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "minutes perdues en retards"
-          }
-        }
-      }
-    },
-    "of my flights landed late": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "de mes vols sont arrivés en retard"
           }
         }
       }
@@ -18698,16 +18479,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suis autant de vols que tu veux"
-          }
-        }
-      }
-    },
-    "Follow as many flights as you like. Thank you for supporting Soma Flight.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suis autant de vols que tu veux. Merci de soutenir Soma Flight."
           }
         }
       }

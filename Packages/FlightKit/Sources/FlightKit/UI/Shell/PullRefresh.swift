@@ -73,15 +73,26 @@ struct PullRefreshHeader: View {
 /// departure board, flipping through the traveller's airports, in place of a spinner.
 struct LoadingBoard: View {
     var label: LocalizedStringKey
+    var waitingLabel: LocalizedStringKey = "Still waiting for a response…"
     @State private var since = Date()
+    @State private var prolonged = false
 
     var body: some View {
-        PullRefreshBoard(phase: .refreshing(since: since))
-            .frame(height: PullRefreshHeader.height)
-            .frame(maxWidth: .infinity, minHeight: 200)
-            .accessibilityElement()
-            .accessibilityLabel(Text(label))
-            .accessibilityAddTraits(.updatesFrequently)
+        VStack(spacing: 8) {
+            PullRefreshBoard(phase: .refreshing(since: since))
+                .frame(height: PullRefreshHeader.height)
+                .accessibilityHidden(true)
+            Text(label).font(.headline).foregroundStyle(Theme.primary)
+            if prolonged {
+                Text(waitingLabel).font(.subheadline).foregroundStyle(Theme.secondary)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, minHeight: 200)
+        .task {
+            do { try await Task.sleep(for: .seconds(5)) } catch { return }
+            prolonged = true
+        }
     }
 }
 

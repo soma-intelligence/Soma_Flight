@@ -26,7 +26,7 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
     }
 
     @Test func headerLine() {
-        #expect(DetailFacts.headerLine(Self.ua990, origin: Self.sfo) == "UA 990 · FRI, 30 OCT")
+        #expect(DetailFacts.headerLine(Self.ua990, origin: Self.sfo) == "UA 990 · FRI, OCT 30")
         var bare = Self.ua990
         bare.scheduledOut = nil
         #expect(DetailFacts.headerLine(bare, origin: Self.sfo) == "UA 990")
@@ -117,7 +117,7 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
 
     @Test func shareTextAndAirportLine() {
         #expect(DetailFacts.shareText(Self.ua990, origin: Self.sfo, destination: Self.cdg)
-                == "UA 990 San Francisco to Paris, departs Fri 30 Oct 15:20 SFO")
+                == "UA 990 San Francisco to Paris, departs Fri, Oct 30 15:20 SFO")
         #expect(DetailFacts.airportLine(code: "SFO", airport: Self.sfo) == "SFO · San Francisco Intl.")
         #expect(DetailFacts.airportLine(code: "CDG", airport: Self.cdg) == "CDG · Paris Charles de Gaulle")
         #expect(DetailFacts.span(minutes: 655) == "10h 55m")
@@ -251,7 +251,7 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
         await flights.setNextError(.offline)
         #expect(await model.save(to: store) == false)
         #expect(model.text == "14c")
-        #expect(model.error == APIError.offline.message)
+        #expect(model.error == "Not saved. You're offline.")
         #expect(store.details == .empty)
         #expect(try await flights.followDetails(flight.id) == .empty)
 

@@ -3,7 +3,7 @@ import type { Flight } from "@/data/types";
 import { AirlineMark } from "@/ui/AirlineMark";
 import type { AirportInfo } from "@/ui/airports";
 import type { Airline } from "@/ui/airlines";
-import { designator, destinationCode, ident, originCode } from "@/ui/format";
+import { designator, destinationCode, ident, originCode, LEVEL_COLOR, type DelayLevel } from "@/ui/format";
 import { RoundButton } from "@/ui/RoundButton";
 import { headerLine } from "./facts";
 
@@ -41,8 +41,6 @@ export function Header({
   );
 }
 
-const TONE = { "on-time": "var(--sf-on-time)", "very-late": "var(--sf-very-late)" } as const;
-
 /** The rounded card under the header (CountdownCard): "Departs in 1 day" and where the flight stands. */
 export function CountdownCard({
   title,
@@ -51,15 +49,15 @@ export function CountdownCard({
 }: {
   title: string;
   caption: string;
-  tone: keyof typeof TONE | null;
+  tone: DelayLevel | null;
 }) {
-  const c = tone ? TONE[tone] : null;
+  const c = tone ? LEVEL_COLOR[tone] : null;
   return (
     <div
       data-testid="countdown-card"
       className="rounded-[18px] border px-4 py-[14px]"
       style={{
-        background: c ? `color-mix(in srgb, ${c} 16%, transparent)` : "var(--sf-card)",
+        background: "var(--sf-card)",
         borderColor: c ? `color-mix(in srgb, ${c} 35%, transparent)` : "var(--sf-separator)",
       }}
     >
@@ -68,7 +66,7 @@ export function CountdownCard({
       </p>
       <p
         className={`mt-[3px] text-[15px] ${c ? "font-medium" : ""}`}
-        style={{ color: c ? `color-mix(in srgb, ${c} 85%, transparent)` : "var(--sf-secondary)" }}
+        style={{ color: "var(--sf-secondary)" }}
       >
         {caption}
       </p>

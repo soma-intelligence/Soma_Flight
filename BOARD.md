@@ -1,5 +1,5 @@
 # Board
-<!-- board v1 prefix:FL next:36 -->
+<!-- board v1 prefix:FL next:38 -->
 
 ## Roadmap
 
@@ -18,6 +18,10 @@
   Reste : Commité 1d9325cf. Reste : essai sur simulateur (Pro, Documents, Calendrier visibles).
 - FL-35 P2 iPhone Duo plié : onglets en colonne sur le côté `since:2026-12-11`
   Reste : Commité f8e25a74. Reste : vérifier sur le simulateur iPhone Duo plié (colonne visible, touches qui passent).
+- FL-36 P2 Exigences de qualité UI : tests sur simulateur et corrections (chargement, hors ligne, saisies, accessibilité) `since:2026-12-21`
+  Reste : Essai sur un vrai iPhone. Tout est local, non commité.
+- FL-37 P2 Revue design utilisateur (Claude et Astra), texte minimal et vitesse `since:2026-12-21`
+  Reste : Décisions de Quentin dans docs/audits/2026-12-21-user-design-review.md (dont les doublons dessin et graphique d'Aircraft stats), puis commit. Mesure du lancement à refaire sur Mac au repos.
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications

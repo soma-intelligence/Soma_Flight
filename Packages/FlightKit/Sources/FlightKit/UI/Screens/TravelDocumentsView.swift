@@ -3,14 +3,14 @@ import SwiftUI
 /// The words of Settings > Travel Documents. No SwiftUI here, so the tests read the exact text.
 enum TravelDocumentsCopy {
     static let footnote = "Encrypted on your device before it syncs."
-    static let syncTitle = "Sync"
+    static let syncTitle = "Document Sync"
     static let syncOff = "This device only"
     static let syncOn = "Encrypted, on all your devices"
     /// The account has not taken the last change yet (E13).
     static let syncPending = "Not synced yet"
     /// The last send failed (E13); the row under it retries.
-    static let syncFailed = "Not synced yet. The last try didn't go through."
-    static let syncRetry = "Try Syncing Again"
+    static let syncFailed = "Not synced"
+    static let syncRetry = "Retry"
     /// A save that the Keychain or Face ID refused, as opposed to a number that does not read (I3).
     static let saveFailed = "Couldn't save on this device. Nothing was changed. Try again."
     static let removeTitle = "Remove this number?"
@@ -34,7 +34,7 @@ enum TravelDocumentsCopy {
         return n.programme.map { "\(name) · \($0)" } ?? name
     }
 
-    /// "France · expires 12 Mar 2027".
+    /// "France · expires Mar 12, 2027".
     static func passportSubtitle(_ p: TravelProfile, country: Country?) -> String? {
         let parts = [country?.name ?? p.passportCountry,
                      TravelDocumentRules.day(p.passportExpires).map { "expires \(TravelDocumentRules.dayText($0))" }]
@@ -158,7 +158,7 @@ public struct TravelDocumentsView: View {
                 .frame(maxWidth: .infinity)
                 .scaledPadding(.top, 16)
             }
-            group("Sync") {
+            SettingsSection {
                 SettingsRow(icon: "icloud.fill", title: TravelDocumentsCopy.syncTitle,
                             subtitle: TravelDocumentsCopy.syncLine(store.syncState),
                             last: store.syncState != .failed) {

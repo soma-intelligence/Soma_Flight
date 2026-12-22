@@ -36,11 +36,11 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
         f.estimatedIn = date("2026-11-17T14:12:00Z")
         let now = date("2026-11-17T07:23:00Z")
         let h = hero(f, now: now)
-        #expect(h.headline == "Landing 11m late")
-        #expect(h.subline == "Air France · in the air · arrives in 6h 49m")
-        #expect(h.note == "Airline estimate")
+        #expect(h.headline == "11m late")
+        #expect(h.subline == "Arrives in 6h 49m · Airline estimate")
+        #expect(h.note == nil)
         #expect(h.level == FlightStatusSummary.make(for: f, now: now, origin: Self.cdg, destination: Self.sfo).level)
-        #expect(h.level == .late)
+        #expect(h.level == .onTime)
         #expect(h.showsGrid)
         #expect((h.progress ?? 0) > 0 && (h.progress ?? 1) < 1)
     }
@@ -48,10 +48,24 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
     @Test func scheduledSaysWhenItLeaves() {
         let h = hero(Self.af84, now: date("2026-11-16T23:36:00Z"), airline: nil)
         #expect(h.headline == "On time so far")
-        #expect(h.subline == "scheduled · departs in 3h 20m")
-        #expect(h.note == "No sign of a delay yet")
+        #expect(h.subline == "Departs in 3h 20m")
+        #expect(h.note == nil)
         #expect(h.progress == 0)
         #expect(h.level == .onTime)
+    }
+
+    /// The card shows the gate that still matters: the departure's before it leaves, the arrival's after.
+    @Test func theGridFollowsTheTrip() {
+        func labels(_ f: Flight) -> [String] {
+            GlanceFacts.cells(f, pass: nil, aircraft: nil, predictedGate: nil, tz: .gmt, clock: .h24,
+                              now: date("2026-11-17T07:23:00Z")).map(\.label)
+        }
+        var f = Self.af84
+        #expect(labels(f) == ["Departure gate", "Boarding"])
+        f.status = .departed
+        #expect(labels(f) == ["Arrival gate", "Baggage belt"])
+        f.status = .arrived
+        #expect(labels(f) == ["Arrival gate", "Baggage belt"])
     }
 
     @Test func canceledKeepsTheNoticeAndHidesTheGrid() {
@@ -59,7 +73,7 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
         f.status = .canceled
         let h = hero(f, now: date("2026-11-17T01:00:00Z"))
         #expect(h.headline == "Canceled")
-        #expect(h.subline == "Air France")
+        #expect(h.subline == nil)
         #expect(h.note == HeroFacts.canceledNote)
         #expect(h.level == .canceled)
         #expect(h.progress == nil)
@@ -85,7 +99,8 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
         f.actualIn = date("2026-11-17T14:04:00Z")
         let h = hero(f, now: date("2026-11-17T15:00:00Z"))
         #expect(h.headline == "Arrived 3m late")
-        #expect(h.subline?.hasPrefix("Air France · at the gate · total 11h 08m") == true)
+        #expect(h.subline?.hasPrefix("Total 11h 08m") == true)
+        #expect(h.note == nil)
         #expect(h.progress == 1)
     }
 
@@ -108,8 +123,6 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
         #expect(AirportSeverityFacts.word(.major) == "Major")
         #expect(AirportSeverityFacts.word(.moderate) == "Moderate")
         #expect(AirportSeverityFacts.word(.normal) == "Calm")
-        #expect(AirportSeverityFacts.subline(causes: 5, updated: "22:28") == "5 causes · updated 22:28")
-        #expect(AirportSeverityFacts.subline(causes: 1, updated: nil) == "1 cause")
         let rows = [AdvisoryRowData(symbol: "hourglass", title: "Ground delay program at SFO", text: "Average 47m",
                                     severity: .major)]
         let causes = AirportSeverityFacts.causes(departures: nil, arrivals: nil, weather: nil, programs: rows)
@@ -117,7 +130,9 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
     }
 
     @Test func airportOverline() {
-        #expect(AirportHeader.overline(Self.sfo, code: "KSFO", time: "22:28 PST") == "SFO · KSFO · 22:28 PST")
+        #expect(AirportHeader.overline(Self.sfo, code: "KSFO", time: "22:28 PST") == "22:28 PST")
+        #expect(AirportHeader.showsPlace(Self.oak) == false, "the name already says Oakland")
+        #expect(AirportHeader.title(Self.sfo, code: "KSFO") == "San Francisco Intl.")
         #expect(AirportHeader.overline(nil, code: "KSFO", time: nil) == "KSFO")
     }
 }

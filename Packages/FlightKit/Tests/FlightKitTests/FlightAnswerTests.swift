@@ -12,7 +12,7 @@ import Testing
 
     @Test func theNextFlightIsTheOneInTheAir() {
         let text = FlightAnswer.nextFlight(.preview(now: Self.now), at: Self.now, twelveHour: false)
-        #expect(text.hasPrefix("AF 84 to San Francisco is in the air and lands at "))
+        #expect(text.hasPrefix("AF 84 to San Francisco is in the air and arrives at the gate at "))
         #expect(text.hasSuffix(", 20m late, at terminal I, gate G91."))
     }
 

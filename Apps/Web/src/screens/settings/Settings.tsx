@@ -60,7 +60,7 @@ const CATEGORIES: { column: NotificationColumn; title: string; detail: string }[
 /** The app's line for a failed write: a refused value says why, anything else the usual copy. */
 function failureText(e: unknown): string {
   const m = (e as { message?: string; code?: string }) ?? {};
-  return m.code === "invalid_request" && m.message ? m.message : errorCopy(errorCode(e));
+  return m.code === "invalid_request" && m.message ? m.message : errorCopy(errorCode(e), false);
 }
 
 /**
@@ -138,7 +138,7 @@ export function Settings() {
         await deleteAccount();
       } catch (e) {
         setBusy(false);
-        setMessage(`${errorCopy(errorCode(e))} You're still signed in.`);
+        setMessage(`${errorCopy(errorCode(e), false)} You're still signed in.`);
         return;
       }
     }
@@ -171,7 +171,7 @@ export function Settings() {
                     type="button"
                     onClick={() => rename.mutate(draft ?? "")}
                     disabled={rename.isPending}
-                    className="h-10 rounded-full bg-[var(--sf-accent)] px-4 text-[15px] font-semibold text-white disabled:opacity-60"
+                    className="h-11 rounded-full bg-[var(--sf-action-fill)] px-4 text-[15px] font-semibold text-white disabled:opacity-60"
                   >
                     Save
                   </button>
@@ -269,14 +269,14 @@ export function Settings() {
             type="button"
             onClick={() => setConfirming(true)}
             disabled={busy}
-            className="h-[50px] w-full px-4 text-left text-[17px] text-[var(--sf-very-late)] disabled:opacity-50"
+            className="h-[50px] w-full px-4 text-left text-[17px] text-[var(--sf-very-late-text)] disabled:opacity-50"
           >
             Delete Account
           </button>
         </Group>
 
         {message && (
-          <p role="alert" className="px-1 pt-2 text-[13px] text-[var(--sf-very-late)]">
+          <p role="alert" className="px-1 pt-2 text-[13px] text-[var(--sf-very-late-text)]">
             {message}
           </p>
         )}
@@ -324,8 +324,8 @@ function Choice<T extends string>({
             role="radio"
             aria-checked={v === value}
             onClick={() => onChange(v)}
-            className={`rounded-full px-4 py-2 text-[15px] font-medium ${
-              v === value ? "bg-[var(--sf-accent)] text-white" : "bg-[var(--sf-pill)] text-[var(--sf-primary)]"
+            className={`min-h-11 rounded-full px-4 py-2 text-[15px] font-medium ${
+              v === value ? "bg-[var(--sf-action-fill)] text-white" : "bg-[var(--sf-pill)] text-[var(--sf-primary)]"
             }`}
           >
             {text}
@@ -364,7 +364,7 @@ function Switch({
         aria-label={`${title}. ${detail}`}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors disabled:opacity-50 ${
+        className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors before:absolute before:inset-x-0 before:-inset-y-2 disabled:opacity-50 ${
           checked ? "bg-[var(--sf-accent)]" : "bg-[var(--sf-tick-off)]"
         }`}
       >
@@ -400,7 +400,7 @@ function Confirm({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () 
         <button
           type="button"
           onClick={onConfirm}
-          className="h-11 rounded-full bg-[var(--sf-very-late)] text-[17px] font-semibold text-white"
+          className="h-11 rounded-full bg-[var(--sf-danger-fill)] text-[17px] font-semibold text-white"
         >
           Delete Account
         </button>

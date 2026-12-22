@@ -61,7 +61,6 @@ describe("FriendCard", () => {
     fetchFriendFlights.mockResolvedValue([{ friendId: "t-1", flight: ua990() }]);
     show();
     expect((await screen.findByRole("heading", { name: "Theo Martin" })).textContent).toBe("Theo Martin");
-    expect(screen.getByText("Friends since October 2026")).toBeTruthy();
     expect(fetchFriendFlights).toHaveBeenCalledWith("t-1");
     const row = await screen.findByTestId("flight-row");
     fireEvent.click(row);

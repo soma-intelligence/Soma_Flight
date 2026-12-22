@@ -44,7 +44,6 @@ final class ProfileUITests: XCTestCase {
 
     func testAccountRowOpensProfileWithAccountAndSecurity() throws {
         openProfile()
-        XCTAssertTrue(element("profile.methodBadge").exists)
         XCTAssertTrue(element("profile.account.id").exists)
         XCTAssertTrue(element("profile.account.sync").exists)
         XCTAssertTrue(reveal("profile.security").exists)

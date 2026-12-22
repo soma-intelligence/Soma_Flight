@@ -1,6 +1,6 @@
 import type { Flight, FlightStatus } from "@/data/types";
 
-export type GroupTitle = "In the Air" | "Upcoming" | "Recent";
+export type GroupTitle = "In the Air" | "In progress" | "Upcoming" | "Recent";
 export type FlightGroup = { title: GroupTitle; rows: Flight[] };
 
 /** How long a finished flight stays in My Flights after its arrival (LandedFlights.grace). */
@@ -44,7 +44,7 @@ export function groupMyFlights(flights: Flight[], now: Date): FlightGroup[] {
   const rest = flights.filter((f) => !isLive(f) && !isOver(f, now)).sort(byOut);
   const waiting = (f: Flight) => f.status === "scheduled" || f.status === "unknown";
   const groups: FlightGroup[] = [
-    { title: "In the Air", rows: live },
+    { title: live.some(f => f.status === "departed") ? "In progress" : "In the Air", rows: live },
     { title: "Upcoming", rows: rest.filter(waiting) },
     { title: "Recent", rows: rest.filter((f) => !waiting(f)) },
   ];

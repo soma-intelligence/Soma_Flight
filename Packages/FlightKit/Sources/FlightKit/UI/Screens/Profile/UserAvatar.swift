@@ -34,7 +34,7 @@ struct UserAvatar: View {
                 Circle().fill(tone.opacity(0.22))
                 Text(FriendAvatarText.initials(name))
                     .font(.system(size: size * 0.38, weight: .semibold, design: .rounded))
-                    .foregroundStyle(tone)
+                    .foregroundStyle(Theme.primary)
             } else {
                 Circle().fill(Theme.pill)
                 Image(systemName: "person.fill")

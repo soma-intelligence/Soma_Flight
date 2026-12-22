@@ -51,14 +51,29 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
         var f = Self.af84
         f.estimatedOut = f.scheduledOut!.addingTimeInterval(16 * 60)
         let s = make(f)
-        #expect(s.text == "16m late · departs 03:28 · gate B22")
+        #expect(s.text == "16m late · gate B22")
         #expect(s.level == .late)
         #expect(s.progress == nil)
-        #expect(make(f, clock: .h12).text.contains("3:28"))
 
         f.estimatedOut = f.scheduledOut!.addingTimeInterval(65 * 60)
         #expect(make(f).level == .veryLate)
         #expect(make(f).text.hasPrefix("1h 5m late"))
+    }
+
+    @Test func taxiAndArrivalUseDistinctEvents() {
+        var f = Self.af84
+        f.status = .departed
+        f.actualOut = f.scheduledOut!.addingTimeInterval(120)
+        f.estimatedOn = date("2026-11-17T05:55:00Z")
+        f.estimatedIn = date("2026-11-17T06:12:00Z")
+        #expect(make(f).text.contains("Left the gate"))
+        f.status = .enRoute
+        #expect(make(f).text == "55m late")
+        #expect(make(f).level == .veryLate)
+        f.estimatedIn = f.scheduledIn
+        #expect(make(f).level == .onTime)
+        f.estimatedIn = nil
+        #expect(make(f).text.contains("Scheduled arrival"))
     }
 
     @Test func departedLateInAir() {
@@ -68,8 +83,8 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
         f.estimatedIn = date("2026-11-17T05:28:00Z")
         let now = date("2026-11-17T04:20:00Z")
         let s = make(f, now: now)
-        #expect(s.text == "Departed 16m late · lands 05:28")
-        #expect(s.level == .late)
+        #expect(s.text == "11m late")
+        #expect(s.level == .onTime)
         let p = try! #require(s.progress)
         #expect(p > 0 && p < 1)
         #expect(abs(p - f.progress(at: now)) < 0.0001)
@@ -81,7 +96,7 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
         f.actualOut = f.scheduledOut
         f.estimatedIn = f.scheduledIn
         let s = make(f, now: date("2026-11-17T04:00:00Z"))
-        #expect(s.text == "On time · lands 05:17")
+        #expect(s.text == "On time")
         #expect(s.level == .onTime)
         #expect(s.progress != nil)
     }
@@ -92,7 +107,7 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
         f.actualOut = f.scheduledOut
         f.estimatedIn = f.scheduledIn!.addingTimeInterval(48 * 60)
         let s = make(f, now: date("2026-11-17T04:00:00Z"))
-        #expect(s.text == "48m late · lands 06:05")
+        #expect(s.text == "48m late")
         #expect(s.level == .veryLate)
     }
 
@@ -100,19 +115,24 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
         var f = Self.af84
         f.status = .landed
         f.actualIn = f.scheduledIn!.addingTimeInterval(11 * 60)
-        #expect(make(f).text == "Landed 11m late")
+        #expect(make(f).text == "Arrived 11m late")
         #expect(make(f).progress == nil)
         f.actualIn = f.scheduledIn
-        #expect(make(f).text == "Landed on time")
+        #expect(make(f).text == "Arrived on time")
         f.actualIn = f.scheduledIn!.addingTimeInterval(-32 * 60)
-        #expect(make(f).text == "Landed 32m early")
+        #expect(make(f).text == "Arrived 32m early")
         #expect(make(f).level == .onTime)
         f.status = .arrived
         f.actualIn = f.scheduledIn!.addingTimeInterval(20 * 60)
-        #expect(make(f).text == "Landed 20m late")
+        #expect(make(f).text == "Arrived 20m late")
         #expect(make(f).level == .late)
         f.actualIn = nil
+        #expect(make(f).text == "Arrived")
+        f.status = .landed
+        f.actualOn = date("2026-11-17T05:08:00Z")
         #expect(make(f).text == "Landed")
+        f.scheduledOn = date("2026-11-17T05:03:00Z")
+        #expect(make(f).text == "Landed 5m late")
     }
 
     @Test func canceledIsGrey() {

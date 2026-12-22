@@ -114,7 +114,7 @@ export function Search() {
                 setOffset(d.offset);
                 setActive(0);
               }}
-              className={`rounded-full px-3.5 py-[7px] text-[15px] font-semibold ${
+              className={`min-h-11 flex-1 rounded-full px-2 py-[7px] text-[15px] font-semibold ${
                 offset === d.offset
                   ? "bg-[var(--sf-primary)] text-[var(--sf-background)]"
                   : "bg-[var(--sf-pill)] text-[var(--sf-primary)]"
@@ -124,7 +124,7 @@ export function Search() {
             </button>
           ))}
         </div>
-        {q.isError && <ErrorBanner message={errorCopy(errorCode(q.error))} onRetry={() => void q.refetch()} />}
+        {q.isError && <ErrorBanner message={errorCopy(errorCode(q.error), false)} onRetry={() => void q.refetch()} />}
         {q.isFetching && !q.isError && results.length === 0 && (
           <div role="status" aria-label="Searching" className="flex min-h-[120px] items-center justify-center">
             <span className="size-6 animate-spin rounded-full border-2 border-[var(--sf-separator)] border-t-[var(--sf-secondary)]" />
@@ -132,7 +132,7 @@ export function Search() {
         )}
         {empty && !q.isFetching && (
           <p role="status" className="py-6 text-center text-[15px] text-[var(--sf-secondary)]">
-            {errorCopy("not_found")}
+            {errorCopy("not_found", false)}
           </p>
         )}
         {results.length > 0 && (

@@ -65,7 +65,7 @@ final class BookingDetailsModel {
         isSaving = true
         defer { isSaving = false }
         if await store.saveDetails(next) { return true }
-        seatError = store.detailsError?.message ?? "This flight is no longer in My Flights."
+        seatError = store.detailsError?.saveMessage ?? "This flight is no longer in My Flights."
         return false
     }
 }

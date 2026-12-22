@@ -247,7 +247,7 @@ enum BoardingPassFacts {
         case PassBarcodeReader.ReadError.noBarcode: noBarcode
         case PassBarcodeReader.ReadError.notBoardingPass: notBoardingPass
         case WalletPassReader.ReadError.notBoardingPass: "That Wallet pass is not a boarding pass."
-        case WalletPassReader.ReadError.missingFlight: "That boarding pass does not say which flight it is for."
+        case WalletPassReader.ReadError.missingFlight: "No flight on this pass."
         default: PassImportFacts.unreadable
         }
     }

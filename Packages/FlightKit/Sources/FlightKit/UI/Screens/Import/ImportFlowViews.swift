@@ -145,7 +145,7 @@ struct ImportProgressPanel: View {
             ImportBar(fraction: progress.fraction)
                 .animation(.easeOut(duration: 0.35), value: progress.done)
                 .scaledPadding(.horizontal, 8)
-            Text("You can close this screen or leave the app. The import keeps going, and you'll get a notification when it's done.")
+            Text("You can leave the app. We'll notify you when it's done.")
                 .scaledFont(13)
                 .foregroundStyle(Theme.secondary)
                 .multilineTextAlignment(.center)

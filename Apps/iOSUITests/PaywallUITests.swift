@@ -24,6 +24,15 @@ final class PaywallUITests: XCTestCase {
         app.launch()
     }
 
+    override func tearDown() async throws {
+        // A dedicated simulator keeps local subscriptions between runs. End the app before
+        // clearing StoreKit so the next launch starts without this test's purchase.
+        app?.terminate()
+        session?.clearTransactions()
+        session = nil
+        app = nil
+    }
+
     private func element(_ id: String) -> XCUIElement {
         app.descendants(matching: .any)[id].firstMatch
     }

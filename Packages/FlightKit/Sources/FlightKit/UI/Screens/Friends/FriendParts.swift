@@ -4,27 +4,7 @@ import SwiftUI
 
 /// The Friends screens' words, kept apart so tests can read them.
 enum FriendFacts {
-    /// One line about a flight on a friend's row, and its colour: in the air, leaving in, late, landed.
-    static func status(_ f: Flight, now: Date) -> (text: String, color: Color) {
-        let late = lateText(f)
-        switch f.status {
-        case .canceled: return ("Canceled", Theme.canceledText)
-        case .diverted: return ("Diverted", Theme.diverted)
-        case .landed, .arrived: return ("Landed", Theme.secondary)
-        case .departed, .enRoute:
-            return (["In the air", late].compactMap { $0 }.joined(separator: " · "), f.level.color)
-        case .scheduled, .unknown:
-            let count = DetailFacts.countdownColumn(f, now: now)
-            let when: String = switch count.unit {
-            case "DEPARTING": "Leaving now"
-            case "SCHEDULED": "Scheduled"
-            default: "Leaves in \(count.value) \(unitWord(count.unit, count.value))"
-            }
-            return ([when, late ?? "On time"].joined(separator: " · "), f.level.color)
-        }
-    }
-
-    /// "25 min late" once a delay is worth saying (5 minutes or more); nil otherwise.
+    /// "25m late" once a delay is worth saying (5 minutes or more); nil otherwise.
     static func lateText(_ f: Flight) -> String? {
         let delay: Duration? = switch f.status {
         case .departed, .enRoute, .landed, .arrived: f.arrivalDelay ?? f.departureDelay
@@ -33,29 +13,13 @@ enum FriendFacts {
         guard let d = delay else { return nil }
         let m = Int(d.components.seconds / 60)
         guard m >= 5 else { return nil }
-        let h = m / 60, rest = m % 60
-        if m < 60 { return Format.words("\(m) min late") }
-        return rest == 0 ? Format.words("\(h) h late") : Format.words("\(h) h \(rest) min late")
-    }
-
-    private static func unitWord(_ unit: String, _ value: String) -> String {
-        switch unit {
-        case "DAY": "day"
-        case "DAYS": "days"
-        case "HR", "HRS": "h"
-        default: "min"
-        }
+        let span = DetailFacts.span(minutes: m)
+        return Format.words("\(span) late")
     }
 
     /// "AF 84 · CDG to SFO".
     static func summary(_ f: Flight) -> String {
         "\(Format.ident(f.ident)) · \(f.originCode) to \(f.destinationCode)"
-    }
-
-    /// "Friends since October 2026".
-    static func since(_ d: Date) -> String {
-        let month = d.formatted(.dateTime.month(.wide).year().locale(FlightActivityDisplay.uiLocale))
-        return Format.words("Friends since \(month)")
     }
 
     /// "AF 84 · Paris → San Francisco": the flight and its cities (codes when an airport is unknown).
@@ -64,27 +28,28 @@ enum FriendFacts {
         return "\(Format.ident(f.ident)) · \(from) → \(to)"
     }
 
-    /// The short status after the route on a friend's row, and its colour: "departs in 3h",
-    /// "in the air · lands in 1h 20m", "departs in 40 min · 25 min late", "landed", "canceled".
-    static func when(_ f: Flight, now: Date) -> (text: String, color: Color) {
+    /// The short status under the route on a friend's row, and its colour: "Departs in 3h · 25m late",
+    /// "Arrives 02:50 · 11m late" in the arrival airport's time (what a pickup needs), "Landed", "Canceled".
+    static func when(_ f: Flight, now: Date, destination: Airport? = nil,
+                     clock: TimeStyle = .h24) -> (text: String, color: Color) {
         switch f.status {
-        case .canceled: return (UIText.localized("canceled"), Theme.canceledText)
-        case .diverted: return (UIText.localized("diverted"), Theme.diverted)
-        case .landed, .arrived: return (UIText.localized("landed"), Theme.secondary)
+        case .canceled: return (Format.words("Canceled"), Theme.canceledText)
+        case .diverted: return (Format.words("Diverted"), Theme.diverted)
+        case .landed, .arrived: return (Format.words("Landed"), Theme.secondary)
         case .departed, .enRoute:
-            let lands = DetailFacts.bestIn(f).map { Int($0.timeIntervalSince(now) / 60) }.flatMap { $0 > 0 ? $0 : nil }
-            let landing = lands.map { minutes -> String in
-                let left = span(minutes)
-                return Format.words("lands in \(left)")
+            let arrives = DetailFacts.bestIn(f).map { date -> String in
+                let time = Format.airportClock(date, destination, clock)
+                return f.actualIn ?? f.estimatedIn == nil ? Format.words("Scheduled arrival \(time)")
+                    : Format.words("Arrives \(time)")
             }
-            return ([UIText.localized("in the air"), landing].compactMap { $0 }.joined(separator: " · "),
-                    f.level.color)
+            let place = f.status == .departed ? Format.words("Left the gate") : Format.words("In the air")
+            return ([arrives ?? place, lateText(f)].compactMap { $0 }.joined(separator: " · "), f.level.textColor)
         case .scheduled, .unknown:
-            guard let out = DetailFacts.bestOut(f) else { return (UIText.localized("scheduled"), f.level.color) }
+            guard let out = DetailFacts.bestOut(f) else { return (Format.words("Scheduled"), f.level.textColor) }
             let m = Int(out.timeIntervalSince(now) / 60)
             let left = span(m)
-            let leaves = m <= 0 ? Format.words("departing now") : Format.words("departs in \(left)")
-            return ([leaves, lateText(f)].compactMap { $0 }.joined(separator: " · "), f.level.color)
+            let leaves = m <= 0 ? Format.words("Departing now") : Format.words("Departs in \(left)")
+            return ([leaves, lateText(f)].compactMap { $0 }.joined(separator: " · "), f.level.textColor)
         }
     }
 
@@ -160,7 +125,8 @@ struct FriendAvatar: View {
             } else {
                 Text(FriendAvatarText.initials(name))
                     .font(.system(size: size * 0.38, weight: .semibold, design: .rounded))
-                    .foregroundStyle(tone)
+                    // The friend's colour stays in the disc; on it, only the text tone reads well.
+                    .foregroundStyle(Theme.primary)
             }
         }
         .frame(width: size, height: size)

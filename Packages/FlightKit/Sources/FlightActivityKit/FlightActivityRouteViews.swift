@@ -37,7 +37,7 @@ public struct FlightActivityHeadline: Sendable, Hashable {
                       subtitle: [dest, gate].compactMap { $0 }.joined(separator: ", "), gateTile: false)
         case .departed, .enRoute:
             let left = d.minutesLeft.map { FlightActivityDisplay.duration(minutes: $0) } ?? d.arrivalTime
-            self.init(symbol: "airplane", title: left, subtitle: String(localized: "to \(dest), lands \(d.arrivalTime)", bundle: .main), gateTile: false)
+            self.init(symbol: "airplane", title: left, subtitle: d.nightMapSubtitle, gateTile: false)
         case .scheduled, .unknown:
             let leaves = d.minutesToDeparture.map { $0 > 0 ? String(localized: "Departs in \(FlightActivityDisplay.duration(minutes: $0))", bundle: .main) : "Departing" }
                 ?? "Departs"

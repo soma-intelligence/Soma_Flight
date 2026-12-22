@@ -39,7 +39,7 @@ export function TimetableCard({ rows }: { rows: TimetableRow[] }) {
       </div>
       {groups.map((g, i) => (
         <div key={g.section} className={`px-4 pb-2.5 ${i > 0 ? "border-t border-[var(--sf-separator)]" : ""}`}>
-          <h3 className="pt-4 pb-1 text-[14px] font-medium text-[color-mix(in_srgb,var(--sf-secondary)_70%,transparent)] uppercase">
+          <h3 className="pt-4 pb-1 text-[14px] font-medium text-[var(--sf-secondary)] uppercase">
             {SECTION_WORD[g.section]}
           </h3>
           {g.rows.map((r, j) => (
@@ -82,7 +82,7 @@ export function GatesCard({ flight }: { flight: Flight }) {
     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2.5">
       <span className="text-[17px] text-[var(--sf-primary)]">{word}</span>
       <span className="flex flex-wrap gap-x-4 text-[17px] tabular-nums">
-        <span style={{ color: gate ? "var(--sf-primary)" : "var(--sf-secondary)" }}>{`Gate ${gate ?? "--"}`}</span>
+        <span className={gate && word === "Depart" ? "rounded-md bg-[var(--sf-gate-badge)] px-2 font-semibold text-[var(--sf-gate-ink)]" : gate ? "text-[var(--sf-primary)]" : "text-[var(--sf-secondary)]"}>{`Gate ${gate ?? "--"}`}</span>
         <span className="text-[var(--sf-secondary)]">{`Terminal ${terminal ?? "--"}`}</span>
         {belt && <span className="text-[var(--sf-secondary)]">{`Belt ${belt}`}</span>}
       </span>

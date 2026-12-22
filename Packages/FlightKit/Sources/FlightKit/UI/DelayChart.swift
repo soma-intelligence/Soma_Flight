@@ -173,9 +173,7 @@ public struct DelayChart: View {
     }
 
     private func hourLabel(_ d: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US"); f.timeZone = timeZone; f.dateFormat = "h a"
-        return f.string(from: d)
+        DateFormatters.string(d, "h a", timeZone, locale: "en_US")
     }
 
     /// The tapped hour: its time, then every count including canceled and diverted.
@@ -218,10 +216,8 @@ extension DelayChart {
             acc.total += b.onTime + b.late15 + b.late45 + b.canceled + b.diverted
         }
         guard all.total > 0, let peak = perHour.max(by: { total($0) < total($1) }) else { return "No flights" }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US"); f.timeZone = timeZone; f.dateFormat = "h a"
         func pct(_ n: Int) -> Int { Int((Double(n) / Double(all.total) * 100).rounded()) }
-        return "Busiest hour \(f.string(from: peak.hour)) with \(total(peak)) flights. "
+        return "Busiest hour \(hourLabel(peak.hour)) with \(total(peak)) flights. "
             + "\(pct(all.on)) percent on time, \(pct(all.late)) percent late, \(pct(all.canceled)) percent canceled."
     }
 }

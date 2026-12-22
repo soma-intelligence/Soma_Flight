@@ -3,7 +3,7 @@ import Foundation
 
 /// What the flight sheet keeps on the device before departure, so the flight still reads in the air with
 /// no connection: the flight as last heard, both airports (with their coordinates and time zones), the
-/// aircraft type and the route's points. The region names and the sun come from bundled tables, so
+/// aircraft type, the traveller's own booking details and the route's points. The region names and the sun come from bundled tables, so
 /// nothing else is needed. Saved in the account's cache (`CacheStore`), wiped with it at sign-out.
 public struct OfflineFlightPack: Codable, Sendable, Equatable {
     public struct RoutePoint: Codable, Sendable, Equatable {
@@ -15,6 +15,8 @@ public struct OfflineFlightPack: Codable, Sendable, Equatable {
     public var origin: Airport
     public var destination: Airport
     public var aircraft: AircraftType?
+    /// Seat, booking code and notes of a followed flight; nil when it is not followed.
+    public var details: FollowDetails?
     /// The great circle from `origin` to `destination`, `routeSegments + 1` points.
     public var route: [RoutePoint]
     public var savedAt: Date
@@ -26,8 +28,10 @@ public struct OfflineFlightPack: Codable, Sendable, Equatable {
     /// Packs kept at most, newest first.
     public static let limit = 20
 
-    public init(flight: Flight, origin: Airport, destination: Airport, aircraft: AircraftType?, savedAt: Date) {
+    public init(flight: Flight, origin: Airport, destination: Airport, aircraft: AircraftType?,
+                details: FollowDetails? = nil, savedAt: Date) {
         self.flight = flight; self.origin = origin; self.destination = destination; self.aircraft = aircraft
+        self.details = details
         self.savedAt = savedAt
         let n = Self.routeSegments
         route = (0...n).map {

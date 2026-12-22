@@ -25,7 +25,7 @@ vi.mock("@/data/flights", () => ({
 vi.mock("@/data/realtime", () => ({ subscribeFlights: () => () => {} }));
 
 import { FlightCard } from "./FlightCard";
-import { countdown, countdownCaption, distanceText, estimate, landedCaption, statusTone, timetableRows } from "./facts";
+import { countdown, countdownCaption, distanceText, estimate, landedCaption, landedTitle, statusTone, timetableRows } from "./facts";
 
 const d = (s: string) => new Date(s);
 const SFO = "America/Los_Angeles";
@@ -226,9 +226,13 @@ describe("facts", () => {
     expect(countdown({ ...f, status: "arrived" }, new Date(out))).toBe("Landed");
   });
 
-  it("status tone: green on time, red late, none before departure", () => {
+  it("grades the gate ETA, never the touchdown against the gate schedule", () => {
+    expect(landedTitle({...full, status: "landed", scheduledOn: d("2026-10-31T09:00:00Z"), actualOn: d("2026-10-31T09:05:00Z")})).toBe("Landed 5m Late");
+    for (const [minutes, tone] of [[1,"on-time"], [14,"on-time"], [15,"late"], [44,"late"], [45,"very-late"]] as const) {
+      expect(statusTone({...full, estimatedIn: new Date(full.scheduledIn!.getTime() + minutes * 60000)})).toBe(tone);
+    }
     expect(statusTone(ua990())).toBeNull();
-    expect(statusTone(full)).toBe("very-late");
+    expect(statusTone(full)).toBe("late");
     expect(statusTone({ ...full, estimatedIn: d("2026-10-31T09:10:00Z"), actualOn: null })).toBe("on-time");
   });
 

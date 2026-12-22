@@ -8,28 +8,11 @@ import AppKit
 // MARK: - Wording
 
 extension DetailFacts {
-    /// "UA 990 · FRI, 30 OCT": the flight number, then the day it leaves in the origin's zone.
+    /// "UA 990 · FRI, OCT 30": the flight number, then the day it leaves in the origin's zone.
     static func headerLine(_ f: Flight, origin: Airport?) -> String {
         let ident = Format.ident(f.ident)
-        guard let out = f.scheduledOut ?? f.estimatedOut ?? f.actualOut else { return ident }
-        return "\(ident) · \(headerDay(out, origin?.timeZone ?? .current).uppercased())"
-    }
-
-    /// "Fri, 30 Oct" in `tz` ("ven. 30 oct." in French), in the app's language.
-    static func headerDay(_ date: Date, _ tz: TimeZone) -> String {
-        let english = FlightActivityDisplay.uiLocale.language.languageCode?.identifier == "en"
-        guard !english else { return dayFormatter("EEE, d MMM", tz).string(from: date) }
-        var style = Date.FormatStyle(locale: FlightActivityDisplay.uiLocale, timeZone: tz)
-        style = style.weekday(.abbreviated).day().month(.abbreviated)
-        return date.formatted(style)
-    }
-
-    private static func dayFormatter(_ format: String, _ tz: TimeZone) -> DateFormatter {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = tz
-        f.dateFormat = format
-        return f
+        guard let out = bestOut(f) else { return ident }
+        return "\(ident) · \(ScreenFormat.chipDay(out, origin?.timeZone ?? .gmt).uppercased())"
     }
 
     /// "10h 55m", "3h 05m", "12m": hours and zero-padded minutes, minutes alone under an hour.
@@ -54,7 +37,9 @@ extension DetailFacts {
         case .landed, .arrived:
             return Format.words("Landed")
         case .departed, .enRoute:
-            guard let end = f.actualIn ?? f.estimatedIn ?? f.scheduledIn else { return Format.words("In the air") }
+            guard let end = f.actualIn ?? f.estimatedIn ?? f.scheduledIn else {
+                return f.status == .departed ? Format.words("Left the gate") : Format.words("In the air")
+            }
             let m = Int(end.timeIntervalSince(now) / 60)
             let left = span(minutes: m)
             return m < 1 ? Format.words("Arriving now") : Format.words("Arrives in \(left)")
@@ -90,9 +75,8 @@ extension DetailFacts {
     /// nil before landing, or when the arrival cannot be set against its schedule.
     static func landedTitle(_ f: Flight) -> String? {
         guard f.status == .landed || f.status == .arrived,
-              let offset = offsetMinutes(scheduled: f.scheduledIn, estimated: f.estimatedIn,
-                                         actual: f.actualIn ?? f.actualOn),
-              let word = offsetWord(offset) else { return nil }
+              let delay = f.arrivalDelay,
+              let word = offsetWord(Format.minutes(delay)) else { return nil }
         return "\(f.status == .arrived ? "Arrived" : "Landed") \(word)"
     }
 
@@ -111,19 +95,18 @@ extension DetailFacts {
     /// an actual arrival, and none before departure or when canceled or diverted.
     static func statusTone(_ f: Flight) -> Color? {
         guard [.departed, .enRoute, .landed, .arrived].contains(f.status),
-              let offset = offsetMinutes(scheduled: f.scheduledIn, estimated: f.estimatedIn,
-                                         actual: f.actualIn ?? f.actualOn) else { return nil }
-        return offset >= 1 ? Theme.veryLate : Theme.onTime
+              let delay = f.arrivalDelay else { return nil }
+        return DelayLevel.for(delay: delay, status: f.status).color
     }
 
-    /// "UA 990 San Francisco to Paris, departs Fri 30 Oct 15:20 SFO".
+    /// "UA 990 San Francisco to Paris, departs Fri, Oct 30 15:20 SFO".
     static func shareText(_ f: Flight, origin: Airport?, destination: Airport?, clock: TimeStyle = .h24) -> String {
         let route = ScreenFormat.route(origin?.city ?? f.originCode, destination?.city ?? f.destinationCode)
         var text = "\(Format.ident(f.ident)) \(route)"
         if let out = f.actualOut ?? f.estimatedOut ?? f.scheduledOut {
-            let tz = origin?.timeZone ?? .current
-            let day = dayFormatter("EEE d MMM", tz).string(from: out)
-            text += ", departs \(day) \(Format.clock(out, tz, clock)) \(f.originCode)"
+            let tz = origin?.timeZone ?? .gmt
+            let day = ScreenFormat.chipDay(out, tz)
+            text += ", departs \(day) \(Format.airportClock(out, origin, clock)) \(f.originCode)"
         }
         return text
     }

@@ -75,7 +75,7 @@ import Testing
         let d = try #require(TravelDocumentRules.day("2027-03-12"))
         let soon = TravelDocumentRules.passportText(.expiresSoon(d))
         #expect(soon.title == "Passport expires soon")
-        #expect(soon.text.hasPrefix("Your passport expires on 12 Mar 2027, within six months of this flight."))
+        #expect(soon.text.hasPrefix("Your passport expires on Mar 12, 2027, within six months of this flight."))
         #expect(TravelDocumentRules.passportText(.expired(d)).title == "Passport expired")
         #expect(TravelDocumentRules.dayString(d) == "2027-03-12")
     }
@@ -89,7 +89,7 @@ import Testing
         #expect(TravelDocumentsCopy.loyaltyTitle(n, airline: Self.afr) == "Air France · Flying Blue")
         #expect(TravelDocumentsCopy.loyaltyTitle(bare, airline: nil) == "DLH")
         let p = TravelProfile(passportCountry: "FR", passportExpires: "2027-03-12")
-        #expect(TravelDocumentsCopy.passportSubtitle(p, country: nil) == "FR · expires 12 Mar 2027")
+        #expect(TravelDocumentsCopy.passportSubtitle(p, country: nil) == "FR · expires Mar 12, 2027")
         #expect(TravelDocumentsCopy.passportSubtitle(TravelProfile(), country: nil) == nil)
     }
 

@@ -161,8 +161,8 @@ struct GalleryRow: Identifiable {
     static func statusLines(long: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             StatusLine("On time · gate B22", tone: Theme.onTime, textTone: Theme.onTimeText)
-            StatusLine("Departed 16m late · lands 05:28", tone: Theme.late, textTone: Theme.lateText)
-            StatusLine("48m late · lands 06:00", tone: Theme.veryLate, textTone: Theme.veryLateText)
+            StatusLine("16m late · gate B22", tone: Theme.late, textTone: Theme.lateText)
+            StatusLine("48m late", tone: Theme.veryLate, textTone: Theme.veryLateText)
             StatusLine(FlightStatusSummary(text: "Canceled", level: .canceled))
             StatusLine("Diverted to OAK", tone: Theme.diverted, textTone: Theme.divertedText)
             if long {

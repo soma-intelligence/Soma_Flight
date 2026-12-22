@@ -28,6 +28,8 @@ describe("format", () => {
     expect(clock(d("2026-10-28T18:25:00Z"), "UTC")).toBe("18:25");
     expect(clock(d("2026-10-28T23:59:00Z"), "America/Chicago", true)).toBe("6:59 PM");
     expect(clock(null, "UTC")).toBe("--:--");
+    expect(clock(d("2026-10-28T23:59:00Z"), "Missing/Zone")).toBe("23:59 UTC");
+    expect(clock(d("2026-10-28T23:59:00Z"), null, true)).toBe("11:59 PM UTC");
   });
 
   // FlightActivityDisplay.duration and ident
@@ -76,16 +78,16 @@ describe("format", () => {
     expect(col(f, out - 86_400_000)).toBe("1|DAY");
     expect(col(f, out - 47 * 3600_000)).toBe("1|DAY");
     expect(col(f, out - (3 * 86_400 + 60) * 1000)).toBe("3|DAYS");
-    expect(col(f, out - (5 * 3600 + 59) * 1000)).toBe("5|HRS");
-    expect(col(f, out - 3600_000)).toBe("1|HR");
+    expect(col(f, out - (5 * 3600 + 59) * 1000)).toBe("5h|00m");
+    expect(col(f, out - 3600_000)).toBe("1h|00m");
     expect(col(f, out - (40 * 60 + 10) * 1000)).toBe("40|MIN");
     expect(col(f, out - 90_000)).toBe("1|MIN");
     expect(col(f, out + 30_000)).toBe("|DEPARTING");
     expect(col(ua990({ scheduledOut: null }), out)).toBe("|SCHEDULED");
 
     const air = ua990({ status: "en_route", actualOut: f.scheduledOut });
-    expect(col(air, arr - (2 * 3600 + 300) * 1000)).toBe("2h|LEFT");
-    expect(col(air, arr - 40 * 60_000)).toBe("40m|LEFT");
+    expect(col(air, arr - (2 * 3600 + 300) * 1000)).toBe("2h|05m left");
+    expect(col(air, arr - 40 * 60_000)).toBe("40m|left");
     expect(col(air, arr + 60_000)).toBe("|ARRIVING");
     expect(col({ ...air, scheduledIn: null }, out)).toBe("|IN AIR");
 

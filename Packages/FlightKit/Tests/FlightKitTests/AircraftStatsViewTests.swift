@@ -185,3 +185,18 @@ private func stats(classes: SeatClassCounts = SeatClassCounts(economy: 0, premiu
     }
     #expect(BrandArt.contrast(ink, mix(third, blueprint, 0.25)) >= 4.5)
 }
+
+/// The ranking runs down to about 95% of the page fade: its ink meets WCAG AA (4.5:1) all the way there.
+@Test func rankingRowsMeetContrastDownTheFade() {
+    let ink = BrandArt.relativeLuminance(r: Blueprint.deepRGB.r, g: Blueprint.deepRGB.g, b: Blueprint.deepRGB.b)
+    let stops = Theme.aircraftPage.stops.map { (at: Double($0.location), color: $0.color.resolve(in: EnvironmentValues())) }
+    for at in stride(from: 0.0, through: 0.95, by: 0.05) {
+        guard let next = stops.firstIndex(where: { $0.at >= at }) else { continue }
+        let b = stops[next], a = stops[max(next - 1, 0)]
+        let t = b.at > a.at ? (at - a.at) / (b.at - a.at) : 0
+        func mix(_ x: Float, _ y: Float) -> Double { Double(x) + (Double(y) - Double(x)) * t }
+        let page = BrandArt.relativeLuminance(r: mix(a.color.red, b.color.red), g: mix(a.color.green, b.color.green),
+                                              b: mix(a.color.blue, b.color.blue))
+        #expect(BrandArt.contrast(ink, page) >= 4.5, "at \(at)")
+    }
+}

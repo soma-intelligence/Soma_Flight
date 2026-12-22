@@ -25,8 +25,9 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
         #expect(col(f, out.addingTimeInterval(-86_400)) == "1|DAY")
         #expect(col(f, out.addingTimeInterval(-47 * 3600)) == "1|DAY")
         #expect(col(f, out.addingTimeInterval(-3 * 86_400 - 60)) == "3|DAYS")
-        #expect(col(f, out.addingTimeInterval(-5 * 3600 - 59)) == "5|HRS")
-        #expect(col(f, out.addingTimeInterval(-3600)) == "1|HR")
+        #expect(col(f, out.addingTimeInterval(-5 * 3600 - 59)) == "5h|00m")
+        #expect(col(f, out.addingTimeInterval(-3600)) == "1h|00m")
+        #expect(col(f, out.addingTimeInterval(-(3 * 3600 + 52 * 60))) == "3h|52m")
         #expect(col(f, out.addingTimeInterval(-40 * 60 - 10)) == "40|MIN")
         #expect(col(f, out.addingTimeInterval(-90)) == "1|MIN")
         #expect(col(f, out.addingTimeInterval(30)) == "|DEPARTING")
@@ -37,8 +38,8 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
         var air = f
         air.status = .enRoute
         air.actualOut = out
-        #expect(col(air, arr.addingTimeInterval(-2 * 3600 - 300)) == "2h|LEFT")
-        #expect(col(air, arr.addingTimeInterval(-40 * 60)) == "40m|LEFT")
+        #expect(col(air, arr.addingTimeInterval(-2 * 3600 - 300)) == "2h|05m left")
+        #expect(col(air, arr.addingTimeInterval(-40 * 60)) == "40m|left")
         #expect(col(air, arr.addingTimeInterval(60)) == "|ARRIVING")
         var unknownIn = air
         unknownIn.scheduledIn = nil
