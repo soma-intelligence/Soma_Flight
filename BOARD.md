@@ -22,8 +22,8 @@
   Reste : Essai sur un vrai iPhone.
 - FL-38 P2 Vitesse de tout le système : lancement, globe, web, backend `since:2026-12-22`
   Reste : Mesurer le lancement sur un vrai iPhone (QualityLabUITests/testColdLaunchTime). Nettoyer le disque Docker (liste montrée à Quentin), lancer les tests base de données de airport-board, flight-lookup et flight-position, puis les déployer (oui donné le 2026-12-22, si les tests passent).
-- FL-39 P2 Passport plus élégant : carnets par année, cartes plus calmes `since:2026-12-22`
-  Reste : Essai sur un vrai iPhone (fluidité des pages qui tournent).
+- FL-39 P2 Passport comme la vidéo de référence : passeport de l'année, partage, lampe UV `since:2026-12-22`
+  Reste : Suites de tests complètes à relire (résultat non confirmé). Livret pas encore commité. Essai sur un vrai iPhone (fluidité, Message). Vidéo de démonstration pour Quentin à envoyer.
 - FL-40 P2 Clavier, textes et animation d'entrée `since:2026-12-22`
   Reste : Essai sur un vrai iPhone avec le clavier à l'écran et les textes français.
 
