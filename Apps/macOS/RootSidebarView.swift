@@ -79,6 +79,7 @@ struct RootSidebarView: View {
             .sheet(item: Binding(get: { home.fullPage }, set: { home.fullPage = $0 })) { page in
                 FullPageView(page: page, store: home.passport, lookup: env.lookup) { home.fullPage = nil }
                     .environment(\.units, units)
+                    .environment(\.traveller, Traveller(name: home.profile.displayName, photo: home.profile.photo, id: home.owner))
                     .environment(\.metricsScale, 1.0)
                     .frame(width: Self.fullPageSize.width)
                     .frame(minHeight: Self.minimumSize.height - 80, idealHeight: Self.fullPageSize.height,
@@ -186,7 +187,8 @@ struct RootSidebarView: View {
                     MyFlightsView(store: home.myFlights, onSelect: home.open(flight:), onSearch: { showSearch = true },
                                   lookup: env.lookup, planned: home.followLater.items,
                                   onRemovePlanned: { home.followLater.remove($0) },
-                                  onUnfollow: { home.unfollowWithUndo($0) })
+                                  onUnfollow: { home.unfollowWithUndo($0) },
+                                  passportYears: home.passport.years, onOpenPassport: { home.fullPage = .yearPassport($0) })
                 case .friends:
                     FriendsView(store: home.friends, onOpenFriend: home.open(friend:), lookup: env.lookup)
                 case .passport:

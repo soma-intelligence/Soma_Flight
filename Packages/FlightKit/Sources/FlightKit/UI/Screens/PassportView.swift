@@ -102,7 +102,17 @@ public struct PassportView: View {
         ClockView(fixed: fixedNow) { now in
             VStack(alignment: .leading, spacing: 0) {
                 // The root header (R5): the large title, the shell's avatar on the right.
-                SheetHeader.root("Passport") { ShellAvatarSlot() }
+                SheetHeader.root("Passport") {
+                    HStack(spacing: 10) {
+                        if !store.flights.isEmpty {
+                            SectionShareButton(title: "Passport", glyphInk: Theme.primary) {
+                                PassportCard(stats: store.stats, year: store.year, units: units).face(row: false)
+                            }
+                            .roundGlass()
+                        }
+                        ShellAvatarSlot()
+                    }
+                }
                     .rootHeaderAccessibility()
                     .scaledPadding(.top, SheetHeader.rootTop)
                     .scaledPadding(.bottom, SheetHeader.rootBottom)
@@ -116,7 +126,7 @@ public struct PassportView: View {
         .background(Theme.background)
         .onReceive(NotificationCenter.default.publisher(for: .travelJournalChanged)) { _ in journalChanges += 1 }
         .task(id: [store.revision, journalChanges]) {
-            let found = await store.photoCovers()
+            let found = await store.covers()
             var memory: JournalCover?
             if let flight = store.thisWeek(on: fixedNow ?? .now) { memory = await store.cover(of: flight) }
             guard !Task.isCancelled else { return }
@@ -183,28 +193,23 @@ public struct PassportView: View {
                     emptyState
                 }
             } else {
-                PassportCard(stats: stats, units: units) { onOpen(.passport) }
+                // The chosen year's passport, or the latest year's.
+                if let year = store.year ?? store.years.first {
+                    YearPassportBanner(year: year, isNew: year == Self.year(of: now)) { onOpen(.yearPassport(year)) }
+                }
+                PassportCard(stats: stats, year: store.year, units: units) { onOpen(.passport) }
                     .fullPageSource(.passport)
-                // Over the whole history only: a chosen year is a question of its own.
-                if store.year == nil, let onOpenFlight, let flight = store.thisWeek(on: now) {
-                    MemoryCard(flight: flight, from: city(flight.originIcao), to: city(flight.destinationIcao),
-                               image: memoryCover?.id == flight.id ? memoryCover?.image : nil, now: now) { onOpenFlight(flight) }
-                }
-                if let year = store.year, let cover = store.covers.first(where: { $0.year == year }) {
-                    YearBookRow(cover: cover, title: YearInReviewFacts.entry(year: year, soFar: year == PassportView.year(of: now)),
-                                lookup: lookup) { onOpen(.yearBook(year)) }
-                } else if store.year == nil, !store.covers.isEmpty {
-                    YearShelf(covers: store.covers, lookup: lookup) { onOpen(.yearBook($0)) }
-                        .contentMargins(.horizontal, 16, for: .scrollContent)
-                        .scaledPadding(.horizontal, -16)
-                        .scaledPadding(.vertical, 6)
-                }
                 DelaysCard(report: store.delayReport) { onOpen(.delays) }
                     .fullPageSource(.delays)
                 if let most = store.aircraft.mostFlown {
                     AircraftCard(typeCode: most.icaoType, type: store.mostFlownType, airline: store.mostFlownAirline,
                                  count: Int(most.flights)) { onOpen(.aircraftStats) }
                         .fullPageSource(.aircraftStats)
+                }
+                // Over the whole history only: a chosen year is a question of its own.
+                if store.year == nil, let onOpenFlight, let flight = store.thisWeek(on: now) {
+                    MemoryCard(flight: flight, from: city(flight.originIcao), to: city(flight.destinationIcao),
+                               image: memoryCover?.id == flight.id ? memoryCover?.image : nil, now: now) { onOpenFlight(flight) }
                 }
                 if let onOpenFlight, !covers.isEmpty {
                     PhotoStrip(covers: covers, city: city, onOpen: onOpenFlight)

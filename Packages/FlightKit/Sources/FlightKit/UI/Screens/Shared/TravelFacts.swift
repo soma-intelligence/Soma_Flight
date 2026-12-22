@@ -106,7 +106,7 @@ enum TravelFacts {
     // MARK: Past flights list
 
     enum Sort: String, CaseIterable, Hashable {
-        case date, from, to, airline, aircraft
+        case date, from, to, airline, aircraft, tail
 
         var title: String {
             switch self {
@@ -115,6 +115,7 @@ enum TravelFacts {
             case .to: "To"
             case .airline: "Airline"
             case .aircraft: "Aircraft"
+            case .tail: "Tail"
             }
         }
     }
@@ -123,6 +124,18 @@ enum TravelFacts {
         var id: String { title }
         var title: String
         var flights: [PastFlight]
+    }
+
+    /// Whether a flight answers what was typed: every word is looked for in its number, its airports' codes and
+    /// cities, its airline, its aircraft and its registration ("sfo 2024", "air france 777").
+    static func matches(_ f: PastFlight, _ query: String, airport: (String) -> Airport?) -> Bool {
+        let words = query.split(whereSeparator: \.isWhitespace)
+        guard !words.isEmpty else { return true }
+        var about = [f.ident, Format.ident(f), f.originIcao, f.destinationIcao, String(f.localYear)]
+        for a in [airport(f.originIcao), airport(f.destinationIcao)] { about += [a?.iata, a?.city, a?.name].compactMap { $0 } }
+        about += [f.airline, f.aircraftType, f.aircraftType.map(aircraftName), f.registration].compactMap { $0 }
+        let text = about.joined(separator: " ")
+        return words.allSatisfy { text.localizedStandardContains($0) }
     }
 
     /// Groups the list for the chosen sort: by local year (newest first) for date, else by
@@ -138,6 +151,7 @@ enum TravelFacts {
             // The code, so "UA" and "United" rows for one carrier land in one group.
             case .airline: airlineCode(ident: f.ident)
             case .aircraft: f.aircraftType.map(aircraftName) ?? "Unknown aircraft"
+            case .tail: PassportStore.registrationKey(f.registration) ?? "Unknown tail"
             }
         }
         var order: [String] = []

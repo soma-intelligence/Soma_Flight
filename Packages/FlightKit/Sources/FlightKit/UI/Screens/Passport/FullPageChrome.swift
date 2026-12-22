@@ -18,7 +18,7 @@ public struct FullPageView: View {
         case .passport: FullPassportView(store: store, lookup: lookup, onClose: onClose)
         case .delays: DelayStatsView(store: store, lookup: lookup, onClose: onClose)
         case .aircraftStats: AircraftStatsView(store: store, onClose: onClose)
-        case .yearBook(let year): YearBookView(store: store, year: year, lookup: lookup, onClose: onClose)
+        case .yearPassport(let year): YearPassportView(store: store, year: year, lookup: lookup, onClose: onClose)
         }
     }
 }

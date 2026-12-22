@@ -130,8 +130,6 @@ public final class PassportStore {
     public var allFlights: [PastFlight] { mapped }
     /// Years with at least one flight, newest first.
     public private(set) var years: [Int] = []
-    /// The shelf: a cover per year, whatever the year chosen.
-    public private(set) var covers: [YearCover] = []
     /// `mapped` cut to the selected year, for the liveries (`topAirline`).
     private var mappedInYear: [PastFlight] = []
 
@@ -161,7 +159,7 @@ public final class PassportStore {
     }
 
     /// The selected year's flights with journal photos, newest first, each with its first photo.
-    public func photoCovers(limit: Int = 20) async -> [JournalCover] {
+    public func covers(limit: Int = 20) async -> [JournalCover] {
         guard let journal else { return [] }
         let held = await journal.flights()
         guard !held.isEmpty else { return [] }
@@ -342,7 +340,6 @@ public final class PassportStore {
         core = mapped.map(\.coreFlight)
         figures = [:]; schengenAnswer = nil; weekAnswer = nil
         years = Array(Set(mapped.map(\.localYear))).sorted(by: >)
-        covers = YearCover.all(mapped)
         // The chosen year lost its last flight (deleted, or edited to another year): its chip is gone, so
         // the page goes back to All-Time instead of staying on an empty year nothing leads out of. Only a
         // year the history held before this change: a year chosen ahead of its flights is left alone.

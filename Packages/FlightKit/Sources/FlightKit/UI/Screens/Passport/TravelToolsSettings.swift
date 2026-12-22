@@ -93,7 +93,8 @@ struct TravelToolsSection: View {
             }
         }
         .sheet(item: $review) { item in
-            YearBookView(store: store, year: item.year, lookup: source.lookup) { self.review = nil }
+            YearPassportView(store: store, year: item.year, lookup: source.lookup) { self.review = nil }
+                .environment(\.traveller, Traveller(name: source.travellerName))
                 #if os(macOS)
                 .frame(width: 460, height: 760)
                 #endif

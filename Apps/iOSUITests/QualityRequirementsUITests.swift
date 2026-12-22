@@ -320,16 +320,16 @@ final class QualityRequirementsUITests: XCTestCase {
 
     // MARK: No hole in a page
 
-    /// The year chips took the page's bottom margin too: 44 pt of nothing between them and the card they filter.
-    func testYearChipsSitOnThePassportCard() {
+    /// The year chips took the page's bottom margin too: 44 pt of nothing between them and what they filter.
+    func testYearChipsSitOnTheFirstCard() {
         launch("normal", "-tab", "passport")
-        let card = app.buttons["Soma Flight Passport, all flight stats"]
-        XCTAssertTrue(waitUntil(60) { onScreen(card) })
+        let first = app.buttons["passport.year.2026"].firstMatch
+        XCTAssertTrue(waitUntil(60) { onScreen(first) })
         let chip = app.buttons["All-Time"].firstMatch
         XCTAssertTrue(chip.waitForExistence(timeout: 10))
         capture("Passport, year chips")
-        XCTAssertLessThanOrEqual(card.frame.minY - chip.frame.maxY, 40)
-        XCTAssertGreaterThanOrEqual(card.frame.minY - chip.frame.maxY, 0)
+        XCTAssertLessThanOrEqual(first.frame.minY - chip.frame.maxY, 40)
+        XCTAssertGreaterThanOrEqual(first.frame.minY - chip.frame.maxY, 0)
     }
 
     // MARK: Nothing lost, and the Passport remembers
@@ -352,7 +352,8 @@ final class QualityRequirementsUITests: XCTestCase {
     func testPassportBringsBackAFlightOfThisWeek() {
         launch("memories", "-tab", "passport")
         let memory = app.buttons["passport.memory"].firstMatch
-        XCTAssertTrue(waitUntil(60) { onScreen(memory) })
+        XCTAssertTrue(memory.waitForExistence(timeout: 60))
+        for _ in 0..<6 where !memory.isHittable { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(memory.label.contains("1 year ago this week"), memory.label)
         capture("Passport, a year ago")
         tap(memory)
@@ -377,45 +378,93 @@ final class QualityRequirementsUITests: XCTestCase {
         XCTAssertFalse(app.scrollViews["passport.photos"].exists)
     }
 
-    // MARK: The year's booklet
+    // MARK: The year's passport
 
-    private func page(_ n: Int) -> XCUIElement {
-        app.descendants(matching: .any).matching(identifier: "yearBook.page.\(n)").firstMatch
+    private func leaf(_ n: Int) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: "yearPassport.page.\(n)").firstMatch
     }
 
-    /// A cover on the Passport opens, its pages turn with a swipe or a tap, both ways, and it closes back.
-    func testAYearOpensAndItsPagesTurn() {
+    private func swipe(_ dx: CGFloat) {
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: dx < 0 ? 0.85 : 0.15, dy: 0.5))
+        from.press(forDuration: 0.03, thenDragTo: from.withOffset(CGVector(dx: dx, dy: 0)), withVelocity: .fast, thenHoldForDuration: 0)
+    }
+
+    /// The banner opens the passport; a swipe or a tap turns it, both ways; its end opens Share, where the
+    /// image is copied; both close back to the Passport.
+    func testTheYearsPassportTurnsAndIsShared() {
         launch("normal", "-tab", "passport")
-        let cover = app.buttons["passport.year.2025"].firstMatch
-        XCTAssertTrue(waitUntil(60) { onScreen(cover) })
-        tap(cover)
-        XCTAssertTrue(page(0).waitForExistence(timeout: 15))
-        page(0).swipeLeft()
-        XCTAssertTrue(page(1).waitForExistence(timeout: 5), "The cover did not open")
-        XCTAssertTrue(waitUntil(5) { page(1).label.contains("flights") }, page(1).label)
-        capture("Year book, first page")
-        page(1).tap()
-        XCTAssertTrue(page(2).waitForExistence(timeout: 5), "A tap did not turn the page")
-        page(2).swipeRight()
-        XCTAssertTrue(page(1).waitForExistence(timeout: 5), "The page did not turn back")
-        for n in 1..<6 { page(n).swipeLeft() }
-        XCTAssertTrue(page(6).waitForExistence(timeout: 5), "The last page never came")
-        page(6).swipeLeft()
-        XCTAssertTrue(waitUntil(3) { page(6).exists }, "The book went past its end")
-        capture("Year book, last page")
+        let banner = app.buttons["passport.year.2026"].firstMatch
+        XCTAssertTrue(waitUntil(60) { onScreen(banner) })
+        capture("Passport tab")
+        tap(banner)
+        XCTAssertTrue(app.staticTexts["Your 2026 Passport"].firstMatch.waitForExistence(timeout: 15))
+        XCTAssertTrue(leaf(0).waitForExistence(timeout: 10))
+        capture("Year passport, cover")
+        swipe(-260)
+        XCTAssertTrue(waitUntil(6) { leaf(1).label.contains("FLIGHT DISTANCE") }, "The cover did not open on the figures")
+        capture("Year passport, spread")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
+        XCTAssertTrue(waitUntil(6) { leaf(2).exists && leaf(2).label.contains("AROUND THE WORLD") }, "A tap did not turn the page")
+        swipe(260)
+        XCTAssertTrue(waitUntil(6) { !leaf(3).exists || leaf(1).label.contains("FLIGHT DISTANCE") }, "It did not turn back")
+        let share = app.buttons["yearPassport.share"].firstMatch
+        for _ in 0..<9 where !share.exists { swipe(-260); RunLoop.current.run(until: .now.addingTimeInterval(1)) }
+        XCTAssertTrue(share.waitForExistence(timeout: 5), "The closing spread never came")
+        capture("Year passport, end")
+        tap(share)
+        XCTAssertTrue(app.staticTexts["Share Your Passport"].firstMatch.waitForExistence(timeout: 10))
+        app.buttons["Light"].firstMatch.tap()
+        app.buttons["Card"].firstMatch.tap()
+        app.buttons["Copy"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Copied"].firstMatch.waitForExistence(timeout: 10), "Nothing was copied")
+        capture("Share the passport")
         app.buttons["Close"].firstMatch.tap()
-        XCTAssertTrue(waitUntil(10) { onScreen(cover) })
+        XCTAssertTrue(share.waitForExistence(timeout: 10))
+        app.buttons["Close"].firstMatch.tap()
+        XCTAssertTrue(waitUntil(10) { onScreen(banner) })
     }
 
-    /// Under a chosen year the shelf is that year's one booklet.
-    func testAChosenYearShowsItsBookletAlone() {
+    /// A chosen year offers its own passport, and the torch lights and goes out.
+    func testAChosenYearOffersItsOwnPassport() {
         launch("normal", "-tab", "passport", "-year", "2024")
-        let row = app.buttons["passport.year.2024"].firstMatch
-        XCTAssertTrue(waitUntil(60) { onScreen(row) })
-        XCTAssertFalse(app.buttons["passport.year.2025"].exists)
-        tap(row)
-        XCTAssertTrue(page(0).waitForExistence(timeout: 15))
-        app.buttons["Close"].firstMatch.tap()
-        XCTAssertTrue(waitUntil(10) { onScreen(row) })
+        let banner = app.buttons["passport.year.2024"].firstMatch
+        XCTAssertTrue(waitUntil(60) { onScreen(banner) })
+        XCTAssertFalse(app.buttons["passport.year.2026"].exists)
+        tap(banner)
+        let torch = app.buttons["Ultraviolet Light"].firstMatch
+        XCTAssertTrue(torch.waitForExistence(timeout: 15))
+        torch.tap()
+        XCTAssertTrue(waitUntil(5) { torch.isSelected })
+        capture("Year passport, ultraviolet")
+        torch.tap()
+        XCTAssertTrue(waitUntil(5) { !torch.isSelected })
+    }
+
+    func testPastFlightsAreSearched() {
+        launch("normal", "-tab", "passport")
+        let glass = app.buttons["passport.search"].firstMatch
+        XCTAssertTrue(glass.waitForExistence(timeout: 60))
+        for _ in 0..<8 where !glass.isHittable { app.swipeUp(velocity: .slow) }
+        tap(glass)
+        let field = app.textFields["passport.search.field"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.typeText("tokyo")
+        XCTAssertTrue(waitUntil(5) { shown("Tokyo") })
+        capture("Past flights, search")
+        field.typeText(" zzz")
+        XCTAssertTrue(waitForText("No flight matches", 5))
+    }
+
+    /// In December My Flights offers the year's passport too; its cross puts it away for good.
+    func testTheBannerInMyFlightsIsPutAway() throws {
+        try XCTSkipUnless([12, 1].contains(Calendar.current.component(.month, from: .now)), "Only in the season")
+        launch("normal", "-yearPassport.hiddenYear", "0")
+        let year = Calendar.current.component(.month, from: .now) == 12 ? 0 : 1
+        let banner = app.buttons["myFlights.passport.\(Calendar.current.component(.year, from: .now) - year)"].firstMatch
+        XCTAssertTrue(banner.waitForExistence(timeout: 60))
+        for _ in 0..<6 where !banner.isHittable { app.swipeUp(velocity: .slow) }
+        capture("My Flights, passport banner")
+        app.buttons["passport.banner.hide"].firstMatch.tap()
+        XCTAssertTrue(banner.waitForNonExistence(timeout: 5))
     }
 }

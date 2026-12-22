@@ -2,6 +2,7 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    "NSPhotoLibraryAddUsageDescription": {"localizations": {"fr": {"stringUnit": {"state": "translated", "value": "Soma Flight ajoute à tes photos l'image du passeport que tu choisis. L'app ne lit jamais ta photothèque."}}}},
     "NSCalendarsFullAccessUsageDescription": {
       "localizations": {
         "fr": {

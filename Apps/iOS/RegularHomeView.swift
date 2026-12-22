@@ -99,6 +99,7 @@ struct RegularHomeView<TabScreen: View, MapControls: View>: View {
         .overlay {
             if let page = home.fullPage {
                 FullPageView(page: page, store: home.passport, lookup: home.env.lookup) { home.fullPage = nil }
+                    .environment(\.traveller, Traveller(name: home.profile.displayName, photo: home.profile.photo, id: home.owner))
                     .transition(CardMotion.transition)
             }
         }

@@ -295,6 +295,7 @@ struct RootTabView: View {
         .fullScreenCover(item: branch == .panels || branch == .duoSideways ? .constant(nil) : $home.fullPage) { page in
             FullPageView(page: page, store: home.passport, lookup: env.lookup) { home.fullPage = nil }
                 .environment(\.units, units)
+                .environment(\.traveller, Traveller(name: home.profile.displayName, photo: home.profile.photo, id: home.owner))
                 .fullPageZoom(page, in: pageZoom)
         }
         .sheet(isPresented: $showSettings) {
@@ -351,7 +352,7 @@ struct RootTabView: View {
             if env.flights is FakeFlightService, ProcessInfo.processInfo.arguments.contains("-qualityLab") {
                 FlightQualityMenu(home: home)
                     .padding(.top, 19)
-                    .padding(.trailing, home.tab == .friends ? 120 : 68)
+                    .padding(.trailing, home.tab == .flights ? 68 : 122)
             }
         }
         #endif
@@ -373,7 +374,8 @@ struct RootTabView: View {
                           lookup: env.lookup, planned: home.followLater.items,
                           onRemovePlanned: { home.followLater.remove($0) },
                           onImport: { home.showImport = true },
-                          onUnfollow: { home.unfollowWithUndo($0) })
+                          onUnfollow: { home.unfollowWithUndo($0) },
+                          passportYears: home.passport.years, onOpenPassport: { home.fullPage = .yearPassport($0) })
         case .friends:
             FriendsView(store: home.friends, onOpenFriend: home.open(friend:), lookup: env.lookup)
         case .passport:

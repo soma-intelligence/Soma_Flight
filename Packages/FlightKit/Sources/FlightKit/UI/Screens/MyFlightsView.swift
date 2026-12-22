@@ -27,6 +27,13 @@ public struct MyFlightsView: View {
     @Environment(\.requestSignIn) private var requestSignIn
     /// The planned flight whose options are up (I9): a tap, the swipe or the menu asks before removing it.
     @State private var plannedToRemove: UpcomingFlight?
+    /// The years the Passport holds, and what opens one: My Flights offers the year's passport in its season.
+    var passportYears: [Int] = []
+    var onOpenPassport: ((Int) -> Void)?
+    /// The last year whose banner was put away.
+    @AppStorage("yearPassport.hiddenYear") private var hiddenYear = 0
+    /// Put away just now: the stored year alone does not move while a launch argument sets it (UI tests).
+    @State private var bannerHidden = false
     @State private var retrying = false
     @State private var stillOffline = false
 
@@ -41,12 +48,16 @@ public struct MyFlightsView: View {
     ///   - onUnfollow: stops following a flight from the swipe or the menu. Shells pass
     ///     `HomeModel.unfollowWithUndo`, which hides the row at once and offers Undo (I1, E15); nil asks the
     ///     store straight away.
+    ///   - passportYears: the years with flights in the Passport, for the year's passport in its season.
+    ///   - onOpenPassport: opens a year's passport; nil shows no banner.
     public init(store: MyFlightsStore, onSelect: @escaping (Flight) -> Void, onSearch: (() -> Void)? = nil,
                 lookup: @escaping (String) -> Airport? = { _ in nil }, now: Date? = nil,
                 planned: [UpcomingFlight] = [], onRemovePlanned: @escaping (UpcomingFlight.ID) -> Void = { _ in },
-                onImport: (() -> Void)? = nil, onUnfollow: ((Flight) -> Void)? = nil) {
+                onImport: (() -> Void)? = nil, onUnfollow: ((Flight) -> Void)? = nil,
+                passportYears: [Int] = [], onOpenPassport: ((Int) -> Void)? = nil) {
         self.init(store: store, onSelect: onSelect, onSearch: onSearch, lookup: lookup, now: now, scrolls: true,
                   planned: planned, onRemovePlanned: onRemovePlanned, onImport: onImport, onUnfollow: onUnfollow)
+        self.passportYears = passportYears; self.onOpenPassport = onOpenPassport
     }
 
     init(store: MyFlightsStore, onSelect: @escaping (Flight) -> Void, onSearch: (() -> Void)?,
@@ -225,6 +236,9 @@ public struct MyFlightsView: View {
             if !groups.isEmpty, !store.isLiveSynced {
                 SectionFreshness(fetchedAt: store.fetchedAt, ttl: Self.ttl, now: now) { await store.load() }
             }
+            // A flight that needs something, or that is up in the air, comes before a souvenir.
+            let urgent = !store.live.isEmpty || groups.first?.title == "Needs attention"
+            if !urgent { passportBanner(now).scaledPadding(.bottom, 14) }
             if groups.isEmpty {
                 if !isOffline && ((!store.hasLoaded && !store.isShowingCache) || (store.error != nil && store.isLoading)) {
                     // First load with nothing saved, or a retry after a failed one.
@@ -265,9 +279,18 @@ public struct MyFlightsView: View {
                     Spacer().frame(height: 0).scaledPadding(.bottom, 14)
                 }
             }
+            if urgent { passportBanner(now).scaledPadding(.top, 6) }
         }
         .scaledPadding(.horizontal, 16)
         .scaledPadding(.bottom, 24)
+    }
+
+    @ViewBuilder private func passportBanner(_ now: Date) -> some View {
+        if let onOpenPassport, let year = YearPassportSeason.year(at: now), passportYears.contains(year), hiddenYear != year, !bannerHidden {
+            YearPassportBanner(year: year, isNew: true, onDismiss: { withAnimation(.smooth(duration: 0.3)) { hiddenYear = year; bannerHidden = true } }) {
+                onOpenPassport(year)
+            }
+        }
     }
 
     private func rows(_ rows: [Row], now: Date) -> some View {

@@ -26,8 +26,8 @@ public enum FullPage: Identifiable, Hashable, Sendable {
     case delays
     /// Types, tails, seats and ages, from the most flown aircraft card.
     case aircraftStats
-    /// One year as a booklet, from its cover on the shelf.
-    case yearBook(Int)
+    /// One year's passport, from its banner.
+    case yearPassport(Int)
 
     /// The pages the Passport's three cards open.
     static let cards: [FullPage] = [.passport, .delays, .aircraftStats]
@@ -37,16 +37,16 @@ public enum FullPage: Identifiable, Hashable, Sendable {
         case .passport: "passport"
         case .delays: "delays"
         case .aircraftStats: "aircraftStats"
-        case .yearBook(let year): "yearBook-\(year)"
+        case .yearPassport(let year): "yearPassport-\(year)"
         }
     }
 
-    /// The page `id` names ("delays", "yearBook-2025"): the `-fullPage` launch argument.
+    /// The page `id` names ("delays", "yearPassport-2025"): the `-fullPage` launch argument.
     init?(rawValue: String) {
         if let page = Self.cards.first(where: { $0.id == rawValue }) { self = page; return }
         let parts = rawValue.split(separator: "-", maxSplits: 1)
-        guard parts.count == 2, parts[0] == "yearBook", let year = Int(parts[1]) else { return nil }
-        self = .yearBook(year)
+        guard parts.count == 2, parts[0] == "yearPassport", let year = Int(parts[1]) else { return nil }
+        self = .yearPassport(year)
     }
 
     /// The page's title in its top bar.
@@ -55,7 +55,7 @@ public enum FullPage: Identifiable, Hashable, Sendable {
         case .passport: "Soma Flight Passport"
         case .delays: "Delay Report"
         case .aircraftStats: "Aircraft stats"
-        case .yearBook(let year): String(year)
+        case .yearPassport(let year): String(year)
         }
     }
 }
@@ -1057,7 +1057,7 @@ public final class HomeModel {
     #endif
 
     /// Opens a screen without taps, for screenshot runs: `-toast <text>`, `-tab passport`, `-open flight` (the first one
-    /// in the air) or `-open airport:KAUS`, `-fullPage passport|delays|aircraftStats|yearBook-2025` (the Passport tab
+    /// in the air) or `-open airport:KAUS`, `-fullPage passport|delays|aircraftStats|yearPassport-2025` (the Passport tab
     /// with that page over it), `-year 2025` (the Passport's year), and on iOS `-detent expanded`,
     /// `-detent medium` or `-detent collapsed` (`large` and `small` still work). Call after the first load, from DEBUG builds only.
     public func applyLaunchArguments(_ args: UserDefaults = .standard) {

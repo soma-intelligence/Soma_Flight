@@ -8,8 +8,8 @@ struct FullPassportView: View {
     @Bindable var store: PassportStore
     var lookup: (String) -> Airport?
     var onClose: () -> Void
-    /// The traveller's name for the strip; none yet, so the strip says TRAVELLER.
-    var name: String? = nil
+    /// The name on the strip; TRAVELLER without one.
+    @Environment(\.traveller) private var traveller
     @Environment(\.units) private var units
 
     /// The page colour behind the header.
@@ -35,8 +35,8 @@ struct FullPassportView: View {
                         countries: detail.countries.map(\.iso2))
             DashedRule()
                 .scaledPadding(.top, 26)
-            PassportCard(stats: store.stats, units: units).face(row: false, framed: false)
-            MRZStrip(lines: PassportFacts.mrz(name: name, year: store.year, flights: Int(detail.flights), issued: Date.now))
+            PassportCard(stats: store.stats, year: store.year, units: units).face(row: false, framed: false)
+            MRZStrip(lines: PassportFacts.mrz(name: traveller.name, year: store.year, flights: Int(detail.flights), issued: Date.now))
                 .scaledPadding(.horizontal, 12)
                 .scaledPadding(.bottom, 26)
         }
