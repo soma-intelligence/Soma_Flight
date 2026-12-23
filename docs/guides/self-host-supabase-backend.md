@@ -23,7 +23,7 @@ Debug builds of the apps already point at `http://127.0.0.1:58321` with the loca
 
 1. Create a project and link it: `supabase link --project-ref <ref>`.
 2. Apply the schema: `supabase db push`. The migrations create the tables, row level security, pg_cron jobs, reference data and the functions' SQL helpers.
-3. Deploy the functions: `supabase functions deploy`. Functions that run the Rust core ship its WASM as a static file (`static_files` in `supabase/config.toml`, the package in `supabase/functions/_shared/flightcore/pkg`); a function that imports it without that entry fails at boot.
+3. Deploy the functions: `supabase functions deploy`. Functions that run the Rust core ship its WASM as a static file (`static_files` in `supabase/config.toml`, the package in `supabase/functions/_shared/flightcore/pkg`); a function that imports it without that entry fails at boot. Deploy those with the default Docker bundler, never with `--use-api`: on 2026-12-22 `airport-board` deployed that way answered 500 at boot until it was deployed again through Docker. The source folder must be one the Docker VM can read (under your home folder, not `/private/tmp`). Check each function after a deploy: an `OPTIONS` request should answer 405, not 500.
 4. Set the secrets the scheduled jobs read, once, in the SQL editor (never in a migration or a committed file):
 
    ```sql

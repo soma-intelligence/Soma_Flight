@@ -21,7 +21,7 @@
 - FL-36 P2 Exigences de qualité UI : tests sur simulateur et corrections (chargement, hors ligne, saisies, accessibilité) `since:2026-12-21`
   Reste : Essai sur un vrai iPhone.
 - FL-38 P2 Vitesse de tout le système : lancement, globe, web, backend `since:2026-12-22`
-  Reste : Déployer airport-board, flight-lookup et flight-position (oui de Quentin le 2026-12-22, 730 tests verts) : la CLI Supabase attend l'accès au trousseau macOS (Toujours autoriser). Déployer depuis le commit, pas depuis l'arbre : un autre fil change flight-lookup, flight-position et les fournisseurs. Mesurer le lancement sur un vrai iPhone (QualityLabUITests/testColdLaunchTime).
+  Reste : airport-board (v17), flight-lookup (v14) et flight-position (v14) déployées le 2026-12-22 depuis bc48b12c, démarrage vérifié, pas essayées avec un compte connecté. Les autres fonctions qui embarquent flightcore gardent l'ancien paquet WASM, sans effet. Reste : mesurer le lancement sur un vrai iPhone (QualityLabUITests/testColdLaunchTime).
 - FL-39 P2 Passport comme la vidéo de référence : passeport de l'année, partage, lampe UV `since:2026-12-22`
   Reste : Livré et poussé, 9d545f4b. L'étagère de carnets a été refusée par Quentin, ne pas la remettre. Reste : essai sur un vrai iPhone (fluidité, Message), bouton Instagram si Quentin fournit un identifiant d'app Meta.
 - FL-40 P2 Clavier, textes et animation d'entrée `since:2026-12-22`
