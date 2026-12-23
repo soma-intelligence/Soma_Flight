@@ -682,7 +682,8 @@ struct ResultRow: View {
         case .planned(let p): (p.scheduledOut, p.scheduledIn)
         }
         let out = outDate.map { Format.airportClock($0, origin, units.clock) } ?? "--:--"
-        let inn = inDate.map { Format.airportClock($0, destination, units.clock) } ?? "--:--"
+        // Some sources know one end only: no arrow to a time nobody has.
+        let inn = inDate.map { " \u{2192} " + Format.airportClock($0, destination, units.clock) } ?? ""
         let day = outDate.map { ScreenFormat.chipDay($0, o) } ?? ""
         let marker = outDate.flatMap { start in inDate.flatMap {
             DetailFacts.dayMarker(departure: start, depTz: o, arrival: $0, arrTz: d)
@@ -693,7 +694,7 @@ struct ResultRow: View {
         case (true, "-1"): ", " + UIText.localized("Previous day")
         default: marker ?? ""
         }
-        return "\(day)  \(out) → \(inn)\(suffix)\(planned)"
+        return "\(day)  \(out)\(inn)\(suffix)\(planned)"
     }
 
     /// Add morphs into a spinner, then into "Added" with a checkmark that pops in (a cross-fade under

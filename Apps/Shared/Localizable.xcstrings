@@ -10893,6 +10893,16 @@
         }
       }
     },
+    "No flight at that time. These are the closest.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun vol à cette heure. Voici les plus proches."
+          }
+        }
+      }
+    },
     "No flights at this airport": {
       "localizations": {
         "fr": {

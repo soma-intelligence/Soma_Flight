@@ -69,7 +69,18 @@ import Testing
         s.textChanged()
         #expect(R.idents(s).first == "AF10")
         #expect(s.items.count == 4)
-        #expect(flights.queries.count == 1)
+        // And the screen says so, until the time goes.
+        #expect(s.note == SearchStore.closestNote)
+        s.text = "CDG JFK apr\u{E8}s 17h"
+        s.textChanged()
+        #expect(s.note == nil)
+        s.text = "CDG JFK apr\u{E8}s 23h"
+        await s.search()
+        #expect(s.note == SearchStore.closestNote)
+        #expect(s.error == nil)
+        s.text = "CDG JFK"
+        s.textChanged()
+        #expect(s.note == nil)
     }
 
     @Test func aLongListOffersItsAirlines() async {

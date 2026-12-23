@@ -130,6 +130,8 @@ public final class SearchStore {
     public static let schedulesDownNote = "Schedules are unavailable right now"
     /// The backend stopped at its page limit: a busy airport's day holds more.
     public static let truncatedNote = "Showing the first flights. Add a destination for more."
+    /// Nothing leaves after, or before, the time typed: the list shows the closest flights instead.
+    public static let closestNote = "No flight at that time. These are the closest."
     public static let beyondReachNote = "Airline schedules only go \(DateWords.maxDaysAhead) days ahead"
     nonisolated static let recentKey = "recentSearches"
 
@@ -499,10 +501,7 @@ public final class SearchStore {
         }
         if let t = r.timeOfDay {
             // "after 18h" keeps what leaves later; when nothing does, the closest flights stay.
-            let fit = kept.filter { row in
-                guard let m = row.minutes else { return true }
-                return switch r.timeRule { case .after: m >= t; case .before: m <= t; case .around: true }
-            }
+            let fit = kept.filter { Self.fits($0.minutes, r) }
             if !fit.isEmpty { kept = fit }
             for i in kept.indices {
                 let d = abs((kept[i].minutes ?? t) - t)
@@ -510,6 +509,12 @@ public final class SearchStore {
             }
         }
         return ordered(kept, r).map(\.result)
+    }
+
+    /// True when a departure, in minutes after midnight, respects the time typed; one without a time does.
+    private static func fits(_ minutes: Int?, _ r: SearchRoute) -> Bool {
+        guard let m = minutes, let t = r.timeOfDay else { return true }
+        return switch r.timeRule { case .after: m >= t; case .before: m <= t; case .around: true }
     }
 
     private struct Row {
@@ -536,10 +541,12 @@ public final class SearchStore {
         return groups.sorted { $0.rank < $1.rank }.flatMap(\.rows)
     }
 
-    /// Lists `answer` as `r` keeps and orders it.
+    /// Lists `answer` as `r` keeps and orders it, with its note, or the one that says the time typed was missed.
     private func list(_ answer: Answer, _ r: SearchRoute) {
         let new = rows(answer, r)
         if new != items { items = new }
+        let missed = new.first.map { row in !Self.fits(row.scheduledOut.map { local($0, at: row.origin).minutes }, r) } ?? false
+        note = answer.note ?? (missed ? Self.closestNote : nil)
         airlineChoices = r.airline == nil ? Self.choices(new, suggester) : []
     }
 
@@ -547,7 +554,6 @@ public final class SearchStore {
     private func show(_ answer: Answer, _ r: SearchRoute) {
         list(answer, r)
         shown = (r.key, answer)
-        note = answer.note
     }
 
     private func clearRows() {
