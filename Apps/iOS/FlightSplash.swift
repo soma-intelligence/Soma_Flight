@@ -14,8 +14,6 @@ struct FlightSplash: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// A fast launch is ready before iOS shows the app: the jet waits for `.active`, or nobody sees it leave.
     @Environment(\.scenePhase) private var scenePhase
-    /// Tapped: no flight, the app as soon as it is ready.
-    @State private var skipped = false
 
     static var enabled: Bool {
         #if DEBUG
@@ -26,78 +24,121 @@ struct FlightSplash: View {
     }
 
     var body: some View {
-        SplashJet(leaving: !waiting && !skipped && scenePhase == .active, reduceMotion: reduceMotion, finished: finished)
+        SplashWindow(ready: !waiting && scenePhase == .active, reduceMotion: reduceMotion, finished: finished)
             .ignoresSafeArea()
-            .contentShape(.rect)
-            .onTapGesture {
-                skipped = true
-                if !waiting { finished() }
-            }
             .accessibilityHidden(true)
-            .onChange(of: waiting) {
-                if !waiting, skipped { finished() }
-            }
     }
 }
 
-/// The jet on the app's background, centred like the launch screen, and its way out: up along its own heading
-/// while the page behind it fades onto the app. Core Animation runs it, not a SwiftUI clock: building the home
-/// keeps the main thread busy at that very moment, and a clock on that thread would freeze, then jump.
-private struct SplashJet: UIViewRepresentable {
-    let leaving: Bool
+/// Puts the loading page in a window of its own, over the My Flights sheet: the home builds, draws and raises its
+/// sheet out of sight, then the jet leaves.
+private struct SplashWindow: UIViewRepresentable {
+    let ready: Bool
     let reduceMotion: Bool
     let finished: () -> Void
 
-    /// The launch screen's mark, in points (`LaunchPlane` is 128 pt).
-    static let size: CGFloat = 128
+    /// Holds the window for as long as the splash is in the app's view tree.
+    final class Anchor: UIView {
+        let page = SplashPage()
+        private var splash: UIWindow?
 
-    final class Page: UIView {
-        let jet = UIImageView(image: UIImage(named: "LaunchPlane"))
-        let spinner = UIActivityIndicatorView(style: .medium)
-        var left = false
-
-        override init(frame: CGRect) {
-            super.init(frame: frame)
-            backgroundColor = UIColor(named: "LaunchBackground")
-            jet.bounds.size = CGSize(width: SplashJet.size, height: SplashJet.size)
-            addSubview(jet)
-            addSubview(spinner)
-            Task { [weak self] in
-                try? await Task.sleep(for: LaunchPlaceholder.progressDelay)
-                if let self, !left { spinner.startAnimating() }
-            }
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard splash == nil, let scene = window?.windowScene else { return }
+            let host = UIViewController()
+            host.view = page
+            let splash = UIWindow(windowScene: scene)
+            splash.windowLevel = .normal + 1
+            splash.rootViewController = host
+            splash.isHidden = false
+            self.splash = splash
         }
 
-        @available(*, unavailable) required init?(coder: NSCoder) { fatalError("Not used") }
-
-        override func layoutSubviews() {
-            super.layoutSubviews()
-            jet.center = CGPoint(x: bounds.midX, y: bounds.midY)
-            spinner.center = CGPoint(x: bounds.midX, y: bounds.midY + SplashJet.size * 0.75)
+        func close() {
+            splash?.isHidden = true
+            splash = nil
         }
     }
 
-    func makeUIView(context: Context) -> Page { Page() }
+    func makeUIView(context: Context) -> Anchor { Anchor() }
 
-    func updateUIView(_ page: Page, context: Context) {
-        guard leaving, !page.left else { return }
-        page.left = true
-        UIView.animate(withDuration: 0.15) { page.spinner.alpha = 0 }
-        if !reduceMotion {
-            // Out past the edge on any screen, clear of the My Flights sheet as it rises: the jet's nose points
-            // about 28 degrees above level.
-            let reach = 0.5 * page.bounds.width + Self.size
+    func updateUIView(_ anchor: Anchor, context: Context) {
+        anchor.page.reduceMotion = reduceMotion
+        anchor.page.finished = finished
+        if ready { anchor.page.leave() }
+    }
+
+    static func dismantleUIView(_ anchor: Anchor, coordinator: ()) { anchor.close() }
+}
+
+/// The jet on the app's background, centred like the launch screen, and its way out: up along its own heading
+/// while the page behind it fades onto the app.
+private final class SplashPage: UIView {
+    /// The launch screen's mark, in points (`LaunchPlane` is 128 pt).
+    private static let size: CGFloat = 128
+    /// The longest the jet waits for the home to draw smoothly.
+    private static let patience: Duration = .milliseconds(800)
+
+    var reduceMotion = false
+    var finished: () -> Void = {}
+    private let jet = UIImageView(image: UIImage(named: "LaunchPlane"))
+    private let spinner = UIActivityIndicatorView(style: .medium)
+    private var leaving = false
+    /// Tapped: no flight, the app as soon as it is ready.
+    private var skipped = false
+
+    init() {
+        super.init(frame: .zero)
+        backgroundColor = UIColor(named: "LaunchBackground")
+        accessibilityElementsHidden = true
+        jet.bounds.size = CGSize(width: Self.size, height: Self.size)
+        addSubview(jet)
+        addSubview(spinner)
+        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(skip)))
+        Task { [weak self] in
+            try? await Task.sleep(for: LaunchPlaceholder.progressDelay)
+            if let self, !leaving { spinner.startAnimating() }
+        }
+    }
+
+    @available(*, unavailable) required init?(coder: NSCoder) { fatalError("Not used") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        jet.center = CGPoint(x: bounds.midX, y: bounds.midY)
+        spinner.center = CGPoint(x: bounds.midX, y: bounds.midY + Self.size * 0.75)
+    }
+
+    @objc private func skip() { skipped = true }
+
+    /// The home has just appeared under the page. Building its map holds the main thread for a few frames, and a
+    /// flight started now would be over before the first of them: the jet leaves once frames come smoothly.
+    func leave() {
+        guard !leaving else { return }
+        leaving = true
+        Task {
+            if !skipped { await FramePace.settled(within: Self.patience) }
+            fly()
+        }
+    }
+
+    private func fly() {
+        UIView.animate(withDuration: 0.15) { self.spinner.alpha = 0 }
+        let still = reduceMotion || skipped
+        if !still {
+            // Out past the edge on any screen: the jet's nose points about 28 degrees above level.
+            let reach = 0.5 * bounds.width + Self.size
             UIView.animate(withDuration: 0.4, delay: 0, options: .curveEaseInOut) {
-                page.jet.transform = CGAffineTransform(translationX: reach, y: -0.53 * reach).scaledBy(x: 1.3, y: 1.3)
+                self.jet.transform = CGAffineTransform(translationX: reach, y: -0.53 * reach).scaledBy(x: 1.3, y: 1.3)
             }
         }
-        // The page waits its turn on the main thread, so it opens onto a home that has been drawn.
-        DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0 : 0.2)) {
-            UIView.animate(withDuration: reduceMotion ? 0.2 : 0.3, delay: 0, options: .curveEaseInOut) {
-                page.backgroundColor = page.backgroundColor?.withAlphaComponent(0)
-                if reduceMotion { page.jet.alpha = 0 }
-            } completion: { _ in finished() }
-        }
+        // The app answers touches as soon as the page starts to clear.
+        isUserInteractionEnabled = false
+        window?.isUserInteractionEnabled = false
+        UIView.animate(withDuration: still ? 0.2 : 0.3, delay: still ? 0 : 0.2, options: .curveEaseInOut) {
+            self.backgroundColor = self.backgroundColor?.withAlphaComponent(0)
+            if still { self.jet.alpha = 0 }
+        } completion: { _ in self.finished() }
     }
 }
 

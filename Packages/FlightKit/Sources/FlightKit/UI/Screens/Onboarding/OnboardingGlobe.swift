@@ -141,8 +141,8 @@ struct OnboardingGlobe: View {
 
 /// Waits for the screen to draw smoothly. Making a satellite map holds the main thread for a moment, and an
 /// animation started under it would be over before its first frame.
-enum FramePace {
-    @MainActor static func settled(within limit: Duration = .seconds(2)) async {
+public enum FramePace {
+    @MainActor public static func settled(within limit: Duration = .seconds(2)) async {
         let clock = ContinuousClock(), end = clock.now + limit
         var smooth = 0, last = clock.now
         while smooth < 4, clock.now < end, !Task.isCancelled {

@@ -54,9 +54,8 @@ struct SomaFlightApp: App {
             .overlay {
                 if splashing {
                     FlightSplash(waiting: waiting && (home?.isLaunching ?? true)) {
-                        withAnimation(.smooth(duration: 0.15)) { splashing = false }
+                        splashing = false
                     }
-                    .transition(.opacity)
                 }
             }
             #if DEBUG
