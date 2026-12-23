@@ -1,5 +1,5 @@
 # Board
-<!-- board v1 prefix:FL next:41 -->
+<!-- board v1 prefix:FL next:42 -->
 
 ## Roadmap
 
@@ -23,10 +23,11 @@
 - FL-38 P2 Vitesse de tout le système : lancement, globe, web, backend `since:2026-12-22`
   Reste : Déployer airport-board, flight-lookup et flight-position (oui de Quentin le 2026-12-22, 730 tests verts) : la CLI Supabase attend l'accès au trousseau macOS (Toujours autoriser). Mesurer le lancement sur un vrai iPhone (QualityLabUITests/testColdLaunchTime).
 - FL-39 P2 Passport comme la vidéo de référence : passeport de l'année, partage, lampe UV `since:2026-12-22`
-  Reste : Livret commité 9d545f4b sur main, pas poussé. Suites de tests et build Mac et Watch passent. Régression : l'étagère de carnets a disparu du rendu, à restaurer ou à valider avec Quentin. Vidéo de démonstration pour Quentin à envoyer (envoi non confirmé). Essai sur un vrai iPhone (fluidité, Message).
+  Reste : Livret commité 9d545f4b sur main, pas poussé. Suites de tests et build Mac et Watch verts avant la comparaison image par image : relancer. Comparaison avec la vidéo de référence non confirmée terminée. Régression : l'étagère de carnets a disparu du rendu, à restaurer ou à valider avec Quentin. Vidéo de démonstration pour Quentin à envoyer (envoi non confirmé). Essai sur un vrai iPhone (fluidité, Message).
   Reste : Bannière My Flights et Passport partagent le même identifiant : tests corrigés, identifiant à revoir. Test de délai flaky sur l'autre thread, non investigué.
 - FL-40 P2 Clavier, textes et animation d'entrée `since:2026-12-22`
-  Reste : Essai sur un vrai iPhone avec le clavier à l'écran et les textes français.
+  Reste : Sortie du jet commitée 282ec3d6, premier écran et textes commités 88834998 ; icône tour de contrôle : vérifier qu'elle est dans un commit. Essai sur un vrai iPhone : lancement, clavier à l'écran, textes français.
+- FL-41 P2 Passeport complet : pays, temps, avions, retards, photos, film et PDF `since:2026-12-22`
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications
