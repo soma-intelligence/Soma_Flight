@@ -25,11 +25,11 @@
 - FL-39 P2 Passport comme la vidéo de référence : passeport de l'année, partage, lampe UV `since:2026-12-22`
   Reste : Livré et poussé, 9d545f4b. L'étagère de carnets a été refusée par Quentin, ne pas la remettre. Reste : essai sur un vrai iPhone (fluidité, Message), bouton Instagram si Quentin fournit un identifiant d'app Meta.
 - FL-40 P2 Clavier, textes et animation d'entrée `since:2026-12-22`
-  Reste : Sortie du jet refaite (fenêtre à part, toujours visible) et tour de contrôle dans sa bulle : commitées, pas poussées. Essai sur un vrai iPhone : lancement, toucher pour passer, Réduire les animations, clavier à l'écran, textes français.
+  Reste : Tout est poussé et installé sur l'iPhone 18 Pro Max de Quentin (version 202612222107). Essai par Quentin : lancement, toucher pour passer, Réduire les animations, clavier à l'écran, textes français.
 - FL-41 P2 Passeport complet : pays, temps, avions, retards, photos, film et PDF `since:2026-12-22`
   Reste : Pages pays, temps, avions, retards et photos, menu des années, partage par page, film et PDF faits, testés et poussés, 08895b32. Raccourci Siri fait, lien testé, phrase jamais dite à Siri. Reste : essai sur un vrai iPhone (durée du film, Message, Siri).
 - FL-42 P2 Couche météo des précipitations sur le globe (à la place de la 3D) `since:2026-12-22`
-  Reste : Pluie sur le globe iPhone, iPad et Duo à la place de la 3D : commitée, pas poussée. Vue sur simulateur iPhone avec la vraie prévision d'Environnement Canada. Reste : fluidité sur un vrai iPhone, vue iPad et Duo, message en cas d'échec réseau. Pas de bouton sur Mac ni sur le web.
+  Reste : Poussée et installée sur l'iPhone 18 Pro Max de Quentin (version 202612222107). Reste : fluidité du globe avec la pluie sur ce téléphone, vue iPad et Duo, message en cas d'échec réseau. Pas de bouton sur Mac ni sur le web.
 - FL-43 P2 Sources de vol gratuites enchaînées (test non commercial) `since:2026-12-22`
   Reste : Commité (bc1e0cca, puis les mentions Avinor, adsb.lol et adsb.fi dans l'app et sur le web), pas poussé ni déployé. Reste : clé AeroDataBox gratuite (Quentin) puis une vraie réponse à la place des fixtures aerodatabox_*_built.json, mention Avinor absente des listes, widgets, Watch, Live Activities et pages partagées, offre payante avant la sortie publique.
 
