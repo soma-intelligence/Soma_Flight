@@ -129,7 +129,7 @@ struct PlaneSection: View {
                 AircraftImage(type: type, airline: airline, fit: .width(geo.size.width, maxHeight: geo.size.height))
                     .frame(width: geo.size.width, height: geo.size.height)
             }
-            .aspectRatio(AircraftSideView.aspect(type: type), contentMode: .fit)
+            .aspectRatio(AircraftGeometry.aspect(type: type), contentMode: .fit)
             .frame(maxWidth: .infinity)
             .scaledPadding(.vertical, 22)
             .scaledPadding(.horizontal, 16)

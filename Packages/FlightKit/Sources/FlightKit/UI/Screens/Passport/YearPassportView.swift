@@ -236,6 +236,8 @@ struct YearPassportView: View {
     @FocusState private var focused: Bool
     @Environment(\.units) private var units
     @Environment(\.traveller) private var traveller
+    @Environment(\.reference) private var reference
+    @Environment(\.brandAssets) private var brandAssets
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let settle = Animation.spring(duration: 0.62, bounce: 0.08)
@@ -361,6 +363,7 @@ struct YearPassportView: View {
         page = 0; position = 0; drawn = [0]; landed = 0; lifted = 0
         withAnimation(.smooth(duration: 0.25)) { content = next }
         focused = true
+        await FleetProfiles.preload(next.review?.types ?? [], reference: reference, service: brandAssets)
     }
 
     // MARK: Around the booklet

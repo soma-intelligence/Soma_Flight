@@ -396,7 +396,7 @@ private struct BlueprintShareLine<Drawing: View>: ViewModifier {
 
 // MARK: - Frequented tail
 
-/// The tail drawing at the left, the most flown registration at the right with its flag, airline, name,
+/// The aircraft's tail, from its photoreal side view, at the left, the most flown registration at the right with its flag, airline, name,
 /// type and age.
 struct FrequentedTailPanel: View {
     var tail: TailTally
@@ -423,9 +423,13 @@ struct FrequentedTailPanel: View {
             .blueprintShare("Frequented tail") { self }
             .scaledPadding(.leading, 20)
             HStack(alignment: .center, spacing: 0) {
-                BlueprintTail(type: tail.icaoType.flatMap(reference.type), registration: tail.registration,
-                              showsRegistration: false, fitsFin: true)
+                GeometryReader { geo in
+                    let rise = geo.size.height * 0.55
+                    AircraftTail(type: tail.icaoType.flatMap(reference.type), airline: tail.airline.flatMap { reference.airline($0) }, rise: rise)
+                        .padding(.top, rise)
+                }
                     .aspectRatio(1.8, contentMode: .fit)
+                    .accessibilityHidden(true)
                     // The barrel fades in from the panel edge instead of stopping on a hard cut.
                     .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.35)],
                                          startPoint: .leading, endPoint: .trailing))

@@ -58,7 +58,6 @@ airlines = load("airlines.json")
 countries = load("countries.json")
 contacts = load("airline_contacts.json")["airlines"]
 destinations = load("destinations.json")["countries"]
-livery_seed = load("livery_seed.json")
 sizes = load("airport_sizes.json")
 rules = load("connection_rules.json")
 
@@ -280,9 +279,7 @@ add(C, "data", "airline_contacts IATA or name differs from airlines.json", [
     f"{c['icao']}: name {c.get('name')!r} vs {amap[c['icao']]['name']!r}" for c in contacts
     if c["icao"] in amap and c.get("name") and c["name"] != amap[c["icao"]]["name"]])
 add(C, "low", "airline_contacts entry with no phone", [c["icao"] for c in contacts if not c.get("phone")])
-add(C, "data", "livery_seed airline not in airlines.json", [l["airline"] for l in livery_seed if l["airline"] not in airline_set])
 counts["airline_contacts"] = len(contacts)
-counts["livery_seed"] = len(livery_seed)
 
 # Supabase drift (seed csv + later migrations that add airlines)
 seed_air = {r["icao"]: r for r in csv.DictReader(open(os.path.join(SB, "seed/airlines.csv")))}

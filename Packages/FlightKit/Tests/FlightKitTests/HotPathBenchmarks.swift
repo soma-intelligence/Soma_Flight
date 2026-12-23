@@ -124,7 +124,6 @@ struct HotPathBenchmarks {
     @Test func reference() {
         let r = ReferenceData.bundled()
         Self.median("airline by name x1000") { for _ in 0..<1000 { _ = r.airline("Air France") } }
-        Self.median("livery x1000") { for _ in 0..<1000 { _ = r.livery("AFR") } }
         let d = AirportDirectory.bundled()
         Self.median("airport lookup x1000") { for _ in 0..<1000 { _ = d.lookup("KSFO") } }
         Self.median("UIText x1000") { for _ in 0..<1000 { _ = UIText.localized("Upcoming") } }

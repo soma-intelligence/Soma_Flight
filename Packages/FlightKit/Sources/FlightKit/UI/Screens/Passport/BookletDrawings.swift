@@ -226,13 +226,19 @@ struct DiaryDots: View {
 
 // MARK: - Aircraft
 
-/// The types flown in profile, all on one scale: an A380 dwarfs an ATR here as it does on the apron. From our
-/// own geometry, in lines, with no airline's paint.
+/// The types flown in profile, all on one scale: an A380 dwarfs an ATR here as it does on the apron. Always
+/// the photoreal side view in the livery flown most (`AircraftImage`), never a drawing.
 struct FleetProfiles: View {
     var types: [YearInReview.TypeCount]
     @Environment(\.artProgress) private var progress
     @Environment(\.reference) private var reference
     static let limit = 5
+
+    /// Decodes the pictures ahead: the share image, the film and the PDF are drawn at once and cannot wait.
+    static func preload(_ types: [YearInReview.TypeCount], reference: ReferenceData, service: any BrandAssetService) async {
+        await AircraftImage.preload(types.prefix(limit).map { (airline: $0.airline.flatMap { reference.airline($0) }, type: reference.type($0.icao)) },
+                                    service: service)
+    }
 
     /// Points per metre, so the longest fills the width and all the rows fit the height.
     static func scale(_ sizes: [CGSize], in box: CGSize, gap: CGFloat) -> CGFloat {
@@ -244,8 +250,9 @@ struct FleetProfiles: View {
     var body: some View {
         let shown = types.prefix(Self.limit).map { row in
             let type = reference.type(row.icao)
-            let g = AircraftGeometry.geometry(type: type), floor = AircraftGeometry.floor(type: type, gearDown: false)
-            return (row: row, name: type?.name ?? row.icao, geometry: g, size: CGSize(width: g.lengthM, height: g.heightM - floor))
+            let g = AircraftGeometry.geometry(type: type)
+            return (row: row, name: type?.name ?? row.icao, type: type, airline: row.airline.flatMap { reference.airline($0) }, geometry: g,
+                    size: CGSize(width: g.lengthM, height: g.lengthM / AircraftGeometry.aspect(type: type)))
         }
         GeometryReader { geo in
             let gap: CGFloat = 10, s = Self.scale(shown.map(\.size), in: geo.size, gap: gap)
@@ -253,7 +260,8 @@ struct FleetProfiles: View {
                 ForEach(Array(shown.enumerated()), id: \.offset) { i, one in
                     let t = min(1, max(0, progress * 1.6 - Double(i) * 0.15))
                     ZStack(alignment: .topLeading) {
-                        profile(one.geometry, s).frame(width: one.size.width * s, height: one.size.height * s)
+                        AircraftImage(type: one.type, airline: one.airline, fit: .width(one.size.width * s, maxHeight: one.size.height * s))
+                            .frame(width: one.size.width * s, height: one.size.height * s, alignment: .bottom)
                             // Rolls in, nose first.
                             .offset(x: 46 * (1 - t)).opacity(t)
                         HStack(spacing: 6) {
@@ -262,7 +270,7 @@ struct FleetProfiles: View {
                         }
                         .fixedSize()
                         // Over the nose, where only the sky is.
-                        .offset(y: max(-6, (one.geometry.heightM - one.geometry.fuselageTopM) * s - 19))
+                        .offset(y: max(-6, (one.geometry.heightM - one.geometry.fuselageTopM) * s - 23))
                     }
                 }
             }
@@ -273,25 +281,6 @@ struct FleetProfiles: View {
             }
         }
         .accessibilityHidden(true)
-    }
-
-    private func profile(_ g: AircraftGeometry, _ s: CGFloat) -> some View {
-        Canvas { ctx, _ in
-            let toView = CGAffineTransform(a: s, b: 0, c: 0, d: -s, tx: 0, ty: g.heightM * s)
-            for layer in AircraftLayer.allCases where layer != .gear && layer != .gearFar && layer != .doors {
-                for shape in g.shapes where shape.layer == layer {
-                    let path = shape.path.applying(toView)
-                    switch shape.part {
-                    case .hull, .fairing, .fin, .tailplane, .wing, .flapFairing, .winglet, .pylon, .nacelle:
-                        ctx.fill(path, with: .color(Color(red: 0.24, green: 0.15, blue: 0.45)))
-                        ctx.stroke(path, with: .color(Booklet.lavender.opacity(layer == .wingFar || layer == .engineFar ? 0.4 : 0.85)), lineWidth: 0.9)
-                    case .window, .cockpit: ctx.fill(path, with: .color(Booklet.lavender.opacity(0.75)))
-                    case .propeller, .spinner, .inlet: ctx.stroke(path, with: .color(Booklet.lavender.opacity(0.6)), lineWidth: 0.6)
-                    default: break
-                    }
-                }
-            }
-        }
     }
 }
 

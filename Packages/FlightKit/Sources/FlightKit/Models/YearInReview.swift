@@ -70,6 +70,8 @@ public struct YearInReview: Sendable, Equatable {
         /// ICAO type designator.
         public var icao: String
         public var flights: Int
+        /// The airline flown most often on it, ICAO: whose livery its picture wears.
+        public var airline: String?
     }
 
     /// One aircraft flown more than once, by its registration.
@@ -225,7 +227,8 @@ public struct YearInReview: Sendable, Equatable {
             airlines: detail.airlinesByFlights.map { AirlineCount(code: $0.key, flights: Int($0.flights)) },
             stamps: stamps(inYear, earlier: year.map { y in mapped.filter { $0.localYear < y } } ?? [], airport: airport),
             diary: diary(inYear, year: year),
-            types: aircraft.typesByFlights.map { TypeCount(icao: $0.icaoType, flights: Int($0.flights)) },
+            types: aircraft.typesByFlights.map { TypeCount(icao: $0.icaoType, flights: Int($0.flights),
+                                                              airline: PassportPicks.topAirline(for: $0.icaoType, in: inYear)) },
             tail: aircraft.tails.max { ($0.flights, $1.registration) < ($1.flights, $0.registration) }
                 .flatMap { $0.flights > 1 ? Tail(registration: $0.registration, flights: Int($0.flights)) : nil },
             punctuality: punctuality(inYear, year: year),

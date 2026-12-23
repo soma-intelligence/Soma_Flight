@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// An aircraft in colour, in profile, nose to the left, in flight with the gear up: always a photoreal side
-/// view, never our drawing (the vector renderer is for blueprints only). The brand service's picture for
+/// view, never our drawing (there is none left in the app). The brand service's picture for
 /// this airline and type when it has one (cached or fetched), else the next best bundled one
 /// (`BundledSideViews.fallbackKey`: the parent airline's livery, the type in plain white, the closest type of
 /// its family). Every screen that shows an aircraft in colour goes through this view.
@@ -121,7 +121,7 @@ public struct AircraftImage: View {
         let _ = revision
         let provided = AircraftArtMemo.shared.art(sideKey)
         // Until the picture is decoded: the space it will take, empty.
-        let aspect = provided?.aspect ?? AircraftSideView.aspect(type: type)
+        let aspect = provided?.aspect ?? AircraftGeometry.aspect(type: type)
         let size = Self.frame(fit, aspect: aspect, type: type)
         Group {
             if let provided {

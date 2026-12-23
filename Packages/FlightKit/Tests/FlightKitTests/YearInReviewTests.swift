@@ -140,7 +140,9 @@ import Testing
         var flights = Self.year2025
         flights[0].registration = "F-HTYA"; flights[1].registration = "F-HTYA"; flights[2].aircraftType = "B738"
         let r = try review(flights)
-        #expect(r.types == [.init(icao: "A359", flights: 2), .init(icao: "B738", flights: 1)])
+        #expect(r.types.map(\.icao) == ["A359", "B738"] && r.types.map(\.flights) == [2, 1])
+        // Each picture wears the livery of an airline that flew the type.
+        #expect(r.types.allSatisfy { type in type.airline != nil && r.airlines.contains { $0.code == type.airline } })
         #expect(r.tail == .init(registration: "F-HTYA", flights: 2))
         #expect(try review(Self.year2025).tail == nil)
         for i in flights.indices { flights[i].aircraftType = nil }

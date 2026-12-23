@@ -1,5 +1,5 @@
 # Board
-<!-- board v1 prefix:FL next:48 -->
+<!-- board v1 prefix:FL next:49 -->
 
 ## Roadmap
 
@@ -34,6 +34,8 @@
   Reste : Poussé et déployé le 2026-12-23 : maintenance, follow-flight, flight-lookup, flight-position, airport-stats, airport-board, avec STATUS/BOARD/POSITION_PROVIDER=free et FREE_SOURCES_NONCOMMERCIAL=true. Le poll répond provider free. Retour arrière : aviationstack, aviationstack, opensky. Reste : essai avec un compte connecté, clé AeroDataBox gratuite (Quentin) puis une vraie réponse à la place des fixtures aerodatabox_*_built.json (Aviationstack à 95/100 en décembre), mention Avinor absente des listes, widgets, Watch, Live Activities et pages partagées, offre payante et retrait de FREE_SOURCES_NONCOMMERCIAL avant la sortie publique.
 - FL-44 P2 Audit d'accessibilité Apple : trier les 4 rapports (contraste, textes coupés) `since:2026-12-23`
   Reste : Audit lancé pour la première fois : 4 échecs, rapports lus. Reste : trier et corriger les 4 échecs.
+- FL-48 P1 Avion dessiné supprimé partout, photos à la place `since:2026-12-23`
+  Reste : Commité et poussé. Reste : installation sur l'iPhone de Quentin.
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications

@@ -14,6 +14,7 @@ extension ComponentSnapshotTests {
         let flights = FakeSeed.load("past_flights", as: [PastFlight].self)
         let review = try #require(YearInReview.make(flights, year: 2025, now: PreviewData.now))
         let traveller = Traveller(name: "Ada Lovelace")
+        await FleetProfiles.preload(review.types, reference: .bundled(), service: BundledSideViews(over: FakeBrandAssetService()))
         try render("year-passport-cover", to: Self.screensDir) { BookletCover(mark: "2025").padding(20) }
         try render("year-passport-spread", to: Self.screensDir) {
             BookletSpread(review: review, unit: .km, lookup: PreviewData.airport).environment(\.traveller, traveller)

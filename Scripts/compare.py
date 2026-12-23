@@ -14,8 +14,6 @@ beside the whole reference screen, also halved, as docs/screens/compare/ios-NAME
 
 v1.1 iOS screenshots (docs/screens/ios/v2-NAME.png) are set beside the v1.1 references in
 .superpowers/ref-v2 (V2_DIR), as docs/screens/compare/v2-NAME.png (name them: `compare.py v2-passport-tab`).
-Side view sheets (docs/screens/components/side-views-FAMILY.png) go beside the planes cropped out of the
-references the same way: `compare.py v2-aircraft-b777`.
 
 Mac shell screenshots (docs/screens/mac/NAME.png, window captures at @2x) are set beside the
 Mac reference window, also @2x, as docs/screens/compare/mac-NAME.png.
@@ -113,14 +111,6 @@ V2_REFS: dict[str, list] = {
     # The same panels at the largest accessibility size (AX5): class rows, then the stacked seats.
     "blueprint-classes-ax5": ["50"],
     "blueprint-cabin-ax5": ["50"],
-    # Our side views (docs/screens/components/side-views-FAMILY.png, 1200 px) beside the planes cropped out of
-    # the references: the 777-300ER on the Passport card (52) and Aircraft Stats header (51), the 777-200ER on
-    # the flight sheet (32); the 787-10 on the newest aircraft card (46).
-    "aircraft-b777": [(52, (86, 2200, 1230, 2445)), (51, (60, 1050, 1260, 1340)), (32, (90, 420, 1230, 660))],
-    "aircraft-b787": [(46, (90, 2415, 600, 2565))],
-    # A livery (docs/screens/liveries/ICAO-FAMILY.png) beside the same reference planes: ref 33 only shows a
-    # cut-off tail, so the United 777 is held against the full 777s of 52, 51 and 32 for finish and scale.
-    "livery-ual-b777": [(52, (86, 2200, 1230, 2445)), (51, (60, 1050, 1260, 1340)), (32, (90, 420, 1230, 660))],
     # Flight sheet (Task 15), from `-useFakes YES -open flight -detent large`: the top (header, countdown, times,
     # tiles) beside 35 and 34; the bottom (`-detailScroll bottom`: notes card, bottom bar) beside 29.
     "detail-top": ["35", "34"],
@@ -146,12 +136,7 @@ V2_REFS: dict[str, list] = {
 
 
 def v2_ours(name: str) -> Path:
-    """Our image for a v1.1 comparison: a side view sheet, or an iOS capture."""
-    if name.startswith("aircraft-") and not name.startswith("aircraft-stats"):
-        return OURS / f"side-views-{name.removeprefix('aircraft-')}.png"
-    if name.startswith("livery-"):
-        icao, family = name.removeprefix("livery-").split("-", 1)
-        return OURS.parent / "liveries" / f"{icao.upper()}-{family}.png"
+    """Our image for a v1.1 comparison: an iOS capture."""
     return IOS / f"v2-{name}.png"
 
 

@@ -48,6 +48,7 @@ Contract files under `supabase/functions/*/contract/` are written by the functio
 
 - Commit `Config.local.xcconfig`, `supabase/functions/.env.local`, `Apps/Web/.env*.local` or any key.
 - Draw or add airline logos, liveries or marks; they come only from licensed or public domain sources listed in `docs/data-sources.md` and the licence JSON files ([NOTICE](NOTICE)).
+- Draw an aircraft in profile, in lines, in vectors or in 3D, on any screen, share image or export. The owner refused it (2026-12-23). An aircraft is always the photoreal side view: `AircraftImage`, or `AircraftTail` for its tail.
 - Turn on a paid provider, deploy, or change the hosted Supabase project without the owner's explicit yes.
 - Add analytics, tracking or any SDK that sends usage data.
 - Hand-edit generated files: `Packages/FlightCoreFFI`, the WASM packages, the seed migrations built from `supabase/seed/*.csv`.
