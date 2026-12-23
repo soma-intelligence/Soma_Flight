@@ -50,6 +50,34 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("FlightCard", () => {
+  it("credits Avinor, with its link, on a free flight touching Norway", async () => {
+    const f = ua990({ providerId: "free:SAS1461:ENGM:2026-12-23", originIcao: "ENGM", originIata: "OSL" });
+    fetchFlight.mockResolvedValue(f);
+    show(f.id);
+    const link = await screen.findByRole("link", { name: "Flight data from Avinor" });
+    expect(link.getAttribute("href")).toBe("https://www.avinor.no");
+    expect(screen.queryByRole("link", { name: "adsb.lol" })).toBeNull();
+  });
+
+  it("credits the position sources when a free flight has a position", async () => {
+    const position = { lat: 50, lon: -30, altitudeFt: null, groundSpeedKt: null, heading: 82, at: d("2026-10-31T01:00:00Z") };
+    const f = ua990({ providerId: "free:UAL990:KSFO:2026-10-30", status: "en_route", position });
+    fetchFlight.mockResolvedValue(f);
+    show(f.id);
+    expect((await screen.findByRole("link", { name: "adsb.lol" })).getAttribute("href")).toBe("https://www.adsb.lol");
+    expect(screen.getByRole("link", { name: "ODbL" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "adsb.fi" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Flight data from Avinor" })).toBeNull();
+  });
+
+  it("credits no free source on an AeroAPI flight", async () => {
+    const f = ua990({ providerId: "SAS1461-1793500000-schedule-0001p", originIcao: "ENGM" });
+    fetchFlight.mockResolvedValue(f);
+    show(f.id);
+    await screen.findByText("Detailed Timetable");
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
   it("shows the flight's number and route", async () => {
     const f = ua990();
     fetchFlight.mockResolvedValue(f);

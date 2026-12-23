@@ -20,6 +20,7 @@ import { useNow } from "@/ui/useNow";
 import { countdown, countdownCaption, gateSummary, landedCaption, landedTitle, statusTone, timetableRows } from "./facts";
 import { CountdownCard, Header } from "./Header";
 import { Progress } from "./Progress";
+import { SourceCredit } from "./SourceCredit";
 import { GatesCard, TimetableCard } from "./Timetable";
 
 /** The foot's own block: 8 px above, the 52 px capsule, 16 px to the edge. */
@@ -238,6 +239,7 @@ export function FlightCard() {
             />
             <GatesCard flight={flight} />
             <TimetableCard rows={timetableRows(flight, origin?.tz, destination?.tz, units.clock === "h12", zonesKnown)} />
+            <SourceCredit flight={flight} />
           </div>
         </div>
       </div>

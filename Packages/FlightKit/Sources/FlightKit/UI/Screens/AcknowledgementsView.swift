@@ -20,6 +20,8 @@ public struct AcknowledgementsView: View {
         var name: String
         var detail: String
         var license: String
+        /// The source's own site, then its licence, when its terms ask for links.
+        var links: [URL] = []
         var id: String { name }
     }
 
@@ -107,6 +109,14 @@ public struct AcknowledgementsView: View {
         Entry(name: "circle-flags", detail: "Round country flags by HatScripts", license: "MIT"),
         Entry(name: "Airline logos (Wikimedia Commons)",
               detail: "Wordmarks and symbols, credited one by one below. Logos are the airlines' trademarks.", license: logoLicenses),
+        Entry(name: "Avinor", detail: "Times, gates and belts at Norwegian airports", license: "Avinor terms",
+              links: [AvinorCredit.url]),
+        Entry(name: "adsb.lol",
+              detail: "Live aircraft positions. Contains information from adsb.lol, which is made available under the Open Database License (ODbL).",
+              license: "ODbL 1.0",
+              links: [URL(string: "https://www.adsb.lol")!, URL(string: "https://opendatacommons.org/licenses/odbl/1-0/")!]),
+        Entry(name: "adsb.fi", detail: "Live aircraft positions when adsb.lol has none", license: "Non-commercial use",
+              links: [URL(string: "https://adsb.fi")!]),
         Entry(name: "OurAirports", detail: "Airport and runway reference data", license: "Public domain"),
         Entry(name: "Wikidata", detail: "Country and aircraft reference data", license: "CC0"),
         Entry(name: "Environment and Climate Change Canada",
@@ -282,6 +292,21 @@ public struct AcknowledgementsView: View {
             .scaledPadding(.horizontal, 16)
             .frame(minHeight: 60)
             .accessibilityElement(children: .combine)
+            if !entry.links.isEmpty {
+                HStack(spacing: 16) {
+                    ForEach(entry.links, id: \.self) { url in
+                        Link(destination: url) {
+                            Text(verbatim: url.host() ?? url.absoluteString)
+                                .scaledFont(13)
+                                .foregroundStyle(Theme.accentText)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .scaledPadding(.horizontal, 16)
+            }
             if !last { Hairline().scaledPadding(.horizontal, 16) }
         }
     }

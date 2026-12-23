@@ -31,7 +31,7 @@
 - FL-42 P2 Couche météo des précipitations sur le globe (à la place de la 3D) `since:2026-12-22`
   Reste : Pluie sur le globe iPhone, iPad et Duo à la place de la 3D : commitée, pas poussée. Vue sur simulateur iPhone avec la vraie prévision d'Environnement Canada. Reste : fluidité sur un vrai iPhone, vue iPad et Duo, message en cas d'échec réseau. Pas de bouton sur Mac ni sur le web.
 - FL-43 P2 Sources de vol gratuites enchaînées (test non commercial) `since:2026-12-22`
-  Reste : Code et docs écrits, 762 tests verts, rien commité ni déployé. Reste : clé AeroDataBox gratuite (Quentin) puis une vraie réponse à la place des fixtures aerodatabox_*_built.json, mentions « Flight data from Avinor » et adsb.lol dans l'app, offre payante avant la sortie publique.
+  Reste : Commité (bc1e0cca, puis les mentions Avinor, adsb.lol et adsb.fi dans l'app et sur le web), pas poussé ni déployé. Reste : clé AeroDataBox gratuite (Quentin) puis une vraie réponse à la place des fixtures aerodatabox_*_built.json, mention Avinor absente des listes, widgets, Watch, Live Activities et pages partagées, offre payante avant la sortie publique.
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications

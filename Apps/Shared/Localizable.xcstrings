@@ -2343,6 +2343,56 @@
         }
       }
     },
+    "Times, gates and belts at Norwegian airports": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horaires, portes et tapis à bagages des aéroports norvégiens"
+          }
+        }
+      }
+    },
+    "Live aircraft positions. Contains information from adsb.lol, which is made available under the Open Database License (ODbL).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positions des avions en direct. Contient des informations d'adsb.lol, mises à disposition sous l'Open Database License (ODbL)."
+          }
+        }
+      }
+    },
+    "Live aircraft positions when adsb.lol has none": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positions des avions en direct quand adsb.lol n'en a pas"
+          }
+        }
+      }
+    },
+    "Non-commercial use": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage non commercial"
+          }
+        }
+      }
+    },
+    "Avinor terms": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conditions d'Avinor"
+          }
+        }
+      }
+    },
     "Airport and runway reference data": {
       "localizations": {
         "fr": {

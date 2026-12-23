@@ -429,9 +429,10 @@ public struct FlightDetailView: View {
                 // Where the status comes from and how old it is (E9, D4); a Passport flight is the user's record.
                 if !store.isArchived {
                     StaleBadge(fetchedAt: flight.updatedAt, ttl: Self.ttl(flight), now: fixedNow,
-                               source: DetailFacts.dataSource)
+                               source: FlightSource.name(flight))
                         .frame(maxWidth: .infinity)
                         .multilineTextAlignment(.center)
+                    if FlightSource.creditsAvinor(flight) { AvinorCredit().frame(maxWidth: .infinity) }
                 }
             }
             .scaledPadding(.horizontal, Theme.gutter)
@@ -911,8 +912,6 @@ struct ReportLink: View {
 
 enum DetailFacts {
     static let reportLabel = "Report a Data Issue"
-    /// Where the flight status comes from, named at the foot of the sheet (D4).
-    static let dataSource = "FlightAware"
     /// Under "Stop following AF 84?" when no Undo is on offer.
     static let stopFollowingMessage = "Its booking code, seat and notes will be removed."
     /// The bell while the system drops this app's alerts (E5).

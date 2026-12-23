@@ -78,6 +78,7 @@ struct BoardSection: View {
                     }
                 }
                 .scaledPadding(.bottom, 8)
+                if flights.contains(where: FlightSource.creditsAvinor) { AvinorCredit() }
             }
             .scaledPadding(.horizontal, Theme.gutter)
             if rows.isEmpty {
