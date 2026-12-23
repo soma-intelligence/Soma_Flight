@@ -5,14 +5,22 @@ import SwiftUI
 public struct MapControlItem: Identifiable {
     public var id: String { label }
     var label: String
-    var systemImage: String?
+    var icon: Image?
     var glyph: String?
     var isSelected: Bool
+    /// A spinner in place of the symbol while what the button turned on loads.
+    var isBusy = false
     var behavior: RefinedControlBehavior
 
     /// A symbol button.
-    public init(_ label: String, systemImage: String, isSelected: Bool = false, action: @escaping () -> Void) {
-        self.label = label; self.systemImage = systemImage; self.isSelected = isSelected; behavior = .action(action)
+    public init(_ label: String, systemImage: String, isSelected: Bool = false, isBusy: Bool = false, action: @escaping () -> Void) {
+        self.init(label, icon: Image(systemName: systemImage), isSelected: isSelected, action: action)
+        self.isBusy = isBusy
+    }
+
+    /// A button with a symbol of our own, such as `Image.controlTower`.
+    public init(_ label: String, icon: Image, isSelected: Bool = false, action: @escaping () -> Void) {
+        self.label = label; self.icon = icon; self.isSelected = isSelected; behavior = .action(action)
     }
 
     /// A word button, such as "3D" or "2D".
@@ -24,7 +32,13 @@ public struct MapControlItem: Identifiable {
     /// be taken for the action of `init(_:systemImage:isSelected:action:)`.
     public static func menu<MenuContent: View>(_ label: String, systemImage: String, isSelected: Bool = false,
                                                @ViewBuilder content: () -> MenuContent) -> MapControlItem {
-        var item = MapControlItem(label, systemImage: systemImage, isSelected: isSelected) {}
+        menu(label, icon: Image(systemName: systemImage), isSelected: isSelected, content: content)
+    }
+
+    /// A menu button with a symbol of our own.
+    public static func menu<MenuContent: View>(_ label: String, icon: Image, isSelected: Bool = false,
+                                               @ViewBuilder content: () -> MenuContent) -> MapControlItem {
+        var item = MapControlItem(label, icon: icon, isSelected: isSelected) {}
         item.behavior = .menu(AnyView(content()))
         return item
     }
@@ -74,16 +88,24 @@ public struct MapControlCapsule: View {
 
     private func face(_ item: MapControlItem, side: CGFloat) -> some View {
         Group {
-            if let glyph = item.glyph {
+            if item.isBusy {
+                ProgressView().controlSize(.small)
+            } else if let glyph = item.glyph {
                 Text(verbatim: glyph).font(.system(size: Theme.fontSize(15, scale), weight: .bold))
-            } else if let systemImage = item.systemImage {
-                Image(systemName: systemImage).font(.system(size: Theme.fontSize(17, scale), weight: .semibold))
+            } else if let icon = item.icon {
+                icon.font(.system(size: Theme.fontSize(17, scale), weight: .semibold))
             }
         }
         .foregroundStyle(item.isSelected ? Theme.accent : Theme.primary)
         .frame(width: side, height: side)
         .contentShape(Circle())
     }
+}
+
+extension Image {
+    /// An airport control tower, drawn to sit beside SF Symbols, which has none
+    /// (Resources/Symbols.xcassets, built by assets/symbols/control_tower.py).
+    public static var controlTower: Image { Image("control.tower", bundle: .module) }
 }
 
 private struct ControlAccessibility: ViewModifier {
@@ -95,8 +117,8 @@ private struct ControlAccessibility: ViewModifier {
             .accessibilityAddTraits(item.isSelected ? .isSelected : [])
             // The capsule keeps its size at every text size: a long press shows the control large (A6).
             .accessibilityShowsLargeContentViewer {
-                if let systemImage = item.systemImage {
-                    Label { Text(ui: item.label) } icon: { Image(systemName: systemImage) }
+                if let icon = item.icon {
+                    Label { Text(ui: item.label) } icon: { icon }
                 } else {
                     Text(ui: item.label)
                 }

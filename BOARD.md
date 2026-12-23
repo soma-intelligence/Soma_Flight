@@ -1,5 +1,5 @@
 # Board
-<!-- board v1 prefix:FL next:43 -->
+<!-- board v1 prefix:FL next:44 -->
 
 ## Roadmap
 
@@ -26,10 +26,12 @@
   Reste : Livret commité 9d545f4b sur main, pas poussé. Suites de tests et build Mac et Watch verts avant la comparaison image par image : relancer. Comparaison avec la vidéo de référence non confirmée terminée. Régression : l'étagère de carnets a disparu du rendu, à restaurer ou à valider avec Quentin. Vidéo de démonstration pour Quentin à envoyer (envoi non confirmé). Essai sur un vrai iPhone (fluidité, Message).
   Reste : Bannière My Flights et Passport partagent le même identifiant : tests corrigés, identifiant à revoir. Test de délai flaky sur l'autre thread, non investigué.
 - FL-40 P2 Clavier, textes et animation d'entrée `since:2026-12-22`
-  Reste : Sortie du jet commitée 282ec3d6, premier écran et textes commités 88834998. Jet sombre corrigé sur simulateur, sans changement de code (blanc en sombre, noir en clair). Sortie du jet et icône tour de contrôle (bulle séparée) : correctifs faits et testés, commit demandé, état non confirmé. Sur 8 lancements, le 7 semble coupé, à revoir. Essai sur un vrai iPhone : lancement, clavier à l'écran, textes français.
+  Reste : Sortie du jet refaite (fenêtre à part, toujours visible) et tour de contrôle dans sa bulle : commitées, pas poussées. Essai sur un vrai iPhone : lancement, toucher pour passer, Réduire les animations, clavier à l'écran, textes français.
 - FL-41 P2 Passeport complet : pays, temps, avions, retards, photos, film et PDF `since:2026-12-22`
 - FL-42 P2 Couche météo des précipitations sur le globe (à la place de la 3D) `since:2026-12-22`
-  Reste : Source retenue : Environnement Canada, prévision mondiale (MSC GeoMet), usage commercial permis, sans clé, une valeur par heure. RainViewer rejeté (données gratuites limitées à l'usage personnel). Sonde OK : environ 180 Ko pour toute la planète, valides pour l'heure en cours. Reste : récupérer et décoder les données, dessiner les précipitations, choisir le fichier (Globe.tsx web ou GlobeMap.swift iOS). Ces deux fichiers ont des modifs d'un autre fil, ne pas les committer sans vérifier.
+  Reste : Pluie sur le globe iPhone, iPad et Duo à la place de la 3D : commitée, pas poussée. Vue sur simulateur iPhone avec la vraie prévision d'Environnement Canada. Reste : fluidité sur un vrai iPhone, vue iPad et Duo, message en cas d'échec réseau. Pas de bouton sur Mac ni sur le web.
+- FL-43 P2 Sources de vol gratuites enchaînées (test non commercial) `since:2026-12-22`
+  Reste : Code et docs écrits, 762 tests verts, rien commité ni déployé. Reste : clé AeroDataBox gratuite (Quentin) puis une vraie réponse à la place des fixtures aerodatabox_*_built.json, mentions « Flight data from Avinor » et adsb.lol dans l'app, offre payante avant la sortie publique.
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications

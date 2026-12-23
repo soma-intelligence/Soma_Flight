@@ -38,6 +38,9 @@ public struct AppEnvironment: Sendable {
     /// The nearby radar (paid data, off by default): the fakes with `-useFakes`, `nearby-flights` when
     /// `RADAR_ENABLED` is on, nothing (and no button) otherwise.
     public var nearby: any NearbyFlightsService = UnavailableNearbyFlightsService()
+    /// The globe's rain layer: made-up fronts with `-useFakes`, Environment Canada's open forecast in live builds
+    /// (free, so always on).
+    public var precipitation: any PrecipitationService = UnavailablePrecipitationService()
     /// Airline schedules for a day, so the search finds flights days or weeks ahead (paid data): the fakes
     /// with `-useFakes`, `flight-schedules` when `SCHEDULES_ENABLED` is on, else the fakes in debug builds
     /// and nothing in release builds.
@@ -132,6 +135,7 @@ public struct AppEnvironment: Sendable {
             .withAlternates(FakeAlternateFlightsService(flights: flights))
             .withSchedules(FakeScheduleService())
         env.nearby = FakeNearbyFlightsService()
+        env.precipitation = FakePrecipitationService()
         env.sharing = FakeFlightShareService(now: now)
         env.friends = FakeFriendsService(now: now, seeded: !empty)
         env.airportOverview = FakeAirportOverviewService(now: now)
@@ -186,6 +190,7 @@ public struct AppEnvironment: Sendable {
             .with(gates: SupabaseGateHistoryService(backend: backend))
             .withAlternates(insights ? SupabaseAlternateFlightsService(backend: backend) : UnavailableAlternateFlightsService())
             .withSchedules(schedules ? SupabaseScheduleService(backend: backend) : schedulesOff)
+        env.precipitation = GeoMetPrecipitationService()
         env.nearby = radar ? SupabaseNearbyFlightsService(backend: backend) : UnavailableNearbyFlightsService()
         env.sharing = SupabaseFlightShareService(backend: backend)
         env.flightBrief = SupabaseFlightBriefService.isEnabled()

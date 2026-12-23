@@ -96,6 +96,17 @@ public enum Theme {
     /// Active ticks on wind bars.
     public static let wind = Color(light: 0x2F86E0, dark: 0x5AAEF0)
 
+    // MARK: Rain and snow on the globe
+    /// Fills over the dark satellite imagery, the same in both schemes: blue, so none reads as a delay colour. The
+    /// levels lie over each other, so the harder it falls the denser the blue, up to a violet core.
+    public static func precipitation(_ level: PrecipitationLevel) -> Color {
+        switch level {
+        case .light: Color(red: 0x6F / 255, green: 0xC3 / 255, blue: 0xFF / 255).opacity(0.35)
+        case .steady: Color(red: 0x2E / 255, green: 0x8B / 255, blue: 0xFF / 255).opacity(0.5)
+        case .heavy: Color(red: 0x8F / 255, green: 0x5B / 255, blue: 0xFF / 255).opacity(0.75)
+        }
+    }
+
     // MARK: Refined chrome (Penpot tokens gate.badge, gate.ink, sheet.grabber, glass.control)
     /// The yellow gate and belt badges, the same in both schemes.
     public static let gateBadge = Color(light: 0xF4C430, dark: 0xF4C430)

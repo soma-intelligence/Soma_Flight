@@ -160,8 +160,8 @@ public struct GlobeMap: View {
     var focus: GlobeFocus?
     var recenter: Int
     var labels: Bool
-    /// Tilts the camera for a 3D view; nil leaves the pitch to MapKit's own toggle (the Mac).
-    var threeD: Bool?
+    /// Rain and snow painted under the arcs; nil paints none.
+    var precipitation: PrecipitationMap?
     var isolation: GlobeIsolation?
     /// Airports drawn as status dots (green, amber, red) instead of white ones: the Airports list.
     var airportStatus: [String: AirportStatusLevel]
@@ -170,7 +170,7 @@ public struct GlobeMap: View {
     var bottomInset: CGFloat
     /// The iPhone's safe area apart from the framed area; nil frames the safe area itself.
     var insets: GlobeInsets?
-    /// Where an outside `MapCompass(scope:)` finds this map; nil keeps MapKit's own compass.
+    /// Where an outside `MapCompass(scope:)` finds this map; nil keeps MapKit's own compass and pitch toggle.
     var controlsScope: Namespace.ID?
     @State private var position: MapCameraPosition
     /// How much of everything outside the isolated flight shows: 1 all of it, 0 none. Stepped by
@@ -185,8 +185,6 @@ public struct GlobeMap: View {
     /// The visible area the camera already aims at while the safe area glides to a new `bottomInset`;
     /// geometry changes during the glide do not refit.
     @State private var aimedAt: CGRect?
-    /// Where the camera settled last, so the 3D switch tilts the view the user is looking at.
-    @State private var settled: MapCamera?
     @State private var viewport = GlobeViewport.phone
     /// Reduce Motion: the camera jumps to its target instead of flying there (A5).
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -195,6 +193,7 @@ public struct GlobeMap: View {
     ///   - focus: moves the camera onto an arc or an airport; back to nil returns to the whole globe.
     ///   - recenter: bump it to move the camera back onto the same focus after the user panned away.
     ///   - labels: place names over the imagery.
+    ///   - precipitation: this hour's rain and snow, painted over the imagery.
     ///   - isolation: one flight drawn alone, the rest faded out; nil draws everything.
     ///   - bottomInset: the part of the map's bottom hidden by a sheet, added to its safe area. A change
     ///     glides the globe up or down and springs the camera onto the new fit.
@@ -202,7 +201,7 @@ public struct GlobeMap: View {
     ///     follows the sheet); it replaces `bottomInset` and the system safe areas, which the caller ignores.
     ///   - controlsScope: a `mapScope` the caller places `MapCompass(scope:)` in; the map then draws none.
     public init(routes: [Route], planes: [FlightAnnotationModel], airports: [Airport], selection: Binding<GlobeSelection?>,
-                focus: GlobeFocus? = nil, recenter: Int = 0, labels: Bool = false, threeD: Bool? = nil,
+                focus: GlobeFocus? = nil, recenter: Int = 0, labels: Bool = false, precipitation: PrecipitationMap? = nil,
                 isolation: GlobeIsolation? = nil, bottomInset: CGFloat = 0, insets: GlobeInsets? = nil,
                 controlsScope: Namespace.ID? = nil, airportStatus: [String: AirportStatusLevel] = [:]) {
         self.bottomInset = insets?.framedBottom ?? bottomInset
@@ -211,15 +210,12 @@ public struct GlobeMap: View {
         self.airportStatus = airportStatus
         self.routes = routes; self.planes = planes; self.airports = airports
         self._selection = selection
-        self.focus = focus; self.recenter = recenter; self.labels = labels; self.threeD = threeD
+        self.focus = focus; self.recenter = recenter; self.labels = labels; self.precipitation = precipitation
         self.isolation = isolation
         // Cheap on purpose: SwiftUI evaluates this on every parent update that rebuilds the view, though
         // only the first value is kept. A focus present from the start is fitted once, on appear.
         _position = State(initialValue: .camera(Self.camera(routes: routes, planes: planes, airports: airports)))
     }
-
-    /// The tilt of the 3D view, degrees from straight down.
-    static let threeDPitch: Double = 60
 
     /// MapKit's vertical field of view across the whole map view, measured on the iPhone 17 Pro simulator
     /// from where San Francisco and Paris land (a focal length of about 980 pt for a 495 pt tall map).
@@ -464,11 +460,17 @@ public struct GlobeMap: View {
     public var body: some View {
         let layers = GlobeLayers(routes: routes, planes: planes, airports: airports, isolation: shown, fade: fade)
         Map(position: $position, selection: $selection, scope: controlsScope) {
+            ForEach(precipitation?.areas ?? []) { area in
+                MapPolygon(area.polygon).foregroundStyle(Theme.precipitation(area.level))
+            }
             ForEach(layers.routes) { item in
                 let route = item.route
                 ForEach(Array(route.runs.enumerated()), id: \.offset) { _, run in
                     MapPolyline(coordinates: run, contourStyle: .straight)
                         .stroke(Self.stroke(route).opacity(item.opacity), style: Self.strokeStyle(route))
+                        // MapKit stacks one level in the order things were added, so rain turned on later would
+                        // cover the arcs: they move up a level while it shows.
+                        .mapOverlayLevel(level: precipitation == nil ? .aboveRoads : .aboveLabels)
                 }
             }
             ForEach(layers.airports) { item in
@@ -535,7 +537,6 @@ public struct GlobeMap: View {
             refit(after: .milliseconds(40))
         }
         .onMapCameraChange(frequency: .onEnd) { context in
-            settled = context.camera
             #if DEBUG
             // The phone's far clamp is a model past its one measured size: say when MapKit went nearer.
             if let asked = position.camera, asked.distance > context.camera.distance * 1.05 {
@@ -565,16 +566,11 @@ public struct GlobeMap: View {
                 if missed { refit(after: .zero) }
             }
         }
-        .onChange(of: threeD) { _, on in
-            guard let on, let c = settled else { return }
-            withAnimation(cameraMove(.smooth(duration: 0.8))) {
-                position = .camera(MapCamera(centerCoordinate: c.centerCoordinate, distance: c.distance,
-                                             heading: c.heading, pitch: on ? Self.threeDPitch : 0))
-            }
-        }
         .mapControls {
-            if controlsScope == nil { MapCompass() }
-            if threeD == nil { MapPitchToggle() }
+            if controlsScope == nil {
+                MapCompass()
+                MapPitchToggle()
+            }
         }
         .safeAreaPadding(.top, insets?.safeTop ?? 0)
         .safeAreaPadding(.bottom, insets?.safeBottom ?? bottomInset)

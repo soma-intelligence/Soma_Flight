@@ -16,7 +16,7 @@ struct RegularHomeView<TabScreen: View, MapControls: View>: View {
     let home: HomeModel
     @Binding var selection: GlobeSelection?
     var labels: Bool
-    var threeD: Bool
+    var precipitation: PrecipitationMap?
     var mapScope: Namespace.ID
     var onSearch: () -> Void
     var onSettings: () -> Void
@@ -39,11 +39,11 @@ struct RegularHomeView<TabScreen: View, MapControls: View>: View {
     static var panelInset: CGFloat { 16 }
     static var panelRadius: CGFloat { 30 }
 
-    init(home: HomeModel, selection: Binding<GlobeSelection?>, labels: Bool, threeD: Bool, mapScope: Namespace.ID,
+    init(home: HomeModel, selection: Binding<GlobeSelection?>, labels: Bool, precipitation: PrecipitationMap?, mapScope: Namespace.ID,
          onSearch: @escaping () -> Void, onSettings: @escaping () -> Void,
          onReselect: @escaping () -> Void = {}, scrollSignals: [HomeTab: Int] = [:],
          @ViewBuilder tabScreen: @escaping (HomeTab) -> TabScreen, @ViewBuilder mapControls: () -> MapControls) {
-        self.home = home; _selection = selection; self.labels = labels; self.threeD = threeD
+        self.home = home; _selection = selection; self.labels = labels; self.precipitation = precipitation
         self.mapScope = mapScope; self.onSearch = onSearch; self.onSettings = onSettings
         self.tabScreen = tabScreen; self.mapControls = mapControls()
         self.onReselect = onReselect; self.scrollSignals = scrollSignals
@@ -60,7 +60,7 @@ struct RegularHomeView<TabScreen: View, MapControls: View>: View {
         let content = home.globe
         return GlobeMap(routes: content.routes, planes: content.planes, airports: content.airports,
                         selection: $selection, focus: home.focus, recenter: home.shell.recenter, labels: labels,
-                        threeD: threeD, isolation: home.isolation, controlsScope: mapScope,
+                        precipitation: precipitation, isolation: home.isolation, controlsScope: mapScope,
                         airportStatus: content.status)
             // The panels' sides count as covered, so the camera frames arcs and airports in the globe
             // left in view between them, as on the Mac.

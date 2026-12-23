@@ -310,8 +310,7 @@ enum FlightCategoryColor {
     }
 }
 
-/// The map's round glass button that opens the Airports list. SF Symbols has no control tower, so the
-/// tower's radio stands in for it.
+/// The map's round glass button that opens the Airports list, a control tower.
 public struct AirportsMapButton: View {
     var action: () -> Void
 
@@ -319,7 +318,7 @@ public struct AirportsMapButton: View {
 
     public var body: some View {
         Button(action: action) {
-            Image(systemName: "antenna.radiowaves.left.and.right")
+            Image.controlTower
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 44, height: 44)

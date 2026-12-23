@@ -13,7 +13,8 @@ struct RootTabView: View {
     @State private var home: HomeModel
     @State private var selection: GlobeSelection?
     @State private var labels = true
-    @State private var threeD = false
+    /// The globe's rain layer, turned on from the map's controls.
+    @State private var precipitation: PrecipitationStore
     @State private var showSearch = false
     /// The query Search runs when it opens from Siri, Shortcuts or a search link.
     @State private var searchQuery: String?
@@ -59,6 +60,7 @@ struct RootTabView: View {
 
     init(home: HomeModel) {
         _home = State(initialValue: home)
+        _precipitation = State(initialValue: PrecipitationStore(service: home.env.precipitation))
     }
 
     private var env: AppEnvironment { home.env }
@@ -116,6 +118,11 @@ struct RootTabView: View {
             await home.applyLiveActivityLaunchArguments()
             #endif
         }
+        // The rain layer stays current while it is on and the app is on screen.
+        .task(id: precipitation.isOn && scenePhase == .active) {
+            guard scenePhase == .active else { return }
+            await precipitation.run { home.showToast("The rain map didn't load. Try again.", isError: true) }
+        }
         .onChange(of: home.pushSerial) { Task { await home.processInbox() } }
         .onChange(of: home.searchRequest, initial: true) { _, query in openSearch(query) }
         // A notification opens a flight under Search or Settings: they close so it shows.
@@ -146,7 +153,7 @@ struct RootTabView: View {
     /// 2026-11-08: no system sidebar on the iPad). The modal sheets hang from it directly, as no home sheet
     /// is up.
     private func regularHome(branch: HomeLayout) -> some View {
-        modals(branch: branch, RegularHomeView(home: home, selection: $selection, labels: labels, threeD: threeD, mapScope: mapScope,
+        modals(branch: branch, RegularHomeView(home: home, selection: $selection, labels: labels, precipitation: precipitation.shown, mapScope: mapScope,
                                onSearch: { presentSearch() }, onSettings: { showSettings = true },
                                onReselect: reselectTab, scrollSignals: scrollSignals) { tab in
             tabScreen(tab)
@@ -158,7 +165,7 @@ struct RootTabView: View {
 
     /// The unfolded Duo held upright: the globe over a fixed pane, the modal sheets hanging from it.
     private var duoUprightHome: some View {
-        modals(branch: .duoUpright, DuoSplitHomeView(home: home, selection: $selection, labels: labels, threeD: threeD, mapScope: mapScope,
+        modals(branch: .duoUpright, DuoSplitHomeView(home: home, selection: $selection, labels: labels, precipitation: precipitation.shown, mapScope: mapScope,
                                 onSearch: { presentSearch() }, onSettings: { showSettings = true },
                                 onReselect: reselectTab, scrollSignals: scrollSignals) { tab in
             tabScreen(tab)
@@ -175,7 +182,7 @@ struct RootTabView: View {
 
     /// The iPhone home (and the iPad in a compact width): the globe under the resizable sheet.
     private var compactHome: some View {
-        HomeGlobe(home: home, selection: $selection, labels: labels, threeD: threeD, geometry: geometry,
+        HomeGlobe(home: home, selection: $selection, labels: labels, precipitation: precipitation.shown, geometry: geometry,
                   controlsScope: mapScope)
             .background { Color.black.ignoresSafeArea() }
             // The whole screen, with the safe areas it ignores still reported: the detents' frame.
@@ -389,20 +396,31 @@ struct RootTabView: View {
 
     // MARK: Map controls
 
-    /// The map's controls as one vertical glass capsule, top right (R2): the 2D/3D switch, the place-name
-    /// switch (the map style), and one Live control. Live replaces the two round broadcast buttons that sat
-    /// under the capsule: it opens a menu with Nearby Flights (the radar, when this build has it) and
-    /// Airports (the airports list with their live delays); without the radar it opens Airports at once.
-    /// MapKit's compass shows under the capsule only while the globe is turned. Shown over the map in the
-    /// medium and collapsed detents; expanded, the sheet covers the map and they fade out (`hidden`).
+    /// The map's controls, top right (R2): a vertical glass capsule with the rain layer and the place-name switch
+    /// (the map style), and the control tower in a bubble of its own under it (owner's call, 2026-12-22). The tower
+    /// opens a menu with Nearby Flights (the radar, when this build has it) and Airports (the airports list with
+    /// their live delays); without the radar it opens Airports at once. While the rain shows, a line under them
+    /// says which hour it is for. MapKit's compass shows last, only while the globe is turned. Shown over the map in
+    /// the medium and collapsed detents; expanded, the sheet covers the map and they fade out (`hidden`).
     private func mapButtons(hidden: Bool) -> some View {
         VStack(alignment: .trailing, spacing: 10) {
             MapControlCapsule([
-                MapControlItem(threeD ? "Flat View" : "3D View", glyph: threeD ? "2D" : "3D") { threeD.toggle() },
+                MapControlItem(precipitation.isOn ? "Hide Rain" : "Show Rain",
+                               systemImage: precipitation.isOn ? "cloud.rain.fill" : "cloud.rain",
+                               isSelected: precipitation.isOn, isBusy: precipitation.isLoading) { precipitation.toggle() },
                 MapControlItem(labels ? "Hide Place Names" : "Show Place Names",
                                systemImage: labels ? "map.fill" : "map") { labels.toggle() },
-                liveControl,
             ])
+            MapControlCapsule([liveControl])
+            if let rain = precipitation.shown {
+                Text("Rain forecast, \(rain.validAt.formatted(.dateTime.hour()))")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(Theme.primary)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .glassEffect(.regular, in: .capsule)
+                    .transition(.opacity)
+            }
             // MapKit's compass, only while the globe is turned.
             MapCompass(scope: mapScope)
                 .mapControlVisibility(.automatic)
@@ -413,6 +431,7 @@ struct RootTabView: View {
         .allowsHitTesting(!hidden)
         .accessibilityHidden(hidden)
         .animation(.smooth(duration: 0.25), value: home.shell.detent)
+        .animation(.smooth(duration: 0.2), value: precipitation.shown)
         #if os(iOS)
         .fullScreenCover(isPresented: $showRadar) {
             RadarView(store: env.makeRadarStore(), onClose: { showRadar = false })
@@ -422,13 +441,12 @@ struct RootTabView: View {
 
     /// The single Live control: Nearby Flights and Airports in a menu, or Airports alone without the radar.
     private var liveControl: MapControlItem {
-        let symbol = "dot.radiowaves.left.and.right"
         guard env.nearby.isAvailable else {
-            return MapControlItem("Airports", systemImage: symbol) { home.openAirports() }
+            return MapControlItem("Airports", icon: .controlTower) { home.openAirports() }
         }
-        return .menu("Live", systemImage: symbol) {
+        return .menu("Live", icon: .controlTower) {
             Button("Nearby Flights", systemImage: "dot.radiowaves.left.and.right") { showRadar = true }
-            Button("Airports", systemImage: "antenna.radiowaves.left.and.right") { home.openAirports() }
+            Button { home.openAirports() } label: { Label { Text("Airports") } icon: { Image.controlTower } }
         }
     }
 }
@@ -445,7 +463,7 @@ private struct HomeGlobe: View {
     var home: HomeModel
     @Binding var selection: GlobeSelection?
     var labels: Bool
-    var threeD: Bool
+    var precipitation: PrecipitationMap?
     var geometry: SheetGeometry
     var controlsScope: Namespace.ID
 
@@ -453,7 +471,7 @@ private struct HomeGlobe: View {
         let content = home.globe
         let insets = ShellModel.globeInsets(in: geometry, detent: home.shell.detent)
         GlobeMap(routes: content.routes, planes: content.planes, airports: content.airports, selection: $selection,
-                 focus: home.focus, recenter: home.shell.recenter, labels: labels, threeD: threeD,
+                 focus: home.focus, recenter: home.shell.recenter, labels: labels, precipitation: precipitation,
                  isolation: home.isolation,
                  insets: insets, controlsScope: controlsScope,
                  airportStatus: content.status)

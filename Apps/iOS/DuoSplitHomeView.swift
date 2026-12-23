@@ -13,7 +13,7 @@ struct DuoSplitHomeView<TabScreen: View, MapControls: View>: View {
     let home: HomeModel
     @Binding var selection: GlobeSelection?
     var labels: Bool
-    var threeD: Bool
+    var precipitation: PrecipitationMap?
     var mapScope: Namespace.ID
     var onSearch: () -> Void
     var onSettings: () -> Void
@@ -31,11 +31,11 @@ struct DuoSplitHomeView<TabScreen: View, MapControls: View>: View {
     /// The pane's share of the height between the safe areas.
     static var paneFraction: CGFloat { 0.55 }
 
-    init(home: HomeModel, selection: Binding<GlobeSelection?>, labels: Bool, threeD: Bool, mapScope: Namespace.ID,
+    init(home: HomeModel, selection: Binding<GlobeSelection?>, labels: Bool, precipitation: PrecipitationMap?, mapScope: Namespace.ID,
          onSearch: @escaping () -> Void, onSettings: @escaping () -> Void,
          onReselect: @escaping () -> Void = {}, scrollSignals: [HomeTab: Int] = [:],
          @ViewBuilder tabScreen: @escaping (HomeTab) -> TabScreen, @ViewBuilder mapControls: () -> MapControls) {
-        self.home = home; _selection = selection; self.labels = labels; self.threeD = threeD
+        self.home = home; _selection = selection; self.labels = labels; self.precipitation = precipitation
         self.mapScope = mapScope; self.onSearch = onSearch; self.onSettings = onSettings
         self.tabScreen = tabScreen; self.mapControls = mapControls()
         self.onReselect = onReselect; self.scrollSignals = scrollSignals
@@ -50,7 +50,7 @@ struct DuoSplitHomeView<TabScreen: View, MapControls: View>: View {
         let content = home.globe
         GlobeMap(routes: content.routes, planes: content.planes, airports: content.airports,
                  selection: $selection, focus: home.focus, recenter: home.shell.recenter, labels: labels,
-                 threeD: threeD, isolation: home.isolation, controlsScope: mapScope,
+                 precipitation: precipitation, isolation: home.isolation, controlsScope: mapScope,
                  airportStatus: content.status)
             // The pane counts as covered, so the camera frames arcs and airports in the globe left above it.
             .safeAreaPadding(.bottom, paneHeight)
@@ -129,7 +129,7 @@ private struct DuoSplitHomePreview: View {
     var body: some View {
         Group {
             if let home {
-                DuoSplitHomeView(home: home, selection: $selection, labels: true, threeD: false, mapScope: scope,
+                DuoSplitHomeView(home: home, selection: $selection, labels: true, precipitation: nil, mapScope: scope,
                                  onSearch: {}, onSettings: {}, tabScreen: { _ in Color.clear }, mapControls: { EmptyView() })
             } else {
                 Color.black
