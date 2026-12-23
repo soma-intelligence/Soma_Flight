@@ -1,0 +1,30 @@
+[
+  {
+    "departure": {
+      "airport": { "icao": "EHAM", "iata": "AMS", "name": "Amsterdam", "timeZone": "Europe/Amsterdam", "countryCode": "NL" },
+      "scheduledTime": { "utc": "2026-12-22 11:05Z", "local": "2026-12-22 12:05+01:00" },
+      "revisedTime": { "utc": "2026-12-22 11:20Z", "local": "2026-12-22 12:20+01:00" },
+      "runwayTime": { "utc": "2026-12-22 11:32Z", "local": "2026-12-22 12:32+01:00" },
+      "terminal": "2", "checkInDesk": "9-12", "gate": "D14", "quality": ["Basic", "Live"]
+    },
+    "arrival": {
+      "airport": { "icao": "EPWA", "iata": "WAW", "name": "Warsaw", "timeZone": "Europe/Warsaw", "countryCode": "PL" },
+      "scheduledTime": { "utc": "2026-12-22 13:00Z", "local": "2026-12-22 14:00+01:00" },
+      "revisedTime": { "utc": "2026-12-22 13:10Z", "local": "2026-12-22 14:10+01:00" },
+      "terminal": "A", "baggageBelt": "4", "quality": ["Basic", "Live"]
+    },
+    "lastUpdatedUtc": "2026-12-22 12:00Z",
+    "number": "KL 1395",
+    "callSign": "KLM1395",
+    "status": "EnRoute",
+    "codeshareStatus": "IsOperator",
+    "isCargo": false,
+    "aircraft": { "reg": "PH-BXA", "modeS": "484130", "model": "Boeing 737-800" },
+    "airline": { "name": "KLM", "iata": "KL", "icao": "KLM" }
+  },
+  {
+    "departure": { "airport": { "icao": "EHAM", "iata": "AMS", "name": "Amsterdam" }, "scheduledTime": { "utc": "2026-12-22 11:05Z", "local": "2026-12-22 12:05+01:00" }, "quality": ["Basic"] },
+    "arrival": { "airport": { "icao": "EPWA", "iata": "WAW", "name": "Warsaw" }, "quality": ["Basic"] },
+    "number": "DL 9601", "status": "Expected", "codeshareStatus": "IsCodeshared", "isCargo": false
+  }
+]

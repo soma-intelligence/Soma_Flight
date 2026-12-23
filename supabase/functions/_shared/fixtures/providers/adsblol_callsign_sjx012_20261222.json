@@ -1,0 +1,9 @@
+{"ac":[
+{"hex":"899145","type":"adsb_icao","flight":"SJX012  ","r":"B-17010","t":"AT76","alt_baro":8925,"alt_geom":9000,"gs":284.5,"track":73.67,"baro_rate":-1216,"squawk":"1164","emergency":"none","category":"A5","nav_qnh":1024.8,"nav_altitude_mcp":6016,"nav_heading":55.55,"lat":37.320464,"lon":-122.594585,"nic":8,"rc":186,"seen_pos":0.387,"version":2,"nic_baro":1,"nac_p":10,"nac_v":2,"sil":3,"sil_type":"perhour","gva":2,"sda":2,"alert":0,"spi":0,"mlat":[],"tisb":[],"messages":17677,"seen":0.2,"rssi":-21.0}
+]
+,"msg": "No error"
+,"now": 1797993215500
+,"total": 1
+,"ctime": 1797993215500
+,"ptime": 0
+}

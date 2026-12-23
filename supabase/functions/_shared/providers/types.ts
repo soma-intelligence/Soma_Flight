@@ -12,6 +12,11 @@ export type ProviderName =
   | "aviationstack"
   | "flightlabs"
   | "opensky"
+  | "adsblol"
+  | "adsbfi"
+  | "avinor"
+  | "aerodatabox"
+  | "free"
   | "none";
 
 export const PROVIDER_NAMES: readonly ProviderName[] = [
@@ -19,6 +24,11 @@ export const PROVIDER_NAMES: readonly ProviderName[] = [
   "aviationstack",
   "flightlabs",
   "opensky",
+  "adsblol",
+  "adsbfi",
+  "avinor",
+  "aerodatabox",
+  "free",
   "none",
 ];
 
@@ -58,11 +68,13 @@ export interface StatusProvider {
   /**
    * Flights with this ident (IATA "AF84" or ICAO "AFR84") whose scheduled departure falls in
    * [from, to). A provider that only knows today's flights returns those; the caller filters.
+   * `day` is the date asked for (YYYY-MM-DD), for a provider that bills by the day.
    */
   flightsByIdent(
     ident: string,
     from: Date,
     to: Date,
+    day?: string,
   ): Promise<ProviderFlight[]>;
   /** Nonstop flights origin to destination (ICAO) scheduled to leave in [start, end). */
   searchRouteWindow(
@@ -95,6 +107,8 @@ export interface PositionQuery {
   callsign: string | null;
   /** ICAO 24-bit address, lowercase hex, when known. */
   icao24?: string | null;
+  /** Tail number, when known: finds an aircraft whose callsign is not its flight number. */
+  registration?: string | null;
   /** Where to look when neither id is enough (OpenSky): last position, else the origin. */
   near?: { lat: number; lon: number } | null;
 }

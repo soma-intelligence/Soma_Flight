@@ -224,7 +224,7 @@ export async function handler(req: Request, deps: Deps): Promise<Response> {
         now.getTime() + 2 * DAY_MS,
       ));
       if (from.getTime() >= to.getTime()) return json({ flights: [] });
-      const found = await status.flightsByIdent(ident, from, to);
+      const found = await status.flightsByIdent(ident, from, to, date);
       const days = new Set([prevDate(date), date, nextDate(date)]);
       const tzs = await originTimezones(db, found);
       const near = found.filter((f) =>

@@ -1,0 +1,23 @@
+{
+  "departures": [
+    {
+      "departure": {
+        "scheduledTime": { "utc": "2026-12-22 14:00Z", "local": "2026-12-22 15:00+01:00" },
+        "revisedTime": { "utc": "2026-12-22 14:25Z", "local": "2026-12-22 15:25+01:00" },
+        "terminal": "1", "gate": "B20", "quality": ["Basic", "Live"]
+      },
+      "arrival": {
+        "airport": { "icao": "LFPG", "iata": "CDG", "name": "Paris", "timeZone": "Europe/Paris" },
+        "scheduledTime": { "utc": "2026-12-22 15:20Z", "local": "2026-12-22 16:20+01:00" }, "quality": ["Basic"]
+      },
+      "number": "KL 1239", "callSign": "KLM39N", "status": "Delayed", "codeshareStatus": "IsOperator", "isCargo": false,
+      "airline": { "name": "KLM", "iata": "KL", "icao": "KLM" }
+    },
+    {
+      "departure": { "scheduledTime": { "utc": "2026-12-22 15:00Z", "local": "2026-12-22 16:00+01:00" }, "quality": ["Basic"] },
+      "arrival": { "airport": { "icao": "EGLL", "iata": "LHR", "name": "London" }, "quality": ["Basic"] },
+      "number": "BA 431", "status": "Canceled", "codeshareStatus": "Unknown", "isCargo": false,
+      "airline": { "name": "British Airways", "iata": "BA", "icao": "BAW" }
+    }
+  ]
+}

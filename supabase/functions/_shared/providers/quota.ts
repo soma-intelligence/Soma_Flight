@@ -9,6 +9,12 @@ import type { ProviderName } from "./types.ts";
 
 export type QuotaPeriod = "day" | "month";
 
+/** Providers counted here: AeroAPI has its own cap, "free" and "none" are not sources. */
+export type CountedProvider = Exclude<
+  ProviderName,
+  "aeroapi" | "free" | "none"
+>;
+
 /** How a provider's allowance is counted, and its free tier when no secret overrides it. */
 export interface QuotaRule {
   period: QuotaPeriod;
@@ -21,15 +27,23 @@ export interface QuotaRule {
  * - Aviationstack Free: 100 requests a month.
  * - FlightLabs: a 7 day trial of at most 50 requests (no lasting free tier); Starter is 4,000.
  * - OpenSky: 400 API credits a day anonymous, 4,000 with a standard account (8,000 for feeders).
+ * Checked 2026-12-22:
+ * - AeroDataBox Basic: 400 units a month, 2 a status or board call.
+ * - adsb.lol: 500 requests a day per IP without a key, 1,000 with a free one.
+ * - adsb.fi (1 request a second) and Avinor publish no total: the figures are our own restraint.
  */
-export const FREE_TIER: Record<
-  Exclude<ProviderName, "aeroapi" | "none">,
-  QuotaRule
-> = {
+export const FREE_TIER: Record<CountedProvider, QuotaRule> = {
   aviationstack: { period: "month", limit: 100 },
   flightlabs: { period: "month", limit: 50 },
   opensky: { period: "day", limit: 400 },
+  adsblol: { period: "day", limit: 500 },
+  adsbfi: { period: "day", limit: 1000 },
+  avinor: { period: "day", limit: 2000 },
+  aerodatabox: { period: "month", limit: 400 },
 };
+
+/** adsb.lol's daily requests with a free key (ADSBLOL_KEY). */
+export const ADSBLOL_KEY_REQUESTS = 1000;
 
 /** OpenSky's daily credits once OAuth2 client credentials are set. */
 export const OPENSKY_ACCOUNT_CREDITS = 4000;
@@ -39,6 +53,10 @@ export const QUOTA_ENV: Record<keyof typeof FREE_TIER, string> = {
   aviationstack: "AVIATIONSTACK_MONTHLY_QUOTA",
   flightlabs: "FLIGHTLABS_MONTHLY_QUOTA",
   opensky: "OPENSKY_DAILY_CREDITS",
+  adsblol: "ADSBLOL_DAILY_QUOTA",
+  adsbfi: "ADSBFI_DAILY_QUOTA",
+  avinor: "AVINOR_DAILY_QUOTA",
+  aerodatabox: "AERODATABOX_MONTHLY_UNITS",
 };
 
 /**
@@ -46,6 +64,9 @@ export const QUOTA_ENV: Record<keyof typeof FREE_TIER, string> = {
  * busy day of polling never leaves the search screen empty. POLL_QUOTA_SHARE overrides it.
  */
 export const DEFAULT_POLL_SHARE = 0.7;
+
+/** Boards of the free chain stop at this share: a watched board would eat a month in a day. */
+export const FREE_BOARD_SHARE = 0.3;
 
 type Env = (name: string) => string | undefined;
 const realEnv: Env = (n) => Deno.env.get(n);
@@ -65,7 +86,15 @@ export function quotaRule(
   ) {
     return { ...base, limit: OPENSKY_ACCOUNT_CREDITS };
   }
+  if (provider === "adsblol" && env("ADSBLOL_KEY")) {
+    return { ...base, limit: ADSBLOL_KEY_REQUESTS };
+  }
   return base;
+}
+
+/** Units one status poll costs: AeroDataBox bills two a call, the others count requests. */
+export function unitsPerPoll(provider: string): number {
+  return provider === "aerodatabox" ? 2 : 1;
 }
 
 /** POLL_QUOTA_SHARE when it is in (0, 1], else the default. */

@@ -118,7 +118,7 @@ export function callsignOf(providerId: string, ident: string): string {
   return /^[A-Z]{3}[0-9]{1,4}[A-Z]?$/.test(head) ? head : ident;
 }
 
-async function positionQuery(
+export async function positionQuery(
   db: SupabaseClient,
   flight: Record<string, unknown>,
 ): Promise<PositionQuery> {
@@ -141,6 +141,9 @@ async function positionQuery(
   return {
     provider_id: providerId,
     callsign: callsignOf(providerId, String(flight.ident ?? "")),
+    registration: typeof flight.registration === "string"
+      ? flight.registration
+      : null,
     near,
   };
 }

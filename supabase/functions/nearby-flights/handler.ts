@@ -1,8 +1,9 @@
 // GET /nearby-flights?lat=37.62&lon=-122.38&radius_km=100
 //   -> { box, fetched_at, stale, truncated, flights }
 // The app's radar: flights in the air around a place (the user, or a chosen airport). OFF unless the
-// function env RADAR_ENABLED is "true", and it needs AEROAPI_KEY: either missing answers 503
-// provider_unavailable before anything else (no auth, no database, no provider call).
+// function env RADAR_ENABLED is "true", and it needs a source (RADAR_PROVIDER, source.ts: AeroAPI with
+// AEROAPI_KEY by default, or free ADS-B): either missing answers 503 provider_unavailable before
+// anything else (no auth, no database, no provider call).
 //
 // The box around the point is clamped (MAX_RADIUS_KM) and snapped outward to a GRID_DEG grid, so one
 // call is bounded and everyone looking at the same area shares one paid /flights/search read, cached
@@ -75,7 +76,7 @@ export interface Deps {
   cache: RadarCache;
   /** RADAR_ENABLED is "true". */
   enabled: () => boolean;
-  /** AEROAPI_KEY is set. */
+  /** The chosen source can answer (source.ts). */
   hasKey: () => boolean;
   verifier?: TokenVerifier;
   /** Per-user rate limit; defaults to check_rate (RADAR_MAX_PER_HOUR). */

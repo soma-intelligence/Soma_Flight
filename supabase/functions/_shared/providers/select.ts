@@ -1,9 +1,12 @@
 // Which provider answers each capability, from function secrets:
-//   STATUS_PROVIDER    aeroapi (default) | aviationstack | flightlabs | none
-//   BOARD_PROVIDER     aeroapi (default) | aviationstack | flightlabs | none
-//   POSITION_PROVIDER  aeroapi (default) | aviationstack | flightlabs | opensky | none
-// Keys: AEROAPI_KEY, AVIATIONSTACK_KEY, FLIGHTLABS_KEY, OPENSKY_CLIENT_ID + OPENSKY_CLIENT_SECRET
-// (OpenSky works without them, anonymously). Unset selection secrets keep today's AeroAPI behaviour.
+//   STATUS_PROVIDER    aeroapi (default) | aviationstack | flightlabs | aerodatabox | avinor | free | none
+//   BOARD_PROVIDER     aeroapi (default) | aviationstack | flightlabs | aerodatabox | avinor | free | none
+//   POSITION_PROVIDER  aeroapi (default) | aviationstack | flightlabs | opensky | adsblol | adsbfi | free | none
+// Keys: AEROAPI_KEY, AVIATIONSTACK_KEY, FLIGHTLABS_KEY, AERODATABOX_KEY, OPENSKY_CLIENT_ID +
+// OPENSKY_CLIENT_SECRET and ADSBLOL_KEY (both optional). Avinor and adsb.fi take none.
+// "free" chains every free source that is ready (free.ts). It and adsbfi are for non-commercial use:
+// the hosted project refuses them unless FREE_SOURCES_NONCOMMERCIAL=true.
+// Unset selection secrets keep today's AeroAPI behaviour.
 // A value a capability does not support (opensky for status, a typo) fails closed: it selects none
 // and logs, so no request goes to a provider nobody chose.
 //
@@ -13,17 +16,24 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { ApiError } from "../errors.ts";
 import { lazyAeroApi } from "../limits.ts";
 import { AeroApiProvider } from "./aeroapi.ts";
+import { AeroDataBox } from "./aerodatabox.ts";
 import { Aviationstack } from "./aviationstack.ts";
+import { Avinor } from "./avinor.ts";
+import { dbDirectory, type Directory } from "./directory.ts";
 import { FlightLabs } from "./flightlabs.ts";
+import { FreeChain } from "./free.ts";
 import type { Fetch } from "./http.ts";
 import { OpenSky } from "./opensky.ts";
+import { paceCounter } from "./poll.ts";
 import {
-  type FREE_TIER,
+  type CountedProvider,
+  FREE_BOARD_SHARE,
   pollShare,
   type QuotaCharge,
   quotaCounter,
   quotaRule,
 } from "./quota.ts";
+import { Readsb } from "./readsb.ts";
 import type {
   AircraftProvider,
   BoardProvider,
@@ -43,17 +53,55 @@ export const SELECTION_ENV: Record<Capability, string> = {
 
 /** What each capability accepts. OpenSky has no schedules, gates or live boards: position only. */
 export const SUPPORTED: Record<Capability, readonly ProviderName[]> = {
-  status: ["aeroapi", "aviationstack", "flightlabs", "none"],
-  board: ["aeroapi", "aviationstack", "flightlabs", "none"],
-  position: ["aeroapi", "aviationstack", "flightlabs", "opensky", "none"],
+  status: [
+    "aeroapi",
+    "aviationstack",
+    "flightlabs",
+    "aerodatabox",
+    "avinor",
+    "free",
+    "none",
+  ],
+  board: [
+    "aeroapi",
+    "aviationstack",
+    "flightlabs",
+    "aerodatabox",
+    "avinor",
+    "free",
+    "none",
+  ],
+  position: [
+    "aeroapi",
+    "aviationstack",
+    "flightlabs",
+    "opensky",
+    "adsblol",
+    "adsbfi",
+    "free",
+    "none",
+  ],
 };
+
+/** Personal, non-commercial terms: never on the hosted project by accident. */
+const NONCOMMERCIAL: readonly string[] = ["free", "adsbfi"];
+
+/** False for a non-commercial source on the hosted project, unless a secret vouches for the use. */
+export function allowedHere(name: string, env: Env): boolean {
+  return !NONCOMMERCIAL.includes(name) || !isProduction(env) ||
+    env("FREE_SOURCES_NONCOMMERCIAL") === "true";
+}
 
 /** The provider chosen for a capability: aeroapi when unset, none (logged) when unsupported. */
 export function chosen(cap: Capability, env: Env): ProviderName {
   const raw = (env(SELECTION_ENV[cap]) ?? "").trim().toLowerCase();
   if (raw === "") return "aeroapi";
   if ((SUPPORTED[cap] as readonly string[]).includes(raw)) {
-    return raw as ProviderName;
+    if (allowedHere(raw, env)) return raw as ProviderName;
+    console.error(
+      `${SELECTION_ENV[cap]}=${raw} is for non-commercial use, using none`,
+    );
+    return "none";
   }
   console.error(
     `${SELECTION_ENV[cap]}=${raw.slice(0, 20)} is not supported, using none`,
@@ -122,7 +170,9 @@ export interface SelectOptions {
   /** The polling refresh: quota ceilings shrink to POLL_QUOTA_SHARE of each allowance. */
   forPoll?: boolean;
   /** Replaces the database quota counter (tests). */
-  charge?: (provider: keyof typeof FREE_TIER, limit: number) => QuotaCharge;
+  charge?: (provider: CountedProvider, limit: number) => QuotaCharge;
+  /** Replaces the airports and airlines tables (tests). */
+  directory?: Directory;
 }
 
 export interface Providers {
@@ -190,8 +240,9 @@ export function selectProviders(
   const env: Env = opts.env ?? ((n) => Deno.env.get(n));
   const fetchFn = opts.fetchFn ?? fetch;
   const now = opts.now ?? (() => new Date());
-  const share = opts.forPoll ? pollShare(env) : 1;
-  const charge = (p: keyof typeof FREE_TIER): QuotaCharge => {
+  const fullShare = opts.forPoll ? pollShare(env) : 1;
+  const directory = opts.directory ?? dbDirectory(db);
+  const counter = (p: CountedProvider, share: number): QuotaCharge => {
     const rule = quotaRule(p, env);
     const limit = Math.floor(rule.limit * share);
     return opts.charge
@@ -204,10 +255,21 @@ export function selectProviders(
     return v;
   };
 
-  const cache = new Map<ProviderName, Any>();
-  const get = (name: ProviderName): Any => {
-    const hit = cache.get(name);
-    if (hit) return hit;
+  const none = new NoProvider();
+  /** A source without some capability refuses it, as "none" does, so the type stays uniform. */
+  const complete = (part: object): Any =>
+    new Proxy(part, {
+      get(t, prop) {
+        const from = prop in t ? t : none;
+        const v = Reflect.get(from, prop);
+        return typeof v === "function" ? v.bind(from) : v;
+      },
+    }) as unknown as Any;
+
+  const build = (
+    name: ProviderName,
+    charge: (p: CountedProvider) => QuotaCharge,
+  ): Any => {
     let made: Any;
     switch (name) {
       case "aeroapi":
@@ -239,27 +301,99 @@ export function selectProviders(
         break;
       case "opensky":
         made = lazy(name, () => {
-          const os = new OpenSky({
-            clientId: env("OPENSKY_CLIENT_ID") || undefined,
-            clientSecret: env("OPENSKY_CLIENT_SECRET") || undefined,
-            fetchFn,
-            charge: charge("opensky"),
-            now,
-          });
-          // OpenSky has no status or board: the methods exist only so the type is uniform.
-          const none = new NoProvider();
-          return Object.assign(os, {
-            flightsByIdent: none.flightsByIdent.bind(none),
-            searchRouteWindow: none.searchRouteWindow.bind(none),
-            flightStatus: none.flightStatus.bind(none),
-            boardFlights: none.boardFlights.bind(none),
-          }) as unknown as Any;
+          return complete(
+            new OpenSky({
+              clientId: env("OPENSKY_CLIENT_ID") || undefined,
+              clientSecret: env("OPENSKY_CLIENT_SECRET") || undefined,
+              fetchFn,
+              charge: charge("opensky"),
+              now,
+            }),
+          );
         });
         break;
+      case "aerodatabox":
+        made = lazy(name, () =>
+          complete(
+            new AeroDataBox({
+              key: key("AERODATABOX_KEY"),
+              gateway: env("AERODATABOX_GATEWAY") === "rapidapi"
+                ? "rapidapi"
+                : "apimarket",
+              fetchFn,
+              charge: charge("aerodatabox"),
+              directory,
+              now,
+            }),
+          ));
+        break;
+      case "avinor":
+        made = lazy(name, () =>
+          complete(
+            new Avinor({ fetchFn, charge: charge("avinor"), directory, now }),
+          ));
+        break;
+      case "adsblol":
+      case "adsbfi":
+        made = lazy(name, () =>
+          complete(
+            new Readsb(name, {
+              key: name === "adsblol"
+                ? env("ADSBLOL_KEY") || undefined
+                : undefined,
+              fetchFn,
+              charge: charge(name),
+            }),
+          ));
+        break;
+      case "free":
+        made = freeChain();
+        break;
       default:
-        made = new NoProvider();
+        made = none;
     }
-    cache.set(name, made);
+    return made;
+  };
+
+  /**
+   * Every free source that is ready: keyless ones always, the others once their key is set. OpenSky
+   * is left out (any for-profit entity needs its written licence) and so is FlightLabs (a 7 day trial).
+   */
+  const freeChain = (): Any => {
+    // The poller spreads each allowance over the month here, per source: maintenance paces one
+    // provider by name and "free" is several.
+    const charge = (share: number) => (p: CountedProvider): QuotaCharge => {
+      const count = counter(p, share);
+      if (!opts.forPoll || opts.charge) return count;
+      const pace = paceCounter(db, p, quotaRule(p, env), fullShare, now);
+      return async (units) => {
+        await pace(units);
+        await count(units);
+      };
+    };
+    const ready = (names: ProviderName[], share: number) =>
+      names.map((n) => build(n, charge(share)));
+    const keyed: ProviderName[] = [];
+    if (env("AERODATABOX_KEY")) keyed.push("aerodatabox");
+    if (env("AVIATIONSTACK_KEY")) keyed.push("aviationstack");
+    const [avinor] = ready(["avinor"], fullShare);
+    return new FreeChain({
+      status: [...ready(keyed, fullShare), avinor],
+      avinor,
+      boards: [avinor, ...ready(keyed, Math.min(fullShare, FREE_BOARD_SHARE))],
+      positions: ready(["adsblol", "adsbfi"], fullShare),
+      directory,
+      now,
+    });
+  };
+
+  const cache = new Map<ProviderName, Any>();
+  const get = (name: ProviderName): Any => {
+    let made = cache.get(name);
+    if (!made) {
+      made = build(name, (p) => counter(p, fullShare));
+      cache.set(name, made);
+    }
     return made;
   };
 

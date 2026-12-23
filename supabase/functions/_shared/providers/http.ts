@@ -5,17 +5,17 @@ export type Fetch = typeof fetch;
 export const DEFAULT_TIMEOUT_MS = 10_000;
 
 /**
- * GET (or POST) and parse JSON. Network trouble, 5xx and auth or plan errors become
- * provider_unavailable (502), 429 becomes rate_limited and 404 not_found, as AeroApi does. Logs the
+ * GET (or POST) and read the body. Network trouble, 5xx and auth or plan errors become
+ * provider_unavailable (502), 429 becomes rate_limited, 404 and 204 not_found, as AeroApi does. Logs the
  * status and a label only, never the URL (it may carry a key).
  */
-export async function fetchJson<T>(
+export async function fetchText(
   fetchFn: Fetch,
   label: string,
   url: string,
   init: RequestInit = {},
   timeoutMs = DEFAULT_TIMEOUT_MS,
-): Promise<T> {
+): Promise<string> {
   let res: Response;
   try {
     res = await fetchFn(url, {
@@ -28,7 +28,7 @@ export async function fetchJson<T>(
     throw new ApiError("provider_unavailable", 502, "Provider unreachable");
   }
   const text = await res.text().catch(() => "");
-  if (res.status === 404) {
+  if (res.status === 404 || res.status === 204) {
     throw new ApiError("not_found", 404, "Not found at provider");
   }
   if (res.status === 429) {
@@ -44,6 +44,18 @@ export async function fetchJson<T>(
       `Provider error ${res.status}`,
     );
   }
+  return text;
+}
+
+/** fetchText, parsed as JSON. */
+export async function fetchJson<T>(
+  fetchFn: Fetch,
+  label: string,
+  url: string,
+  init: RequestInit = {},
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<T> {
+  const text = await fetchText(fetchFn, label, url, init, timeoutMs);
   try {
     return JSON.parse(text) as T;
   } catch {

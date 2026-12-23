@@ -19,6 +19,46 @@ the pages linked; providers change them, so recheck before any purchase. The cod
 None of the free tiers may legally feed a public app run by a company. The layer still supports
 them so the owner can test with free keys and switch to a paid plan by changing secrets, not code.
 
+## The free chain (added 2026-12-22, non-commercial testing only)
+
+`STATUS_PROVIDER=free`, `BOARD_PROVIDER=free` and `POSITION_PROVIDER=free` put every usable free source
+behind one name (`free.ts`). Sources are asked in order until one answers; a spent quota, an outage or an
+empty answer passes to the next. A flight gets the same id (`free:SAS1461:ENGM:2026-12-23`) whichever
+source answered, so it stays one row.
+
+| Source | Gives us | Allowance | Key | Terms |
+| --- | --- | --- | --- | --- |
+| Avinor | status, times, gates, belts at Norwegian airports, about two weeks ahead | none published, poll about every 3 minutes (we cache 3 minutes and stop at 2,000 a day) | none | any lawful use, with "Flight data from Avinor" and a link to avinor.no |
+| AeroDataBox Basic | status, times, terminals, gates, belts, registration, worldwide where covered | 400 units a month, 2 a call | `AERODATABOX_KEY` | free plan: no commercial use. Pro, $7.50 a month for 5,000 units, allows it |
+| Aviationstack Free | as below | 100 requests a month | `AVIATIONSTACK_KEY` | non-commercial |
+| adsb.lol | live positions by callsign or registration, and around a point | 500 requests a day, 1,000 with a free key | `ADSBLOL_KEY`, optional | ODbL 1.0: attribution, share-alike. Commercial use is not addressed: ask first |
+| adsb.fi | the same | 1 request a second (we stop at 1,000 a day) | none | personal, non-commercial |
+
+Order: lookups and route searches ask AeroDataBox, Aviationstack, then Avinor (idents: Oslo departures
+only; routes: from Norway only). Boards ask Avinor first, then the other two, which stop at 30% of their
+allowance. Polls ask Avinor first and the others only for the far end once the flight has been gone an
+hour. Positions ask adsb.lol, then adsb.fi.
+
+What this supports: 400 AeroDataBox units pay for 200 calls a month. The poller's share is 9 units a day,
+so 4 polls, or one followed flight a day outside Norway. Aviationstack adds 2 polls a day.
+
+The hosted project refuses `free` and `adsbfi` and logs it, unless `FREE_SOURCES_NONCOMMERCIAL=true`. Do
+not set that once the app is on the App Store: move to a paid plan instead.
+
+`RADAR_PROVIDER=adsblol` (or `adsbfi`) feeds the nearby radar without AeroAPI. Those sources know no
+route, so origin and destination are empty.
+
+Left out: OpenSky (a for-profit entity needs a written licence whatever the use), FlightLabs (a 7 day
+trial that wants a card), AirLabs (its free plan gives no gates or estimates and its quota is not
+published), airplanes.live (key on request), Swedavia (10,000 requests a month, but its answer format is
+only visible after signing up), FAA SWIM (free, but a permanent stream that needs its own server; its
+terms could not be read).
+
+Sources read 2026-12-22: partner.avinor.no/en/services/flight-data, aerodatabox.com/pricing,
+doc.aerodatabox.com, api.adsb.lol/api/openapi.json, github.com/adsbfi/opendata,
+apideveloper.swedavia.se/faq. The Avinor and ADS-B adapters ran against the live services that day. The
+AeroDataBox one is built from its OpenAPI file and has seen no real answer yet.
+
 ## OpenSky Network
 
 - API: <https://openskynetwork.github.io/opensky-api/rest.html>. Base `https://opensky-network.org/api`.
@@ -153,9 +193,9 @@ option found.**
 
 | Secret | Values | Default |
 | --- | --- | --- |
-| `STATUS_PROVIDER` | `aeroapi`, `aviationstack`, `flightlabs`, `none` | `aeroapi` |
-| `BOARD_PROVIDER` | `aeroapi`, `aviationstack`, `flightlabs`, `none` | `aeroapi` |
-| `POSITION_PROVIDER` | `aeroapi`, `aviationstack`, `flightlabs`, `opensky`, `none` | `aeroapi` |
+| `STATUS_PROVIDER` | `aeroapi`, `aviationstack`, `flightlabs`, `aerodatabox`, `avinor`, `free`, `none` | `aeroapi` |
+| `BOARD_PROVIDER` | `aeroapi`, `aviationstack`, `flightlabs`, `aerodatabox`, `avinor`, `free`, `none` | `aeroapi` |
+| `POSITION_PROVIDER` | `aeroapi`, `aviationstack`, `flightlabs`, `opensky`, `adsblol`, `adsbfi`, `free`, `none` | `aeroapi` |
 
 Unset secrets keep today's AeroAPI behaviour exactly. An unsupported value (`opensky` for status, a
 typo) selects `none` and logs it. `none` answers `provider_unavailable` for lookups and boards (the
