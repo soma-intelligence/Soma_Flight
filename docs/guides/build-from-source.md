@@ -22,6 +22,8 @@ open SomaFlight.xcodeproj
 
 `project.yml` defines the targets: `SomaFlight-iOS` (iPhone and iPad, with the widgets, the share extension and the Watch app embedded), `SomaFlight-macOS`, `SomaFlightWidgets`, `SomaFlightShare`, `SomaFlightWatch` and `SomaFlightComplications`. The `.xcodeproj` is generated and git ignored.
 
+After a file is added to `Packages/FlightKit/Sources/FlightKit/Resources`, clean the build folder once (Product > Clean Build Folder): an incremental build can keep the old resource bundle inside the app. Debug builds stop with "places.tsv is not in the FlightKit bundle" when that happens to Search.
+
 ### Run on fakes
 
 Edit the iOS scheme, add the launch argument `-useFakes YES`, run on a simulator. Every screen fills with demo data, including a demo boarding pass. `-fakeNoProvider` shows the state with no paid data plan.

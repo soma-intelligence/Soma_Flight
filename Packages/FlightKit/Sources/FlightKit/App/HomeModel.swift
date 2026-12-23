@@ -445,6 +445,12 @@ public final class HomeModel {
         shell.open(past: flight, route: route)
     }
 
+    /// Opens one of the user's own flights found by Search: followed, else in the Passport.
+    public func open(known flight: KnownFlight) {
+        if let f = followed.first(where: { $0.id == flight.id }) { return open(flight: f) }
+        if let p = passport.flights.first(where: { $0.id == flight.id }) { open(past: p) }
+    }
+
     /// Opens a friend's page.
     public func open(friend id: UUID) { shell.open(friend: id) }
 

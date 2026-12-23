@@ -1,0 +1,300 @@
+# What the search field reads, one phrase a line, then a tab and its reading: # a flight number, air: an airline,
+# from: and to: airports by IATA code, day: and t: when, LEFT: words nobody read.
+# Read on Wednesday 23 December 2026 at noon in Paris, day before month.
+paris nice	from:CDG,ORY to:NCE
+nice paris demain	from:NCE to:CDG,ORY day:2026-12-24
+nice	from:NCE
+cdg nce lundi	from:CDG to:NCE day:2026-12-28
+paris marrakech	from:CDG,ORY to:RAK
+marrakech	from:RAK
+paris le caire	from:CDG,ORY to:CAI,SPX
+séoul	from:ICN,GMP
+tokyo osaka	from:HND,NRT to:KIX,ITM,UKB
+paris tokyo le 24	from:CDG,ORY to:HND,NRT day:2026-12-24
+paris rome le 24 decembre	from:CDG,ORY to:FCO,CIA day:2026-12-24
+paris rome 24/12	from:CDG,ORY to:FCO,CIA day:2026-12-24
+paris rome noel	from:CDG,ORY to:FCO,CIA day:2026-12-25
+paris rome after tomorrow	from:CDG,ORY to:FCO,CIA day:2026-12-25
+paris rome ce soir	from:CDG,ORY to:FCO,CIA day:2026-12-23 t:19h0
+paris rome tonight	from:CDG,ORY to:FCO,CIA day:2026-12-23 t:19h0
+paris rome demain matin	from:CDG,ORY to:FCO,CIA day:2026-12-24 t:8h0
+paris rome demain soir	from:CDG,ORY to:FCO,CIA day:2026-12-24 t:19h0
+paris rome lundi prochain	from:CDG,ORY to:FCO,CIA day:2027-01-04
+paris rome lundi matin	from:CDG,ORY to:FCO,CIA day:2026-12-28 t:8h0
+paris rome dans une semaine	from:CDG,ORY to:FCO,CIA day:2026-12-30
+paris rome in a week	from:CDG,ORY to:FCO,CIA day:2026-12-30
+paris rome dans un mois	from:CDG,ORY to:FCO,CIA day:2027-01-22
+paris rome in a month	from:CDG,ORY to:FCO,CIA day:2027-01-22
+paris rome next month	from:CDG,ORY to:FCO,CIA day:2027-01-01
+paris rome le mois prochain	from:CDG,ORY to:FCO,CIA day:2027-01-01
+paris rome fin janvier	from:CDG,ORY to:FCO,CIA day:2027-01-25
+paris rome mi janvier	from:CDG,ORY to:FCO,CIA day:2027-01-15
+paris rome janvier	from:CDG,ORY to:FCO,CIA day:2027-01-01
+paris rome january	from:CDG,ORY to:FCO,CIA day:2027-01-01
+paris rome 1er janvier	from:CDG,ORY to:FCO,CIA day:2027-01-01
+paris rome nouvel an	from:CDG,ORY to:FCO,CIA day:2027-01-01
+paris rome jour de l'an	from:CDG,ORY to:FCO,CIA day:2027-01-01
+paris rome 14 juillet	from:CDG,ORY to:FCO,CIA day:2027-07-14
+paris rome valentine's day	from:CDG,ORY to:FCO,CIA day:2027-02-14
+AF0084	#AF84
+AF 084	#AF84
+AF 0084 demain	#AF84 day:2026-12-24
+AF84 demain	#AF84 day:2026-12-24
+af-84	#AF84
+AF#84	#AF84
+vol af84	#AF84
+mon vol af 84	#AF84
+flight number AF84	#AF84
+AF 84/85	#AF84 LEFT:85
+le vol air france 84 de demain	#AF84 day:2026-12-24
+easyjet 4321	#U24321
+EZY4321	#EZY4321
+U24321	#U24321
+ryanair 1234	#FR1234
+united 1527	#UA1527
+delta 1	#DL1
+ba 117	#BA117
+british airways 117	#BA117
+british 117	#BA117
+klm 1234	#KLM1234
+luftansa 400	#LH400
+lufthansa munich	air:Lufthansa from:MUC
+emirates dubai	air:Emirates from:DXB,DWC
+emirates dubaï	air:Emirates from:DXB,DWC
+air france	air:Air France
+airfrance 84	#AF84
+airfrance	air:Air France
+aircaraibes	air:Air Caraïbes
+air caraibes	air:Air Caraïbes
+corsair	air:Corsair
+transavia nice	air:Transavia from:NCE
+vueling barcelone	air:Vueling from:BCN
+barcelone	from:BCN
+barcelona paris	from:BCN to:CDG,ORY
+new york	from:JFK,EWR,LGA
+newyork	from:JFK,EWR,LGA
+new yrok	from:JFK,EWR,LGA
+nyc paris	from:JFK,EWR,LGA to:CDG,ORY
+san francisco	from:SFO
+sanfrancisco	from:SFO
+san fransisco	from:SFO
+san francisco paris	from:SFO to:CDG,ORY
+sf paris vendredi	from:SFO to:CDG,ORY day:2026-12-25
+sfo cdg	from:SFO to:CDG
+SFO-CDG	from:SFO to:CDG
+SFO/CDG	from:SFO to:CDG
+SFO→CDG	from:SFO to:CDG
+SFOCDG	from:SFO to:CDG
+sfocdg demain	from:SFO to:CDG day:2026-12-24
+cdgsfo	from:CDG to:SFO
+from sfo to paris on friday	from:SFO to:CDG,ORY day:2026-12-25
+je pars de paris pour new york le 12 janvier à 18h	from:CDG,ORY to:JFK,EWR,LGA day:2027-01-12 t:18h0
+vol paris new york	from:CDG,ORY to:JFK,EWR,LGA
+flights from paris to rome tomorrow morning	from:CDG,ORY to:FCO,CIA day:2026-12-24 t:8h0
+flight to tokyo	to:HND,NRT
+to tokyo	to:HND,NRT
+going to tokyo	to:HND,NRT
+vol pour tokyo	to:HND,NRT
+vers tokyo	to:HND,NRT
+arriving at sfo	to:SFO
+arrivée sfo	to:SFO
+arrivals sfo	to:SFO
+departures sfo	from:SFO
+départs cdg	from:CDG
+départ cdg demain	from:CDG day:2026-12-24
+japon	from:HND,NRT,KIX,CTS,FUK,NGO
+paris japon	from:CDG,ORY to:HND,NRT,KIX,CTS,FUK,NGO
+italie	from:FCO,MXP,VCE,NAP,BGY,BLQ
+paris italie demain	from:CDG,ORY to:FCO,MXP,VCE,NAP,BGY,BLQ day:2026-12-24
+espagne	from:MAD,BCN,PMI,AGP,ALC,VLC
+usa	from:JFK,LAX,ORD,ATL,SFO,MIA
+états-unis	from:JFK,LAX,ORD,ATL,SFO,MIA
+paris usa	from:CDG,ORY to:JFK,LAX,ORD,ATL,SFO,MIA
+maroc	from:CMN,RAK,AGA,TNG,FEZ,RBA
+paris maroc	from:CDG,ORY to:CMN,RAK,AGA,TNG,FEZ,RBA
+thailande	from:BKK,DMK,HKT,CNX,USM,KBV
+bali	from:DPS
+paris bali	from:CDG,ORY to:DPS
+hawaii	from:HNL,OGG,KOA,LIH
+honolulu	from:HNL
+maldives	from:MLE
+male	from:MLE
+ile maurice	from:MRU
+maurice	from:MRU
+reunion	from:RUN
+la réunion	from:RUN
+paris la réunion	from:CDG,ORY to:RUN
+guadeloupe	from:PTP
+pointe a pitre	from:PTP
+martinique	from:FDF
+fort de france	from:FDF
+tahiti	from:PPT
+papeete	from:PPT
+corse	from:AJA,BIA,FSC,CLY
+ajaccio	from:AJA
+bastia	from:BIA
+sardaigne	from:OLB,CAG,AHO
+olbia	from:OLB
+sicile	from:CTA,PMO,TPS,CIY
+palerme	from:PMO
+catane	from:CTA
+crete	from:HER,CHQ
+heraklion	from:HER
+santorin	from:JTR
+mykonos	from:JMK
+majorque	from:PMI
+palma	from:PMI
+ibiza	from:IBZ
+tenerife	from:TFS,TFN
+canaries	from:LPA,TFS,ACE,FUE,TFN,SPC
+porto	from:OPO
+lisbonne	from:LIS
+madere	from:FNC
+funchal	from:FNC
+londres	from:LHR,LGW,STN,LTN,LCY
+edimbourg	from:EDI
+dublin	from:DUB
+amsterdam	from:AMS
+berlin	from:BER
+munich	from:MUC
+francfort	from:FRA,HHN
+vienne	from:VIE
+prague	from:PRG
+budapest	from:BUD
+varsovie	from:WAW,WMI
+cracovie	from:KRK
+athenes	from:ATH
+istanbul	from:IST,SAW
+le caire	from:CAI,SPX
+tel aviv	from:TLV
+dubai	from:DXB,DWC
+abu dhabi	from:AUH
+doha	from:DOH
+bangkok	from:BKK,DMK
+phuket	from:HKT
+singapour	from:SIN
+hong kong	from:HKG
+shanghai	from:PVG,SHA
+pekin	from:PEK,PKX
+seoul	from:ICN,GMP
+tokyo	from:HND,NRT
+sydney	from:SYD
+melbourne	from:MEL,AVV
+montreal	from:YUL
+paris montreal	from:CDG,ORY to:YUL
+quebec	from:YQB
+toronto	from:YYZ,YTZ
+vancouver	from:YVR
+miami	from:MIA,FLL
+los angeles	from:LAX
+la	from:LAX
+las vegas	from:LAS
+chicago	from:ORD,MDW
+boston	from:BOS
+washington	from:IAD,DCA,BWI
+seattle	from:SEA
+mexico	from:MEX,NLU
+cancun	from:CUN,TQO
+rio	from:GIG,SDU
+sao paulo	from:GRU,CGH,VCP
+buenos aires	from:EZE,AEP
+lima	from:LIM
+bogota	from:BOG
+le cap	from:CPT
+cape town	from:CPT
+johannesburg	from:JNB,HLA
+dakar	from:DSS
+abidjan	from:ABJ
+alger	from:ALG
+tunis	from:TUN
+djerba	from:DJE
+orly	from:ORY
+roissy	from:CDG
+gatwick	from:LGW
+jfk	from:JFK
+lax	from:LAX
+heathrow	from:LHR
+cdg terminal 2e	from:CDG
+paris cdg	from:CDG
+cdg paris	from:CDG
+paris orly nice	from:ORY to:NCE
+paris charles de gaulle new york jfk	from:CDG to:JFK
+new york jfk	from:JFK
+london heathrow	from:LHR
+london gatwick to nice	from:LGW to:NCE
+milan malpensa	from:MXP
+rome fiumicino	from:FCO
+tokyo haneda	from:HND
+paris sfo le 3	from:CDG,ORY to:SFO day:2027-01-03
+paris sfo 3 janvier	from:CDG,ORY to:SFO day:2027-01-03
+paris sfo 03/01/2027	from:CDG,ORY to:SFO day:2027-01-03
+paris sfo 3.1.27	from:CDG,ORY to:SFO day:2027-01-03
+paris sfo 03012027	from:CDG,ORY to:SFO day:2027-01-03
+paris sfo jan 3	from:CDG,ORY to:SFO day:2027-01-03
+paris sfo sat	from:CDG,ORY to:SFO day:2026-12-26
+paris sfo samedi	from:CDG,ORY to:SFO day:2026-12-26
+paris sfo samedi 26	from:CDG,ORY to:SFO day:2026-12-26
+paris sfo sat 26	from:CDG,ORY to:SFO day:2026-12-26
+paris sfo samedi 26 à 14h	from:CDG,ORY to:SFO day:2026-12-26 t:14h0
+paris sfo 14h30	from:CDG,ORY to:SFO t:14h30
+paris sfo 14:30	from:CDG,ORY to:SFO t:14h30
+paris sfo 2:30pm	from:CDG,ORY to:SFO t:14h30
+paris sfo vers 14h	from:CDG,ORY to:SFO t:14h0
+paris sfo après 18h	from:CDG,ORY to:SFO t:18h0
+paris sfo before noon	from:CDG,ORY to:SFO t:12h0
+paris sfo avant midi	from:CDG,ORY to:SFO t:12h0
+paris sfo direct	from:CDG,ORY to:SFO
+paris sfo pas cher	from:CDG,ORY to:SFO
+paris sfo aller retour	from:CDG,ORY to:SFO
+retour sfo paris	from:SFO to:CDG,ORY
+paris tokyo via doha	from:CDG,ORY to:HND,NRT
+your flight AF 084 on Thu 24 Dec 2026 from Paris CDG to San Francisco SFO departs 10:30	#AF84 from:CDG to:SFO day:2026-12-24 t:10h30
+Votre vol AF084 du 24/12/2026 Paris CDG - San Francisco SFO 10h30	#AF84 from:CDG to:SFO day:2026-12-24 t:10h30
+UA1527 SFO-AUS	#UA1527 from:SFO to:AUS
+UA 1527 sfo aus tomorrow	#UA1527 from:SFO to:AUS day:2026-12-24
+F-GSQA	LEFT:f_gsqa
+N12345	#N12345
+geneve	from:GVA
+génève paris	from:GVA to:CDG,ORY
+zurich	from:ZRH
+bale	from:BSL
+bale mulhouse	from:BSL
+lyon	from:LYS
+marseille	from:MRS
+toulouse	from:TLS
+bordeaux	from:BOD
+nantes	from:NTE
+strasbourg	from:SXB
+lille	from:LIL
+brest	from:BES
+biarritz	from:BIQ
+montpellier	from:MPL
+ny la	from:JFK,EWR,LGA to:LAX
+la ny	from:LAX to:JFK,EWR,LGA
+paris l	from:CDG,ORY
+paris lo	from:CDG,ORY LEFT:lo
+par	from:CDG,ORY
+pari	from:CDG,ORY
+pariss	from:CDG,ORY
+londo	from:LHR,LGW,STN,LTN,LCY
+londn	from:LHR,LGW,STN,LTN,LCY
+nuw york	from:JFK,EWR,LGA
+barcelon	from:BCN
+amstrdam	from:AMS
+frankfrut	from:FRA,HHN
+copenague	from:CPH
+stokholm	from:ARN,BMA,NYO,VST
+helsinky	from:HEL
+mareille	from:MRS
+la semaine prochaine	day:2026-12-28
+paris rome semaine prochaine	from:CDG,ORY to:FCO,CIA day:2026-12-28
+paris new york 22 oct	from:CDG,ORY to:JFK,EWR,LGA day:2027-10-22
+paris rome vendreid	from:CDG,ORY to:FCO,CIA day:2026-12-25
+Paris Rome friday	from:CDG,ORY to:FCO,CIA day:2026-12-25
+Paris Rome vendredi	from:CDG,ORY to:FCO,CIA day:2026-12-25
+Bali tomorrow	from:DPS day:2026-12-24
+Bali demain	from:DPS day:2026-12-24
+je pars de paris pour bali	from:CDG,ORY to:DPS
+cdg jfk after 6pm	from:CDG to:JFK t:18h0
+AF 84 le 3 janvier	#AF84 day:2027-01-03
+air france nice	air:Air France from:NCE

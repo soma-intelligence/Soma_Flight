@@ -39,6 +39,7 @@ public struct SearchView: View {
     var onPlan: (UpcomingFlight) -> Void
     var planned: Set<UpcomingFlight.ID>
     var onOpen: ((Flight) -> Void)?
+    var onOpenKnown: ((KnownFlight) -> Void)?
     var onClose: (() -> Void)?
 
     @State private var followed: Set<Flight.ID> = []
@@ -59,31 +60,34 @@ public struct SearchView: View {
     ///   - frequent: the airlines and airports offered before anything is typed (`HomeModel.frequent`).
     ///   - onImport: opens the Import screen from the "More" rows; nil leaves the row out.
     ///   - onAirport: opens an airport's board (ICAO) from "Flights from ... today"; nil leaves those rows inert.
-    ///   - known: the followed and past flights flight numbers are suggested from.
+    ///   - known: the followed and past flights the field also searches.
     ///   - onPlan: keeps a planned flight to follow once it is within reach (`FollowLaterQueue.add`).
     ///   - planned: the flights already kept that way, which show "Added".
     ///   - onOpen: opens a live result's flight when its row is tapped; nil leaves rows to their Add button.
+    ///   - onOpenKnown: opens one of `known` found by its city, airline, aircraft or year; nil leaves them out.
     ///   - onClose: draws a close button beside the field; nil leaves it to the container.
     public init(store: SearchStore, onFollowed: @escaping (Flight) -> Void,
                 lookup: @escaping (String) -> Airport? = { _ in nil }, alreadyFollowed: FollowedFlights = .init(),
                 frequent: [FrequentItem] = [], onImport: (() -> Void)? = nil,
                 onAirport: ((String) -> Void)? = nil, known: [KnownFlight] = [],
                 onPlan: @escaping (UpcomingFlight) -> Void = { _ in }, planned: Set<UpcomingFlight.ID> = [],
-                onOpen: ((Flight) -> Void)? = nil, onClose: (() -> Void)? = nil) {
+                onOpen: ((Flight) -> Void)? = nil, onOpenKnown: ((KnownFlight) -> Void)? = nil,
+                onClose: (() -> Void)? = nil) {
         self.init(store: store, onFollowed: onFollowed, lookup: lookup, alreadyFollowed: alreadyFollowed,
                   frequent: frequent, scrolls: true, onImport: onImport, onAirport: onAirport, known: known,
-                  onPlan: onPlan, planned: planned, onOpen: onOpen, onClose: onClose)
+                  onPlan: onPlan, planned: planned, onOpen: onOpen, onOpenKnown: onOpenKnown, onClose: onClose)
     }
 
     init(store: SearchStore, onFollowed: @escaping (Flight) -> Void, lookup: @escaping (String) -> Airport?,
          alreadyFollowed: FollowedFlights = .init(), frequent: [FrequentItem] = [], scrolls: Bool,
          onImport: (() -> Void)? = nil, onAirport: ((String) -> Void)? = nil, known: [KnownFlight] = [],
          onPlan: @escaping (UpcomingFlight) -> Void = { _ in }, planned: Set<UpcomingFlight.ID> = [],
-         onOpen: ((Flight) -> Void)? = nil, onClose: (() -> Void)? = nil) {
+         onOpen: ((Flight) -> Void)? = nil, onOpenKnown: ((KnownFlight) -> Void)? = nil, onClose: (() -> Void)? = nil) {
         self.store = store; self.onFollowed = onFollowed; self.lookup = lookup
         self.alreadyFollowed = alreadyFollowed; self.frequent = frequent; self.scrolls = scrolls
         self.onImport = onImport; self.onAirport = onAirport; self.known = known
-        self.onPlan = onPlan; self.planned = planned; self.onOpen = onOpen; self.onClose = onClose
+        self.onPlan = onPlan; self.planned = planned; self.onOpen = onOpen; self.onOpenKnown = onOpenKnown
+        self.onClose = onClose
     }
 
     public var body: some View {
@@ -136,8 +140,7 @@ public struct SearchView: View {
     /// What the text reads as, under the field: the day first (a tap opens the calendar), then the other
     /// pieces, each removable, then the store's note.
     private var understood: some View {
-        SearchChipsRow(chips: store.intent.chips.filter { if case .day = $0 { false } else { true } },
-                       note: isBlank ? nil : store.note,
+        SearchChipsRow(store.intent, note: isBlank ? nil : store.note,
                        day: SearchDayButton(day: store.intent.day) { choosingDay = true }) { Self.remove($0, from: store) }
             .scaledPadding(.horizontal, 16)
             .scaledPadding(.bottom, 8)
@@ -218,6 +221,7 @@ public struct SearchView: View {
     private func handle(_ pick: SearchPick) {
         switch pick {
         case .openAirport(let code): onAirport?(code)
+        case .openFlight(let k): onOpenKnown?(k)
         case .filled: focused = true
         case .searching: break
         }
@@ -259,19 +263,21 @@ public struct SearchView: View {
     /// While typing: the live (or returned) results first, right under the field, then the suggestions
     /// they do not already show.
     @ViewBuilder private var typing: some View {
-        let shown = Self.typingSuggestions(store.suggestions, results: store.items)
-        if !store.items.isEmpty { results }
-        // A whole query, summed up in one row on top: return or a tap searches it as typed.
-        let whole = store.items.isEmpty && store.intent.isComplete
-        if whole {
-            OptionRow(icon: "magnifyingglass", title: SearchSummary.text(store.intent, clock: units.clock),
-                      subtitle: store.isSearching ? "Searching\u{2026}" : "Search these flights") {
-                handle(store.submit())
-            }
-            .scaledPadding(.top, 4)
+        let kept = store.keepable
+        let query = store.whole
+        let shown = Self.typingSuggestions(store.suggestions, results: store.items, intent: query ?? store.intent, kept: kept?.ident,
+                                           opensKnown: onOpenKnown != nil)
+        if let kept { keepRow(kept) }
+        if !store.items.isEmpty {
+            choices
+            results
         }
+        // A whole query, summed up in one row on top: return or a tap searches it as typed. It goes once the
+        // search failed: what failed says so, with its own way on. The flight to keep says it all too.
+        let summed = query.flatMap { store.items.isEmpty && kept == nil && store.error == nil && !Self.sums(shown, $0) ? $0 : nil }
+        if let summed { SearchSummaryRow(title: SearchSummary.text(summed, clock: units.clock)) { handle(store.submit()) } }
         SearchSuggestionList(suggestions: shown, lookup: lookup) { handle(store.pick($0)) }
-        if !whole, store.items.isEmpty, shown.isEmpty, !store.isSearching, store.error == nil, store.note == nil,
+        if summed == nil, store.items.isEmpty, shown.isEmpty, !store.isSearching, store.error == nil, store.note == nil,
                   store.intent.isSearchable || store.intent.chips.isEmpty {
             Text("Press return to search \u{201C}\(store.text.trimmingCharacters(in: .whitespaces))\u{201D}")
                 .scaledFont(15)
@@ -281,37 +287,92 @@ public struct SearchView: View {
         }
     }
 
-    /// The suggestions under the results: recent searches only show with the field empty, and a flight
-    /// number already in the results is not offered twice.
-    static func typingSuggestions(_ s: SearchSuggestions, results: [SearchResult]) -> SearchSuggestions {
+    /// The suggestions the results and the summary row do not already say: recent searches only show with the
+    /// field empty, a flight number found is not offered again, nor one the summary names, nor a route the
+    /// whole query already is. Under the flights of a whole route or number, only the user's own and other
+    /// flight numbers stay: "SFO AUS" is not on its way to Austrian Airlines. `kept` is the number offered
+    /// to keep while the service is down.
+    static func typingSuggestions(_ s: SearchSuggestions, results: [SearchResult], intent: SearchIntent = SearchIntent(),
+                                  kept: String? = nil, opensKnown: Bool = true) -> SearchSuggestions {
         let found = Set(results.map { SearchText.ident($0.ident) })
-        let groups = s.groups.compactMap { g -> SearchSuggestions.Group? in
-            guard g.kind != .recent else { return nil }
-            var g = g
-            g.items = g.items.filter {
-                if case .flight(let ident, _) = $0 { return !found.contains(SearchText.ident(ident)) }
-                return true
+        let onePair = intent.origins.count == 1 && intent.destinations.count == 1
+        let answered = !results.isEmpty && (intent.isRoute || intent.ident != nil)
+        return s.filter { item in
+            switch item {
+            case .recent: false
+            case .mine(let k): opensKnown && !results.contains { $0.isSame(as: k) }
+            case .flight(let ident, let known):
+                kept != ident && !found.contains(SearchText.ident(ident)) && (known != nil || !intent.isComplete || intent.ident != SearchText.ident(ident))
+            case .route(let o, let d):
+                !answered && !(intent.origins.contains(o.id) && intent.destinations.contains(d.id) && (onePair || intent.isComplete))
+            case .airline, .airport, .board: !answered
             }
-            return g.items.isEmpty ? nil : g
         }
-        return SearchSuggestions(groups: groups)
     }
 
-    private var results: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(store.items) { item in
-                switch item {
-                case .live(let flight):
-                    ResultRow(flight: flight, origin: lookup(flight.originIcao), destination: lookup(flight.destinationIcao),
-                              state: followState(flight), onOpen: onOpen.map { open in { open(flight) } }) { follow(flight) }
-                case .planned(let p):
-                    let origin = lookup(p.origin)
-                    ResultRow(planned: p, origin: origin, destination: lookup(p.destination),
-                              state: plannedHere.contains(UpcomingFlight(p, tz: origin?.timeZone ?? .gmt).id)
-                                  ? .following : Self.planState(p, origin: origin, planned: planned)) { plan(p, origin: origin) }
+    /// True when a row of `s` already says all that `intent` holds: "AF 84" typed, and AF 84 known from the
+    /// Passport with its route.
+    static func sums(_ s: SearchSuggestions, _ intent: SearchIntent) -> Bool {
+        guard let ident = intent.ident, intent.chips.count == 1 else { return false }
+        return s.items(.flights).contains { if case .flight(ident, .some) = $0 { true } else { false } }
+    }
+
+    /// The service is down: the flight number typed can still go to My Flights, followed once it answers.
+    private func keepRow(_ u: UpcomingFlight) -> some View {
+        let added = plannedHere.contains(u.id) || planned.contains(u.id)
+        return HStack(spacing: 12) {
+            AirlineMark(code: TravelFacts.airlineCode(ident: u.ident), key: TravelFacts.airlineCode(ident: u.ident),
+                        size: ResultRow.markSize, decorative: true)
+            Text(verbatim: "\(Format.ident(u.ident)) \u{00B7} \(SearchChipText.day(u.day))")
+                .scaledFont(16, weight: .semibold)
+                .foregroundStyle(Theme.primary)
+                .lineLimitUnlessLargeText(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            ResultRow.AddButton(ident: u.ident, state: added ? .following : .idle) { keep(u) }
+        }
+        .scaledPadding(.horizontal, 16)
+        .scaledPadding(.vertical, 8)
+    }
+
+    private func keep(_ u: UpcomingFlight) {
+        guard !plannedHere.contains(u.id), !planned.contains(u.id) else { return }
+        plannedHere.insert(u.id)
+        onPlan(u)
+    }
+
+    /// A long list narrows to one airline: a tap writes its name in the field.
+    @ViewBuilder private var choices: some View {
+        if !store.airlineChoices.isEmpty {
+            ChipFlow(spacing: 8) {
+                ForEach(store.airlineChoices, id: \.id) { a in
+                    SearchChip(title: a.name) { store.narrow(to: a) }
                 }
-                Hairline(leading: ResultRow.textInset)
             }
+            .scaledPadding(.horizontal, 16)
+            .scaledPadding(.vertical, 8)
+        }
+    }
+
+    /// Lazy in the scrolling page: a hub's day is several hundred rows.
+    @ViewBuilder private var results: some View {
+        if scrolls { LazyVStack(alignment: .leading, spacing: 0) { resultRows } } else { VStack(alignment: .leading, spacing: 0) { resultRows } }
+    }
+
+    private var resultRows: some View {
+        ForEach(store.items) { item in
+            switch item {
+            case .live(let flight):
+                ResultRow(flight: flight, origin: lookup(flight.originIcao), destination: lookup(flight.destinationIcao),
+                          state: followState(flight), onOpen: onOpen.map { open in { open(flight) } }) { follow(flight) }
+            case .planned(let p):
+                let origin = lookup(p.origin)
+                ResultRow(planned: p, origin: origin, destination: lookup(p.destination),
+                          state: plannedHere.contains(UpcomingFlight(p, tz: origin?.timeZone ?? .gmt).id)
+                              ? .following : Self.planState(p, origin: origin, planned: planned)) {
+                    keep(UpcomingFlight(p, tz: origin?.timeZone ?? .gmt))
+                }
+            }
+            Hairline(leading: ResultRow.textInset)
         }
     }
 
@@ -327,13 +388,6 @@ public struct SearchView: View {
     /// Added when its origin-local day's flight is already kept to follow later.
     static func planState(_ p: ScheduledFlight, origin: Airport?, planned: Set<UpcomingFlight.ID>) -> ResultRow.FollowState {
         planned.contains(UpcomingFlight(p, tz: origin?.timeZone ?? .gmt).id) ? .following : .idle
-    }
-
-    private func plan(_ p: ScheduledFlight, origin: Airport?) {
-        let u = UpcomingFlight(p, tz: origin?.timeZone ?? .gmt)
-        guard !plannedHere.contains(u.id), !planned.contains(u.id) else { return }
-        plannedHere.insert(u.id)
-        onPlan(u)
     }
 
     /// The field empty (R8, A10): recent searches first (the likeliest next search), then examples that
@@ -375,9 +429,9 @@ public struct SearchView: View {
         .scaledPadding(.top, 8)
     }
 
-    /// An example fills the field as if typed and keeps the keyboard up.
+    /// An example fills the field as if typed, in the words shown, and keeps the keyboard up.
     private func fillExample(_ example: String) {
-        store.text = example
+        store.text = UIText.localized(example)
         store.textChanged()
         if !staticControls { focused = true }
     }
@@ -456,7 +510,7 @@ public struct SearchView: View {
     /// "Paris (CDG, ORY) · Rome (FCO, CIA) · Sat Dec 12": the pieces a recent search reads as, as its
     /// chips name them; nil when it reads as none.
     static func recentSubtitle(_ intent: SearchIntent, clock: TimeStyle) -> String? {
-        let labels = intent.chips.map { SearchChipText.label($0, clock: clock) }
+        let labels = intent.chips.map { UIText.localized(SearchChipText.label($0, in: intent, clock: clock)) }
         return labels.isEmpty ? nil : labels.joined(separator: " · ")
     }
 }
@@ -495,32 +549,6 @@ struct OptionRow: View {
     }
 }
 
-/// An icon (logo or flag), a title and a grey line of codes.
-struct FrequentRow<Icon: View>: View {
-    var title: String
-    var subtitle: String
-    @ViewBuilder var icon: Icon
-    var action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 14) {
-                icon
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(ui: title).scaledFont(16).foregroundStyle(Theme.primary).lineLimitUnlessLargeText(1)
-                    Text(ui: subtitle).scaledFont(14).foregroundStyle(Theme.secondary).lineLimitUnlessLargeText(1)
-                }
-                Spacer(minLength: 0)
-            }
-            .scaledPadding(.horizontal, 16)
-            .scaledPadding(.vertical, 8)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// A found flight on two short lines: the airline's mark, the flight number and route codes, then the
 /// day and local times with a status dot, and an Add button. A planned flight (from an airline's
 /// schedule) has no status yet and says "Planned" after its times. A tap elsewhere on a live row opens
@@ -535,11 +563,12 @@ struct ResultRow: View {
     var onOpen: (() -> Void)?
     var onFollow: () -> Void
     @Environment(\.units) private var units
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .body) private var mark: CGFloat = 32
+    @Environment(\.dynamicTypeSize) private var typeSize
+    static let markSize: CGFloat = 32
+    @ScaledMetric(relativeTo: .body) private var mark: CGFloat = ResultRow.markSize
 
     /// Where the text starts, for the hairline under the row: padding, mark and gap.
-    static let textInset: CGFloat = 16 + 32 + 12
+    static let textInset: CGFloat = 16 + markSize + 12
 
     init(flight: Flight, origin: Airport?, destination: Airport?, state: FollowState, onOpen: (() -> Void)? = nil,
          onFollow: @escaping () -> Void) {
@@ -562,7 +591,8 @@ struct ResultRow: View {
 
     /// "Add AF 84 to My Flights", "Added AF 84".
     static func accessibility(_ state: FollowState, ident: String) -> String {
-        state == .following ? "Added \(Format.ident(ident))" : "Add \(Format.ident(ident)) to My Flights"
+        state == .following ? String(localized: "Added \(Format.ident(ident))", bundle: .main)
+            : String(localized: "Add \(Format.ident(ident)) to My Flights", bundle: .main)
     }
 
     /// The carrier code a badge draws and the key it is looked up by.
@@ -587,8 +617,12 @@ struct ResultRow: View {
         return destination?.iata ?? result.destination
     }
 
+    /// At the accessibility text sizes the button goes under the flight, and the route under its number.
+    private var stacks: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        let layout = stacks ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             if let onOpen {
                 Button(action: onOpen) { resultLabel }
                     .buttonStyle(.plain)
@@ -596,7 +630,7 @@ struct ResultRow: View {
             } else {
                 resultLabel
             }
-            followButton
+            AddButton(ident: result.ident, state: state, action: onFollow)
         }
         .scaledPadding(.horizontal, 16)
         .scaledPadding(.vertical, 8)
@@ -606,7 +640,7 @@ struct ResultRow: View {
         HStack(spacing: 12) {
             AirlineMark(code: airline.code, key: airline.key, size: mark, decorative: true)
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 8) {
+                (stacks ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 8))) {
                     Text(Format.ident(result.ident)).scaledFont(16, weight: .semibold).foregroundStyle(Theme.primary)
                     Text("\(originCode) \u{2192} \(destinationCode)").scaledFont(16).foregroundStyle(Theme.primary)
                 }
@@ -664,37 +698,44 @@ struct ResultRow: View {
 
     /// Add morphs into a spinner, then into "Added" with a checkmark that pops in (a cross-fade under
     /// Reduce Motion). The press ticks lightly; the success haptic is the "Added" toast's, once.
-    @ViewBuilder private var followButton: some View {
-        Button(action: onFollow) {
-            Group {
-                switch state {
-                case .idle: Text(Self.title(state))
-                case .pending: ProgressView().controlSize(.small)
-                case .following:
-                    Label {
-                        Text(Self.title(state))
-                    } icon: {
-                        Image(systemName: "checkmark")
-                            .symbolEffect(.bounce, options: .nonRepeating, value: reduceMotion ? false : state == .following)
+    struct AddButton: View {
+        var ident: String
+        var state: FollowState
+        var action: () -> Void
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+        var body: some View {
+            Button(action: action) {
+                Group {
+                    switch state {
+                    case .idle: Text(ui: ResultRow.title(state))
+                    case .pending: ProgressView().controlSize(.small)
+                    case .following:
+                        Label {
+                            Text(ui: ResultRow.title(state))
+                        } icon: {
+                            Image(systemName: "checkmark")
+                                .symbolEffect(.bounce, options: .nonRepeating, value: reduceMotion ? false : state == .following)
+                        }
+                        .labelStyle(.titleAndIcon)
                     }
-                    .labelStyle(.titleAndIcon)
                 }
+                .transition(reduceMotion ? .opacity : .scale(scale: 0.8).combined(with: .opacity))
+                .scaledFont(14, weight: .semibold)
+                .foregroundStyle(state == .following ? Theme.primary : .white)
+                .scaledPadding(.horizontal, 12)
+                .scaledPadding(.vertical, 4)
+                .frame(minHeight: 30)
+                .background(Capsule().fill(state == .following ? Theme.pill : Color(red: 0, green: 0.38, blue: 0.79)))
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+                .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.35, bounce: 0.25), value: state)
             }
-            .transition(reduceMotion ? .opacity : .scale(scale: 0.8).combined(with: .opacity))
-            .scaledFont(14, weight: .semibold)
-            .foregroundStyle(state == .following ? Theme.primary : .white)
-            .scaledPadding(.horizontal, 12)
-            .scaledPadding(.vertical, 4)
-            .frame(minHeight: 30)
-            .background(Capsule().fill(state == .following ? Theme.pill : Color(red: 0, green: 0.38, blue: 0.79)))
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(Rectangle())
-            .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.35, bounce: 0.25), value: state)
+            .buttonStyle(.plain)
+            .disabled(state != .idle)
+            .sensoryFeedback(Haptics.tap, trigger: state) { _, new in new == .pending }
+            .accessibilityLabel(ResultRow.accessibility(state, ident: ident))
         }
-        .buttonStyle(.plain)
-        .disabled(state != .idle)
-        .sensoryFeedback(Haptics.tap, trigger: state) { _, new in new == .pending }
-        .accessibilityLabel(Self.accessibility(state, ident: result.ident))
     }
 }
 

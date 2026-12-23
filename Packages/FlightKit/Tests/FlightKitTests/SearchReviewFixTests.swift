@@ -195,7 +195,7 @@ import FlightImportKit
     @Test func recentsAreDescribedByTheirChips() {
         let s = R.store(RecordingFlights())
         let route = s.intent(for: "Paris Rome 12 dec")
-        #expect(SearchView.recentSubtitle(route, clock: .h24) == "Paris (CDG, ORY) · Rome (CIA, FCO) · Sat Dec 12")
+        #expect(SearchView.recentSubtitle(route, clock: .h24) == "Paris (CDG, ORY) · Rome (FCO, CIA) · Sat Dec 12")
         #expect(SearchView.recentIcon(route) == SearchView.routeIcon)
         let flight = s.intent(for: "af 84 demain")
         #expect(SearchView.recentSubtitle(flight, clock: .h24) == "AF 84 · Mon Nov 2")

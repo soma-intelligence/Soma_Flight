@@ -72,6 +72,7 @@ struct HotPathBenchmarks {
         let s = SearchSuggester.bundled()
         for q in ["s", "san", "san fran", "londn", "paris to new"] {
             Self.median("Search \"\(q)\"") { _ = s.suggest(q) }
+            Self.median("Search reads \"\(q)\"") { _ = SearchIntent.parse(q, now: .now, tz: .current, monthFirst: false, suggester: s) }
         }
     }
 

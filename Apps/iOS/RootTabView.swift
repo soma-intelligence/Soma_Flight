@@ -297,6 +297,7 @@ struct RootTabView: View {
                             onImport: { showSearch = false; home.showImport = true },
                             onAirport: { code in showSearch = false; home.open(airport: code) },
                             onOpen: { flight in showSearch = false; home.open(flight: flight) },
+                            onOpenKnown: { flight in showSearch = false; home.open(known: flight) },
                             onPlan: { home.followLater.add([$0]) }, planned: Set(home.followLater.items.map(\.id)),
                             query: search.pending(searchQuery), onQueryRun: { search.ran($0) })
                     .environment(\.units, units)
@@ -522,6 +523,7 @@ private struct SearchSheet: View {
     var onImport: () -> Void
     var onAirport: (String) -> Void
     var onOpen: (Flight) -> Void
+    var onOpenKnown: (KnownFlight) -> Void
     var onPlan: (UpcomingFlight) -> Void
     var planned: Set<UpcomingFlight.ID>
     /// Run once when given (Siri, Shortcuts, a search link).
@@ -533,11 +535,13 @@ private struct SearchSheet: View {
     init(store: SearchStore, lookup: @escaping (String) -> Airport?, alreadyFollowed: FollowedFlights,
          frequent: [FrequentItem], known: [KnownFlight],
          onFollowed: @escaping (Flight) -> Void, onImport: @escaping () -> Void, onAirport: @escaping (String) -> Void,
-         onOpen: @escaping (Flight) -> Void, onPlan: @escaping (UpcomingFlight) -> Void, planned: Set<UpcomingFlight.ID>,
+         onOpen: @escaping (Flight) -> Void, onOpenKnown: @escaping (KnownFlight) -> Void,
+         onPlan: @escaping (UpcomingFlight) -> Void, planned: Set<UpcomingFlight.ID>,
          query: String? = nil, onQueryRun: @escaping (String) -> Void = { _ in }) {
         self.store = store; self.onQueryRun = onQueryRun
         self.lookup = lookup; self.alreadyFollowed = alreadyFollowed; self.frequent = frequent; self.known = known
         self.onFollowed = onFollowed; self.onImport = onImport; self.onAirport = onAirport; self.onOpen = onOpen
+        self.onOpenKnown = onOpenKnown
         self.onPlan = onPlan; self.planned = planned; self.query = query
     }
 
@@ -545,7 +549,7 @@ private struct SearchSheet: View {
         // The close button sits beside the field, at the very top with it.
         SearchView(store: store, onFollowed: onFollowed, lookup: lookup, alreadyFollowed: alreadyFollowed,
                    frequent: frequent, onImport: onImport, onAirport: onAirport, known: known,
-                   onPlan: onPlan, planned: planned, onOpen: onOpen, onClose: { dismiss() })
+                   onPlan: onPlan, planned: planned, onOpen: onOpen, onOpenKnown: onOpenKnown, onClose: { dismiss() })
             .task(id: query) {
                 guard let query, !query.isEmpty else { return }
                 onQueryRun(query)

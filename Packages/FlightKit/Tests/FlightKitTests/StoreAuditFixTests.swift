@@ -311,7 +311,6 @@ private actor SlowFriends: FriendsService {
         // The first lookup stalls: the AF84 answer comes back after the user typed something else.
         let svc = ScriptedFlights(stall: .milliseconds(250))
         let s = SearchStore(flights: svc)
-        s.suggestDelay = .milliseconds(1)
         s.liveDelay = .seconds(30) // no live lookup of its own: only the submitted search is in flight
         s.text = "AF84"
         s.textChanged()
@@ -332,7 +331,6 @@ private actor SlowFriends: FriendsService {
     @Test func d1EditingToTheSameRouteKeepsTheSearch() async throws {
         let svc = ScriptedFlights(stall: .milliseconds(150))
         let s = SearchStore(flights: svc)
-        s.suggestDelay = .milliseconds(1)
         s.liveDelay = .seconds(30)
         s.text = "AF84"
         s.textChanged()

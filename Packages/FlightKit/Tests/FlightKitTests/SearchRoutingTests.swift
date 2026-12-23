@@ -77,7 +77,6 @@ final class RecordingSchedules: ScheduleService, Sendable {
         s.timeZone = paris
         s.monthFirst = false
         s.date = now
-        s.suggestDelay = .milliseconds(1)
         s.liveDelay = .milliseconds(20)
         return s
     }

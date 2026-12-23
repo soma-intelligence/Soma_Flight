@@ -47,7 +47,7 @@ private func date(_ s: String) -> Date { try! Date(s, strategy: .iso8601) }
     }
 
     @Test func examplesReadAsPromised() {
-        #expect(SearchExamples.examples == ["AF 84", "SFO to JFK", "84 af tomorrow"])
+        #expect(SearchExamples.examples == ["AF 84", "Paris Rome friday", "Bali tomorrow"])
         #expect(OfflineBanner.Pill.text == "Offline \u{00B7} positions estimated")
     }
 }

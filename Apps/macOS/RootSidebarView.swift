@@ -180,7 +180,8 @@ struct RootSidebarView: View {
                            lookup: env.lookup, alreadyFollowed: FollowedFlights(home.followed), frequent: home.frequent,
                            onImport: { home.showImport = true }, onAirport: openAirport,
                            known: KnownFlight.list(followed: home.followed, past: home.passport.flights),
-                           onPlan: { home.followLater.add([$0]) }, planned: Set(home.followLater.items.map(\.id)))
+                           onPlan: { home.followLater.add([$0]) }, planned: Set(home.followLater.items.map(\.id)),
+                           onOpenKnown: { flight in showSearch = false; home.open(known: flight) })
                     .overlay(alignment: .topTrailing) { CloseButton { showSearch = false } }
             } else {
                 switch home.tab {

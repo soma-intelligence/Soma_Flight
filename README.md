@@ -66,7 +66,7 @@ Screenshots show demo data.
 
 ### Follow a flight
 
-- **Search any flight.** By flight number, airline name or route ("AF 84", "air france 84", "SFO AUS"), for a day from 10 days back to 2 days ahead. Follow it in one tap. Times, gates, terminals and delays update on their own. See [How to track a flight](docs/guides/track-a-flight.md).
+- **Search any flight.** By flight number, route or place, the way you would say it, in English or French ("AF 84", "paris rome friday", "Bali tomorrow"), for a day from 10 days back to 2 days ahead. Follow it in one tap. Times, gates, terminals and delays update on their own. See [How to track a flight](docs/guides/track-a-flight.md).
 - **Push alerts.** Delays, gate and terminal changes, baggage belt, departure, takeoff, landing, arrival, cancellation, diversion, a late inbound plane, a predicted delay, a connection at risk and FAA ground stops. Each category has its own switch. See [Which flight alerts Soma Flight sends](docs/guides/flight-alerts.md).
 - **On your Lock Screen.** A Live Activity shows the countdown to departure, the time left in the air and the arrival gate, on the Lock Screen and in the Dynamic Island. Widgets keep your next flight on the Home Screen.
 - **Apple Watch.** My Flights and each flight's screen on the wrist, with complications, from the iPhone's snapshot. Works offline. See [Apple Watch app](docs/guides/apple-watch-app.md).

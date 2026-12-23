@@ -32,7 +32,7 @@ struct SearchEmptyState: View {
     static func message(_ kind: Kind) -> String {
         switch kind {
         case .flightNumber: "Check the number, or try another day."
-        case .route: "Try another day, or search one of the airports for all its flights."
+        case .route: "Try another day, or one of these airports."
         case .airport: "Try another day, or add where you're flying to."
         case .airline: "Add the flight number, or where it flies."
         case .other: "Try a flight number like AF 84, or two cities like Paris Rome."

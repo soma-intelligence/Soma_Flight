@@ -12,20 +12,32 @@ extension UpcomingFlight {
 
 /// How the screen names each piece the search read: "Air France", "Paris (CDG, ORY)", "Fri Nov 7", "Evening".
 enum SearchChipText {
-    static func label(_ chip: SearchIntent.Chip, clock: TimeStyle) -> String {
+    /// `intent` names the places as they were typed, and says whether a time is a limit.
+    static func label(_ chip: SearchIntent.Chip, in intent: SearchIntent = SearchIntent(), clock: TimeStyle) -> String {
         switch chip {
         case .ident(let i): Format.ident(i)
         case .airline(let a): a.name
-        case .place(let airports): place(airports)
+        case .place(let airports): place(airports, title: intent.title(airports))
         case .day(let d): day(d)
-        case .time(let m): time(m, clock: clock)
+        case .time(let m): time(m, rule: intent.timeRule, clock: clock)
         }
     }
 
-    /// The first airport's city and every airport's code.
-    static func place(_ airports: [Airport]) -> String {
-        guard let first = airports.first else { return "" }
-        return "\(first.city) (\(airports.map { $0.iata ?? $0.id }.joined(separator: ", ")))"
+    /// The place's name and its airports' codes, three at most: "Paris (CDG, ORY)", "Japan (HND, NRT, KIX, +3)".
+    static func place(_ airports: [Airport], title: PlaceTitle? = nil) -> String {
+        guard !airports.isEmpty else { return "" }
+        var codes = airports.map { $0.iata ?? $0.id }
+        if codes.count > 4 { codes = codes.prefix(3) + ["+\(codes.count - 3)"] }
+        return "\(name(airports, title: title)) (\(codes.joined(separator: ", ")))"
+    }
+
+    /// The place alone, a country in the app's language.
+    static func name(_ airports: [Airport], title: PlaceTitle?) -> String {
+        switch title {
+        case .name(let n): n
+        case .country(let code): FlightActivityDisplay.uiLocale.localizedString(forRegionCode: code) ?? code
+        case nil: airports.first?.city ?? ""
+        }
     }
 
     /// "Fri Nov 7".
@@ -44,9 +56,13 @@ enum SearchChipText {
     }
 
     /// The named times of day by their words, any other minute as a clock time in the user's style.
-    static func time(_ minutes: Int, clock: TimeStyle) -> String {
-        if let name = namedTimes[minutes] { return name }
-        return Format.clock(Date(timeIntervalSince1970: TimeInterval(minutes * 60)), .gmt, clock)
+    static func time(_ minutes: Int, rule: DateWords.TimeRule = .around, clock: TimeStyle) -> String {
+        let at = Format.clock(Date(timeIntervalSince1970: TimeInterval(minutes * 60)), .gmt, clock)
+        return switch rule {
+        case .around: namedTimes[minutes] ?? at
+        case .after: String(localized: "After \(at)", bundle: .main)
+        case .before: String(localized: "Before \(at)", bundle: .main)
+        }
     }
 
     private static let namedTimes = [480: "Morning", 720: "Midday", 900: "Afternoon", 1140: "Evening", 1320: "Night"]
@@ -69,10 +85,13 @@ enum SearchSummary {
         } else if let airline = intent.airline {
             parts.append(airline.name)
         }
-        let places = intent.chips.compactMap { if case .place(let a) = $0 { a.first?.city } else { nil } }
+        // By end, not as typed: "to Rome from Paris" is Paris, then Rome.
+        let places = intent.chips.compactMap { if case .place(let a) = $0 { a } else { nil } }
+            .sorted { a, _ in a.map(\.id) == intent.origins }
+            .map { SearchChipText.name($0, title: intent.title($0)) }
         if !places.isEmpty { parts.append(places.joined(separator: " \u{2192} ")) }
         if let day = intent.day { parts.append(SearchChipText.day(day)) }
-        if let t = intent.timeOfDay { parts.append(SearchChipText.time(t, clock: clock)) }
+        if let t = intent.timeOfDay { parts.append(UIText.localized(SearchChipText.time(t, rule: intent.timeRule, clock: clock))) }
         return parts.joined(separator: " \u{00B7} ")
     }
 }
@@ -154,12 +173,13 @@ struct SearchChip: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Self.accessibilityLabel(title, removes: removes))
+        .accessibilityLabel(Text(verbatim: Self.accessibilityLabel(title, removes: removes)))
     }
 
     /// "Remove Air France" for a piece of the search, the title alone for a shortcut.
     static func accessibilityLabel(_ title: String, removes: Bool) -> String {
-        removes ? "Remove \(title)" : title
+        let name = UIText.localized(title)
+        return removes ? String(localized: "Remove \(name)", bundle: .main) : name
     }
 }
 
@@ -167,15 +187,19 @@ struct SearchChip: View {
 /// then the store's note.
 struct SearchChipsRow: View {
     var chips: [SearchIntent.Chip]
+    /// Names the chips' places.
+    var intent: SearchIntent
     var note: String?
     /// The calendar button, first in the row; nil leaves it out.
     var day: SearchDayButton?
     var onRemove: (SearchIntent.Chip) -> Void
     @Environment(\.units) private var units
 
-    init(chips: [SearchIntent.Chip], note: String?, day: SearchDayButton? = nil,
+    /// - Parameter day: with it, the day's own chip is left out: the button shows it.
+    init(_ intent: SearchIntent, note: String?, day: SearchDayButton? = nil,
          onRemove: @escaping (SearchIntent.Chip) -> Void) {
-        self.chips = chips; self.note = note; self.day = day; self.onRemove = onRemove
+        chips = intent.chips.filter { if case .day = $0 { day == nil } else { true } }
+        self.intent = intent; self.note = note; self.day = day; self.onRemove = onRemove
     }
 
     var body: some View {
@@ -184,7 +208,7 @@ struct SearchChipsRow: View {
                 ChipFlow(spacing: 8) {
                     if let day { day }
                     ForEach(chips, id: \.self) { chip in
-                        SearchChip(title: SearchChipText.label(chip, clock: units.clock), removes: true) { onRemove(chip) }
+                        SearchChip(title: SearchChipText.label(chip, in: intent, clock: units.clock), removes: true) { onRemove(chip) }
                             .transition(.opacity)
                     }
                 }

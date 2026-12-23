@@ -27,6 +27,7 @@ public struct ErrorBanner: View {
     var error: APIError
     var hasContent: Bool
     var action: ErrorBannerAction?
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.showPaywall) private var showPaywall
     @Environment(ProStore.self) private var pro: ProStore?
 
@@ -44,8 +45,11 @@ public struct ErrorBanner: View {
     }
 
     public var body: some View {
+        // At the accessibility text sizes the words take the whole width, the action under them.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
         RefinedCard(padding: 14) {
-            HStack(alignment: .center, spacing: 12) {
+            layout {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .scaledFont(17, weight: .semibold)
                     .foregroundStyle(Theme.late)

@@ -34,10 +34,13 @@ import FlightImportKit
     }
 
     @Test func cityCodesNeverHideARealAirport() {
-        // Every alias of three letters that is also a real airport's code stays that airport.
-        for (code, _) in SearchSuggester.placeAliases where code.count == 3 {
-            if let real = suggester.airport(code: code) {
-                Issue.record("\(code) is \(real.id), a real airport")
+        // A place's other name of three letters is never a real airport's code, but for the few everyone
+        // means otherwise: Kos the island, Goa, the USA and Saudi Arabia.
+        let meant: Set = ["kos", "goa", "usa", "ksa"]
+        for p in PlaceBook.bundled().places {
+            for name in [SearchText.fold(p.name)] + p.aliases.map(SearchText.fold) where name.count == 3 && !meant.contains(name) {
+                guard let real = suggester.airport(code: name), !p.codes.contains(real.iata ?? "") else { continue }
+                Issue.record("\(name) (\(p.name)) is \(real.id), a real airport")
             }
         }
     }

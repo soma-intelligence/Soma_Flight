@@ -23,7 +23,7 @@ import FlightImportKit
         return cal.date(from: DateComponents(year: y, month: m, day: dd, hour: h, minute: min))!
     }
 
-    private func time(_ text: String) -> (minutes: Int, used: Range<Int>)? {
+    private func time(_ text: String) -> DateWords.TimeRead? {
         DateWords.timeOfDay(SearchText.words(SearchText.fold(text)))
     }
 
@@ -79,7 +79,9 @@ import FlightImportKit
         #expect(day("15 oct") == nil)
         #expect(DateWords.maxDaysAhead == 330)
         #expect(day("1 nov")?.day == d(2026, 11, 1))
-        #expect(day("31 oct 2026") == nil)
+        // Yesterday is still looked up; two weeks ago is the Passport's.
+        #expect(day("31 oct 2026")?.day == d(2026, 10, 31))
+        #expect(day("15 oct 2026") == nil)
     }
 
     @Test func findsTheDateAnywhere() {

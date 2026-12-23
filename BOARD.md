@@ -1,5 +1,5 @@
 # Board
-<!-- board v1 prefix:FL next:47 -->
+<!-- board v1 prefix:FL next:48 -->
 
 ## Roadmap
 
@@ -32,8 +32,6 @@
   Reste : Poussée et installée sur l'iPhone 18 Pro Max de Quentin (version 202612222107). Reste : fluidité du globe avec la pluie sur ce téléphone, vue iPad et Duo, message en cas d'échec réseau. Pas de bouton sur Mac ni sur le web. Source : Environment Canada (prévision mondiale, sans clé, usage commercial permis). RainViewer écarté (usage personnel seulement). Reste : vérifier la mention d'attribution Environment Canada avant sortie. Tour de contrôle dans sa propre bulle (ce98accc).
 - FL-43 P2 Sources de vol gratuites enchaînées (test non commercial) `since:2026-12-22`
   Reste : Poussé et déployé le 2026-12-23 : maintenance, follow-flight, flight-lookup, flight-position, airport-stats, airport-board, avec STATUS/BOARD/POSITION_PROVIDER=free et FREE_SOURCES_NONCOMMERCIAL=true. Le poll répond provider free. Retour arrière : aviationstack, aviationstack, opensky. Reste : essai avec un compte connecté, clé AeroDataBox gratuite (Quentin) puis une vraie réponse à la place des fixtures aerodatabox_*_built.json (Aviationstack à 95/100 en décembre), mention Avinor absente des listes, widgets, Watch, Live Activities et pages partagées, offre payante et retrait de FREE_SOURCES_NONCOMMERCIAL avant la sortie publique.
-- FL-46 P1 Recherche : comprendre tout ce qu'on tape, réponse immédiate `since:2026-12-23`
-  Reste : Banc de test autonome optimisé construit (rapide, sans build d'app de 15 min). Par frappe : 3,44 ms avant, 0,034 ms après (102x), sur ce seul chemin. Gain dans l'app non mesuré. Reste : reporter dans l'app et mesurer là. Travail non commité (FlightKit) : lancer la suite de tests, puis commiter avec FL-46.
 - FL-44 P2 Audit d'accessibilité Apple : trier les 4 rapports (contraste, textes coupés) `since:2026-12-23`
   Reste : Audit lancé pour la première fois : 4 échecs, rapports lus. Reste : trier et corriger les 4 échecs.
 
@@ -84,8 +82,10 @@
 - FL-17 P3 Droits des passagers EU261 et DOT
 - FL-18 P3 Serveur MCP personnel pour les données de vol
   Question ouverte : pour le propriétaire seulement ou pour tous les utilisateurs.
+- FL-47 P3 Nom de ville des aéroports partout (Milan au lieu de Ferno), comme dans la recherche
 
 ## Done
+- FL-46 P1 Recherche : comprendre tout ce qu'on tape, réponse immédiate `since:2026-12-23` `done:2026-12-23`
 - FL-37 P2 Revue design utilisateur (Claude et Astra), texte minimal et vitesse `since:2026-12-21` `done:2026-12-22`
 - FL-11 P1 Compte démo pour la review Apple `since:2026-11-27` `done:2026-12-12`
   Compte email avec quelques vols suivis, à mettre dans les notes de review.

@@ -61,9 +61,10 @@ import FlightImportKit
     }
 
     @Test func londonIsTheBritishOne() {
-        // London, Ontario is a medium airport with the same city name: a city keeps one country.
+        // London, Ontario is a medium airport with the same city name: a city keeps one country. Stansted
+        // and Luton stand in other towns, and are London to anyone who flies there.
         let i = parse("paris london")
-        #expect(Set(i.destinations) == ["EGLL", "EGKK", "EGLC"])
+        #expect(Set(i.destinations) == ["EGLL", "EGKK", "EGSS", "EGGW", "EGLC"])
     }
 
     @Test func airlineAirportAndWeekday() {
@@ -120,7 +121,7 @@ import FlightImportKit
     func brusselsIsAPlace(_ text: String) {
         let i = parse(text)
         #expect(i.airline == nil)
-        #expect(i.destinations == ["EBBR"])
+        #expect(i.destinations == ["EBBR", "EBCI"])
     }
 
     @Test func shortAirlineNameYieldsToALargeAirport() {

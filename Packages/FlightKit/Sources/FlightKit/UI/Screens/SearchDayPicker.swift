@@ -24,7 +24,7 @@ struct SearchDayButton: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Date, \(Self.title(day))")
+        .accessibilityLabel("Date, \(UIText.localized(Self.title(day)))")
         .accessibilityHint("Opens the calendar")
     }
 
@@ -52,7 +52,7 @@ struct SearchDaySheet: View {
                     SearchChip(title: s.title) { onPick(s.day) }
                 }
             }
-            DatePicker("Date", selection: $date, in: Self.range(today: today), displayedComponents: .date)
+            DatePicker("Date", selection: $date, in: Self.range(today: today, selected: selected), displayedComponents: .date)
                 .datePickerStyle(.graphical)
                 .labelsHidden()
                 .tint(Theme.accent)
@@ -87,12 +87,12 @@ struct SearchDaySheet: View {
                 Shortcut(title: "This weekend", day: toWeekend == 0 ? nil : plus(toWeekend))]
     }
 
-    /// Today through the schedules' reach.
-    static func range(today: LocalDay) -> ClosedRange<Date> {
-        let start = Self.date(today)
+    /// Today through the schedules' reach, from the day in the text when it has passed ("yesterday").
+    static func range(today: LocalDay, selected: LocalDay? = nil) -> ClosedRange<Date> {
+        let start = min(Self.date(today), Self.date(selected ?? today))
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = .current
-        let end = cal.date(byAdding: .day, value: DateWords.maxDaysAhead, to: start) ?? start
+        let end = cal.date(byAdding: .day, value: DateWords.maxDaysAhead, to: Self.date(today)) ?? start
         return cal.startOfDay(for: start)...end
     }
 

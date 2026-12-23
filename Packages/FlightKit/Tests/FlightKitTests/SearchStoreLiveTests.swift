@@ -11,7 +11,6 @@ import Testing
 @Suite @MainActor struct SearchStoreLiveTests {
     static func store(_ svc: ScriptedFlights = ScriptedFlights(stall: .zero)) -> SearchStore {
         let s = SearchStore(flights: svc)
-        s.suggestDelay = .milliseconds(1)
         s.liveDelay = .milliseconds(20)
         return s
     }
@@ -156,18 +155,18 @@ import Testing
         let af84 = try await FakeFlightService().lookup(.route(origin: "LFPG", destination: "KSFO", date: .now))
         let out = try #require(af84.first?.scheduledOut)
         let s = SearchStore(flights: ScriptedFlights(stall: .zero), now: { out })
-        s.suggestDelay = .milliseconds(1)
         s.liveDelay = .milliseconds(20)
         s.text = "air fr"
         #expect(s.submit() == .filled)
         #expect(s.text == "AF ")
         s.text = "Paris to San Francisco"
         #expect(s.submit() == .searching)
-        #expect(s.text == "CDG SFO")
+        // Both ends are named: searched as typed, Orly included.
+        #expect(s.text == "Paris to San Francisco")
         await eventually { !s.results.isEmpty }
         #expect(!s.results.isEmpty)
         #expect(s.results.allSatisfy { $0.originIcao == "LFPG" && $0.destinationIcao == "KSFO" })
-        #expect(s.recent.first == "CDG SFO")
+        #expect(s.recent.first == "Paris to San Francisco")
     }
 
     @Test func returnOnAFlightNumberSearchesIt() async {

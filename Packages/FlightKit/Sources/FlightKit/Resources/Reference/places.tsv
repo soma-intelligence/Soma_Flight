@@ -1,0 +1,542 @@
+# What people call a place when the airport list names it otherwise. Tab separated:
+#   kind	name shown	IATA codes, the main airport first	other names, folded or not, split by |
+# city: a city and its nicknames, IATA city codes and foreign names. The first airport is shown by this name.
+# near: a place people fly to that has no airport of its own. area: an island, a region or a state.
+# country: the ISO 3166 code in place of the name; its names in each language come from the system.
+city	Paris	CDG,ORY	par|parigi|parijs
+near	Paris CDG	CDG	roissy|charles de gaulle|roissy charles de gaulle|paris roissy
+city	Nice	NCE	nizza|niza|cote dazur|cote d azur|french riviera
+city	Lyon	LYS	saint exupery|lyon saint exupery|lione
+city	Marseille	MRS	marignane|marseilles|marseille provence|aix en provence|marsiglia
+city	Toulouse	TLS	blagnac
+city	Bordeaux	BOD	merignac
+city	Montpellier	MPL
+city	Lille	LIL	lesquin
+city	Basel	BSL	bale|basle|mulhouse|bale mulhouse|basel mulhouse|euroairport
+city	Rennes	RNS
+near	Monaco	NCE	monte carlo
+near	Andorra	TLS,BCN	andorre
+city	Nîmes	FNI
+city	Toulon	TLN	hyeres
+city	Metz	ETZ	nancy|metz nancy
+city	Tours	TUF
+city	Biarritz	BIQ	bayonne|pays basque|basque country
+city	Lourdes	LDE	tarbes
+city	Annecy	NCY
+city	Strasbourg	SXB	strasburg|strassburg
+city	Porto-Vecchio	FSC	figari|porto vecchio
+city	London	LHR,LGW,STN,LTN,LCY	lon|londres|londra|londen
+city	London Luton	LTN	luton
+city	London Stansted	STN	stansted
+city	Edinburgh	EDI	edimbourg|edimburgo|edinburg
+city	Glasgow	GLA,PIK
+city	Newcastle	NCL
+city	Leeds	LBA	bradford
+city	Birmingham	BHX
+city	Manchester	MAN
+city	Belfast	BFS,BHD
+city	Dublin	DUB	dublino
+city	Knock	NOC
+city	Amsterdam	AMS	schiphol|ams
+city	Brussels	BRU,CRL	bruxelles|brussel|zaventem|bruselas|bruselle|bxl
+city	Charleroi	CRL	brussels south
+city	Ostend	OST	ostende
+city	Luxembourg	LUX	luxemburg
+city	Cologne	CGN	koln|koeln|bonn|cologne bonn|colonia
+city	Munich	MUC	munchen|muenchen|monaco di baviera
+city	Frankfurt	FRA,HHN	francfort|frankfort|francoforte
+city	Berlin	BER	berlino
+city	Hamburg	HAM	hambourg
+city	Düsseldorf	DUS	dusseldorf|duesseldorf
+city	Nuremberg	NUE	nurnberg|nuernberg
+city	Hanover	HAJ	hannover|hanovre
+city	Leipzig	LEJ	halle
+city	Dresden	DRS	dresde
+city	Bremen	BRE	breme
+city	Münster	FMO	munster|osnabruck
+city	Karlsruhe	FKB	baden baden
+city	Kassel	KSF
+city	Stuttgart	STR
+city	Vienna	VIE	vienne|wien|viena
+city	Graz	GRZ
+city	Salzburg	SZG	salzbourg
+city	Geneva	GVA	geneve|genf|ginebra|ginevra
+city	Zurich	ZRH	zuerich|zurigo
+city	Bern	BRN	berne
+city	Milan	MXP,LIN,BGY	mil|milano|mailand
+city	Milan Malpensa	MXP	malpensa
+city	Milan Linate	LIN	linate
+city	Bergamo	BGY	bergame|orio al serio|milan bergamo
+city	Rome	FCO,CIA	rom|roma
+city	Venice	VCE,TSF	venise|venezia|venedig|venecia
+city	Naples	NAP	napoli|neapel|napoles|pompei|amalfi|capri
+city	Florence	FLR	firenze|florenz|florencia
+city	Turin	TRN	torino
+city	Genoa	GOA	genova|genes|genua
+city	Verona	VRN	verone
+city	Bologna	BLQ	bologne
+city	Pisa	PSA	pise
+city	Trieste	TRS
+city	Catania	CTA	catane
+city	Palermo	PMO	palerme
+city	Lamezia	SUF
+city	Rimini	RMI	san marino
+city	Ancona	AOI
+city	Trapani	TPS
+city	Lisbon	LIS	lisbonne|lisboa|lissabon|lisbona
+city	Porto	OPO	oporto
+city	Faro	FAO
+city	Funchal	FNC
+city	Madrid	MAD	barajas
+city	Barcelona	BCN	barcelone|barcellona|el prat|barna
+city	Seville	SVQ	seville|sevilla|siviglia|sevilha
+city	Valencia	VLC	valence
+city	Málaga	AGP	malaga|marbella|costa del sol
+city	Granada	GRX	grenade
+city	Bilbao	BIO
+city	Saragossa	ZAZ	zaragoza|saragosse
+city	Santiago de Compostela	SCQ	compostelle|saint jacques de compostelle
+city	Palma	PMI	palma de mallorca|palma de majorque
+city	San Sebastián	EAS	saint sebastien|san sebastian|donostia
+city	Murcia	RMU	murcie
+city	Oviedo	OVD	gijon|asturias|asturies
+city	A Coruña	LCG	la coruna|la corogne|coruna
+city	Alicante	ALC	benidorm
+city	Girona	GRO	gerone|costa brava
+city	Copenhagen	CPH	copenhague|kobenhavn|kopenhagen|copenaghen
+city	Stockholm	ARN,BMA,NYO,VST	sto|estocolmo
+city	Gothenburg	GOT	goteborg
+city	Oslo	OSL,TRF	gardermoen
+city	Bergen	BGO
+city	Tromsø	TOS	tromso
+near	Lofoten	EVE,BOO,LKN	iles lofoten|lofoten islands
+city	Helsinki	HEL
+city	Rovaniemi	RVN	santa claus village
+city	Tampere	TMP
+city	Reykjavik	KEF,RKV	reykjavik|keflavik
+city	Warsaw	WAW,WMI	varsovie|warszawa|warschau|varsovia|varsavia
+city	Warsaw Modlin	WMI	modlin
+city	Krakow	KRK	cracovie|cracow|krakau|cracovia
+city	Gdańsk	GDN	gdansk|dantzig|danzig
+city	Wrocław	WRO	wroclaw|breslau
+city	Poznań	POZ	poznan
+city	Łódź	LCJ	lodz
+city	Rzeszów	RZE	rzeszow
+city	Prague	PRG	praha|prag|praga
+city	Ostrava	OSR
+city	Budapest	BUD
+city	Bucharest	OTP,BBU	bucarest|bucuresti|bukarest|bucuresti otopeni
+city	Sofia	SOF
+city	Belgrade	BEG	belgrad|beograd|belgrado
+city	Zagreb	ZAG	zagabria
+city	Ljubljana	LJU
+city	Tirana	TIA
+city	Skopje	SKP
+city	Pristina	PRN
+city	Athens	ATH	athenes|athina|athen|atenas|atene
+city	Thessaloniki	SKG	thessalonique|salonique|salonica
+city	Heraklion	HER	iraklio|heraklio
+city	Chania	CHQ	la canee|hania
+city	Corfu	CFU	corfou|kerkyra
+city	Nicosia	ECN
+city	Istanbul	IST,SAW	constantinople|estambul
+city	Istanbul Sabiha Gökçen	SAW	sabiha|sabiha gokcen
+city	Izmir	ADB	smyrne
+near	Cappadocia	NAV,ASR	cappadoce|kapadokya|goreme
+city	Moscow	SVO,DME,VKO,ZIA	mow|moscou|moskva|moskau|mosca|moscu
+city	St. Petersburg	LED	saint petersbourg|saint petersburg|petersbourg
+city	Tbilisi	TBS	tbilissi|tiflis
+city	Yerevan	EVN	erevan
+city	Baku	GYD	bakou
+city	Tashkent	TAS	tachkent
+city	Samarkand	SKD	samarcande
+city	New York	JFK,EWR,LGA	nyc|ny|new york city|nueva york|big apple|manhattan|brooklyn
+city	Newark	EWR
+city	Boston	BOS
+city	Washington	IAD,DCA,BWI	was|dc|washington dc|washington d c|dulles
+city	Philadelphia	PHL	philly|philadelphie
+city	Chicago	ORD,MDW	chi
+city	Los Angeles	LAX	la|l a|hollywood
+city	San Francisco	SFO	sf|san fran|frisco|silicon valley
+near	Bay Area	SFO,OAK,SJC	bay area|sf bay area
+near	Palo Alto	SFO,SJC	stanford
+city	San Jose	SJC
+city	San Diego	SAN
+city	Las Vegas	LAS	vegas
+city	Orange County	SNA	santa ana|anaheim|disneyland california
+city	Seattle	SEA	seatac
+city	Portland	PDX
+city	Dallas	DFW,DAL	dallas fort worth|fort worth
+city	Houston	IAH,HOU
+city	Austin	AUS
+city	Miami	MIA,FLL	south beach
+city	Orlando	MCO,SFB	disney world|disneyworld
+city	Tampa	TPA	st petersburg florida
+city	New Orleans	MSY	nola|nouvelle orleans|la nouvelle orleans
+city	Atlanta	ATL
+city	Nashville	BNA
+city	Raleigh	RDU	durham
+city	Detroit	DTW
+city	Minneapolis	MSP	saint paul
+city	Cincinnati	CVG
+city	Salt Lake City	SLC	park city
+city	Denver	DEN
+near	Grand Canyon	FLG,PHX,LAS
+near	Yosemite	FAT,SFO
+city	Aspen	ASE
+city	Jackson Hole	JAC
+city	Honolulu	HNL	oahu|waikiki
+city	Montreal	YUL	ymq
+city	Quebec City	YQB	quebec|ville de quebec
+city	Toronto	YYZ,YTZ	yto
+city	Vancouver	YVR
+city	Mexico City	MEX,NLU	mexico|ciudad de mexico|cdmx
+city	Cancún	CUN,TQO	cancun|playa del carmen|riviera maya|yucatan
+near	Tulum	TQO,CUN
+city	Cabo San Lucas	SJD	cabo|los cabos
+city	Mazatlán	MZT	mazatlan
+city	Panama City	PTY	panama|ville de panama|ciudad de panama|tocumen
+city	Havana	HAV	la havane|habana|la habana
+city	Varadero	VRA
+city	Rio de Janeiro	GIG,SDU	rio
+city	São Paulo	GRU,CGH,VCP	sao|sao paulo|san pablo
+city	Buenos Aires	EZE,AEP	bue
+city	Montevideo	MVD
+city	Caracas	CCS
+city	Bogotá	BOG	bogota
+city	Cartagena	CTG	carthagene|cartagena de indias
+city	Lima	LIM
+city	Cusco	CUZ	cuzco|machu picchu
+city	Easter Island	IPC	ile de paques|isla de pascua|rapa nui
+city	Galápagos	GPS,SCY	galapagos|iles galapagos
+city	Ushuaia	USH
+city	El Calafate	FTE	calafate|perito moreno
+city	Bariloche	BRC
+city	Iguazu Falls	IGU,IGR	iguazu|iguacu|chutes diguazu
+city	Marrakesh	RAK	marrakech|marraquech
+city	Fez	FEZ	fes
+city	Tangier	TNG	tanger
+city	Casablanca	CMN	casa
+city	Algiers	ALG	alger|argel
+city	Oran	ORN
+city	Constantine	CZL
+city	Djerba	DJE	jerba
+city	Tunis	TUN
+city	Tripoli	MJI
+city	Cairo	CAI,SPX	le caire|el cairo|kairo|il cairo
+city	Luxor	LXR	louxor
+city	Aswan	ASW	assouan
+city	Hurghada	HRG	hourghada
+city	Sharm El Sheikh	SSH	charm el cheikh|sharm|sharm el cheikh
+city	Alexandria	HBE	alexandrie
+city	Dakar	DSS
+city	Addis Ababa	ADD	addis abeba|addis
+city	Nairobi	NBO,WIL
+city	Zanzibar	ZNZ
+city	Kilimanjaro	JRO	arusha
+city	Cape Town	CPT	le cap|kaapstad|ciudad del cabo
+city	Johannesburg	JNB,HLA	joburg|jnb
+near	Kruger Park	MQP,HDS,SZK	kruger|parc kruger
+near	Victoria Falls	VFA,LVI	chutes victoria
+city	Saint-Denis	RUN	saint denis de la reunion|saint denis reunion
+city	Port Louis	MRU
+city	Antananarivo	TNR	tananarive|tana
+city	Dubai	DXB,DWC	dubay
+city	Abu Dhabi	AUH	abou dhabi
+city	Doha	DOH
+city	Riyadh	RUH	riyad|riad
+city	Jeddah	JED	djeddah|jedda|mecca|la mecque|makkah
+city	Medina	MED	medine|madinah
+city	AlUla	ULH	al ula|al oula
+city	Tel Aviv	TLV	jerusalem|ben gourion|ben gurion
+city	Beirut	BEY	beyrouth|beirut
+city	Amman	AMM	petra
+city	Muscat	MCT	mascate
+city	Tehran	IKA,THR	teheran
+city	Baghdad	BGW	bagdad
+city	Tokyo	HND,NRT	tyo|tokio
+city	Osaka	KIX,ITM,UKB	osa
+near	Kyoto	KIX,ITM	kioto
+city	Nagoya	NGO
+city	Sapporo	CTS	hokkaido|niseko
+city	Okinawa	OKA	naha
+city	Sendai	SDJ
+city	Seoul	ICN,GMP	sel|seul|incheon
+city	Jeju	CJU	jeju island
+city	Busan	PUS	pusan
+city	Beijing	PEK,PKX	bjs|pekin|peking|pechino
+city	Shanghai	PVG,SHA	shangai|shanghaï
+city	Guangzhou	CAN	canton
+city	Shenzhen	SZX
+city	Xi'an	XIY	xian|xi an
+city	Lhasa	LXA	tibet
+city	Hong Kong	HKG	hongkong|hk
+city	Macau	MFM	macao
+city	Taipei	TPE,TSA	taoyuan|taipeh
+city	Bangkok	BKK,DMK	bkk|krung thep
+city	Phuket	HKT
+city	Koh Samui	USM	ko samui|samui|koh phangan
+city	Krabi	KBV	koh phi phi
+city	Pattaya	UTP
+city	Ho Chi Minh City	SGN	saigon|ho chi minh|ho chi minh ville
+city	Hanoi	HAN
+city	Da Nang	DAD	danang|hoi an
+city	Nha Trang	CXR
+city	Siem Reap	SAI	angkor
+city	Singapore	SIN	singapour|singapur|changi
+city	Kuala Lumpur	KUL,SZB	kl
+city	Penang	PEN
+city	Jakarta	CGK,HLP	jkt|djakarta
+city	Manila	MNL	manille
+city	Cebu	CEB
+city	Boracay	MPH,KLO
+city	El Nido	ENI,PPS	palawan
+city	Delhi	DEL	new delhi|nouvelle delhi
+city	Mumbai	BOM	bombay
+city	Bangalore	BLR	bengaluru
+city	Chennai	MAA	madras
+city	Kolkata	CCU	calcutta
+city	Kathmandu	KTM	katmandou|everest
+city	Colombo	CMB
+city	Malé	MLE	male
+city	Islamabad	ISB
+city	Dhaka	DAC	dacca
+city	Sydney	SYD	sidney
+city	Melbourne	MEL,AVV
+city	Gold Coast	OOL
+city	Cairns	CNS	great barrier reef|grande barriere de corail
+city	Uluru	AYQ	ayers rock
+city	Auckland	AKL
+city	Queenstown	ZQN
+city	Nouméa	NOU	noumea
+city	Papeete	PPT	tahiti
+city	Bora Bora	BOB
+city	Moorea	MOZ
+city	Nadi	NAN
+city	Pointe-à-Pitre	PTP	pointe a pitre
+city	Fort-de-France	FDF	fort de france
+city	Cayenne	CAY
+city	Punta Cana	PUJ
+area	Corsica	AJA,BIA,FSC,CLY	corse|korsika|corcega
+area	Brittany	RNS,BES,NTE	bretagne
+area	Normandy	CFR,DOL	normandie
+area	French Alps	GVA,LYS,CMF,GNB	alpes|alps|chamonix|courchevel|val disere|megeve
+area	Sicily	CTA,PMO,TPS,CIY	sicile|sicilia|sizilien
+area	Sardinia	OLB,CAG,AHO	sardaigne|sardegna|sardinien|cerdena
+area	Tuscany	FLR,PSA	toscane|toscana
+area	Puglia	BRI,BDS	pouilles|apulia
+area	Crete	HER,CHQ	crete|kreta|creta|kriti
+area	Santorini	JTR	santorin|thira
+area	Mykonos	JMK
+area	Rhodes	RHO	rhodos|rodas
+area	Kos	KGS
+area	Zakynthos	ZTH	zante
+area	Kefalonia	EFL	cephalonie|kefallinia
+area	Greek Islands	HER,JTR,JMK,RHO,CFU	iles grecques|cyclades|cyclades islands
+area	Majorca	PMI	majorque|mallorca|maiorca
+area	Minorca	MAH	minorque|menorca|mahon
+area	Ibiza	IBZ	eivissa|formentera
+area	Balearic Islands	PMI,IBZ,MAH	baleares|iles baleares|balearics
+area	Canary Islands	LPA,TFS,ACE,FUE,TFN,SPC	canaries|iles canaries|canarias|canary|islas canarias|kanaren
+area	Tenerife	TFS,TFN	teneriffe
+area	Gran Canaria	LPA	grande canarie|las palmas
+area	Lanzarote	ACE
+area	Fuerteventura	FUE
+area	Andalusia	SVQ,AGP,GRX	andalousie|andalucia
+area	Madeira	FNC	madere|madeira island
+area	Azores	PDL,TER,HOR	acores|sao miguel
+area	Algarve	FAO
+area	Scotland	EDI,GLA,ABZ,INV	ecosse|schottland|escocia
+area	Wales	CWL	pays de galles
+area	Northern Ireland	BFS,BHD	irlande du nord
+area	Lapland	RVN,KTT,IVL	laponie|lappland|levi
+area	Bavaria	MUC,NUE	baviere|bayern
+area	Dalmatia	SPU,DBV,ZAD	dalmatie
+area	Hawaii	HNL,OGG,KOA,LIH	hawai
+area	Maui	OGG
+area	Kauai	LIH
+area	Big Island	KOA,ITO	kona
+area	California	LAX,SFO,SAN,SJC	californie|kalifornien
+area	Florida	MIA,MCO,FLL,TPA	floride
+area	Texas	DFW,IAH,AUS,SAT
+area	Alaska	ANC,FAI
+area	Bali	DPS	denpasar|ubud|kuta
+area	Lombok	LOP	gili
+area	Borneo	BKI,KCH,BPN
+area	Goa	GOI,GOX
+area	Kerala	COK,TRV,CCJ
+area	Rajasthan	JAI,UDR,JDH
+area	Mauritius	MRU	ile maurice|maurice|mauricio
+area	Réunion	RUN	la reunion|ile de la reunion|reunion|reunion island
+area	Guadeloupe	PTP
+area	Martinique	FDF
+area	Saint Martin	SXM,SFG	st martin|saint martin|sint maarten|st maarten
+area	St Barts	SBH	saint barthelemy|st barth|saint barth|st barths
+area	French Guiana	CAY	guyane|guyane francaise
+area	French Polynesia	PPT,BOB,MOZ	polynesie|polynesie francaise|polynesia
+area	New Caledonia	NOU	nouvelle caledonie
+area	Mayotte	DZA
+area	Curaçao	CUR	curacao
+area	Aruba	AUA
+area	Sinai	SSH,TCP
+area	Caribbean	SJU,PUJ,MBJ,SXM,BGI,PTP	caraibes|antilles|karibik|caribe
+country	FR	CDG,ORY,NCE,LYS,MRS,TLS
+country	GB	LHR,LGW,MAN,STN,EDI,LTN	uk|u k|england|angleterre|grande bretagne|great britain|britain
+country	US	JFK,LAX,ORD,ATL,SFO,MIA	usa|u s a|us|u s|america|amerique|etats unis damerique|united states of america|the states
+country	DE	FRA,MUC,BER,DUS,HAM,CGN
+country	ES	MAD,BCN,PMI,AGP,ALC,VLC
+country	IT	FCO,MXP,VCE,NAP,BGY,BLQ
+country	PT	LIS,OPO,FAO,FNC
+country	NL	AMS,EIN,RTM	holland|hollande|pays bas
+country	BE	BRU,CRL
+country	CH	ZRH,GVA,BSL
+country	AT	VIE,SZG,INN
+country	IE	DUB,SNN,ORK
+country	DK	CPH,BLL
+country	SE	ARN,GOT
+country	NO	OSL,BGO,TOS
+country	FI	HEL,RVN
+country	IS	KEF
+country	PL	WAW,KRK,GDN,KTW
+country	CZ	PRG	republique tcheque|czech republic|tchequie
+country	HU	BUD
+country	RO	OTP,CLJ
+country	BG	SOF,VAR,BOJ
+country	GR	ATH,SKG,HER,JTR,RHO,CFU
+country	CY	LCA,PFO
+country	MT	MLA
+country	HR	SPU,DBV,ZAG,ZAD
+country	SI	LJU
+country	RS	BEG
+country	ME	TGD,TIV
+country	AL	TIA
+country	BA	SJJ	bosnie|bosnia
+country	TR	IST,SAW,AYT,ADB,ESB,BJV	turquie|turkey|turkei
+country	RU	SVO,DME,LED,VKO
+country	MA	CMN,RAK,AGA,TNG,FEZ,RBA
+country	DZ	ALG,ORN,CZL
+country	TN	TUN,DJE,MIR,NBE
+country	EG	CAI,HRG,SSH,LXR
+country	SN	DSS
+country	CI	ABJ
+country	CM	NSI,DLA
+country	NG	LOS,ABV
+country	GH	ACC
+country	KE	NBO,MBA
+country	TZ	DAR,ZNZ,JRO
+country	ET	ADD
+country	RW	KGL
+country	MG	TNR,NOS
+country	ZA	JNB,CPT,DUR
+country	NA	WDH
+country	SC	SEZ
+country	MU	MRU
+country	RE	RUN
+country	CV	SID,RAI,BVC
+country	IL	TLV
+country	LB	BEY
+country	JO	AMM,AQJ
+country	SA	RUH,JED,DMM,MED	saudi|ksa|arabie saoudite
+country	AE	DXB,AUH,SHJ,DWC	uae|emirats|emirats arabes unis
+country	QA	DOH
+country	KW	KWI
+country	BH	BAH
+country	OM	MCT,SLL
+country	IR	IKA,THR
+country	IQ	BGW,EBL,BSR
+country	IN	DEL,BOM,BLR,MAA,HYD,CCU
+country	PK	ISB,KHI,LHE
+country	BD	DAC
+country	LK	CMB
+country	NP	KTM
+country	MV	MLE
+country	CN	PVG,PEK,CAN,PKX,SZX,TFU
+country	HK	HKG
+country	TW	TPE,KHH,TSA
+country	JP	HND,NRT,KIX,CTS,FUK,NGO
+country	KR	ICN,GMP,PUS,CJU	korea|coree|corea|south korea|coree du sud
+country	TH	BKK,DMK,HKT,CNX,USM,KBV
+country	VN	SGN,HAN,DAD
+country	KH	SAI
+country	LA	VTE,LPQ
+country	MM	RGN,MDL	birmanie|burma
+country	MY	KUL,PEN,BKI,LGK
+country	SG	SIN
+country	ID	CGK,DPS,SUB
+country	PH	MNL,CEB,CRK
+country	AU	SYD,MEL,BNE,PER,ADL
+country	NZ	AKL,CHC,WLG,ZQN
+country	FJ	NAN
+country	PF	PPT
+country	CA	YYZ,YVR,YUL,YYC,YOW
+country	MX	MEX,CUN,GDL,TIJ
+country	CU	HAV,VRA
+country	DO	PUJ,SDQ	republique dominicaine|dominican republic|saint domingue
+country	JM	MBJ,KIN
+country	PR	SJU
+country	BS	NAS
+country	CR	SJO,LIR
+country	PA	PTY
+country	CO	BOG,MDE,CTG,CLO
+country	EC	UIO,GYE
+country	PE	LIM,CUZ
+country	BO	VVI,LPB
+country	BR	GRU,GIG,BSB,CNF,SSA,REC
+country	AR	EZE,AEP,COR,BRC
+country	CL	SCL
+country	UY	MVD
+country	PY	ASU
+country	VE	CCS
+# airline: the ICAO code, then what people call it when the airline list spells it otherwise.
+airline	AFR		air france klm
+airline	BAW		british|british air
+airline	SWR		swiss|swiss air|swissair
+airline	THY		turkish air|turk hava yollari
+airline	KLM		klm
+airline	SAS		sas|scandinavian
+airline	TAP		tap|tap portugal|air portugal
+airline	LOT		lot|lot polish
+airline	ANA		ana|all nippon
+airline	JAL		jal|japan air
+airline	ITY		ita|alitalia
+airline	CPA		cathay
+airline	SIA		singapore air
+airline	THA		thai air
+airline	NOZ		norwegian|norwegian air
+airline	WZZ		wizz|wizzair
+airline	EZY		easy jet|easy
+airline	RYR		ryan air|ryan
+airline	RAM		air maroc|royal air marocain
+airline	TUI		tui|tui fly
+airline	LAN		latam|latam chile
+airline	TAM		latam brasil|latam brazil|tam
+airline	KAL		korean
+airline	AAR		asiana
+airline	JBU		jetblue|jet blue
+airline	AXM		air asia
+airline	VIR		virgin
+airline	FBU		frenchbee
+airline	CRL		corsairfly
+airline	TAR		tunis air
+airline	MSR		egypt air
+airline	AMX		aero mexico
+airline	AIC		air inde
+airline	SVA		saudi|saudi arabian
+airline	ELY		elal
+airline	ANZ		air nz
+airline	ACA		air ca
+airline	EXS		jet2|jet 2
+airline	IGO		indigo airlines
+airline	GLO		gol
+airline	AZU		azul
+airline	CSN		china southern
+airline	CES		china eastern
+airline	AEE		aegean
+airline	BEL		brussels air
+airline	QFA		qantas
+airline	TVF		transavia fr
+airline	FDB		fly dubai
+# busy: airports many travellers use, roughly the busiest first. carriers: airlines, the same way. Hand ordered.
+# Both only order rows that match what is typed equally well.
+busy		ATL,DXB,DFW,LHR,HND,DEN,IST,ORD,LAX,CAN,PVG,DEL,ICN,CDG,SIN,AMS,PEK,BKK,MAD,JFK,SZX,HKG,MCO,CGK,LAS,FRA,KUL,CLT,MIA,SEA,BOM,SFO,PHX,TFU,EWR,PKX,IAH,BCN,FCO,NRT,LGW,MNL,DOH,MUC,BOS,JED,SGN,TPE,XIY,CKG,MEX,SYD,MSP,DTW,FLL,YYZ,GRU,SAW,BLR,PHL,SVO,LGA,HGH,KMG,BWI,ORY,AYT,MXP,DUB,DCA,MEL,RUH,LIS,ZRH,MAN,PMI,STN,CPH,ATH,VIE,OSL,BOG,SLC,SAN,ARN,IAD,BER,KIX,BRU,YVR,CAI,AUH,DUS,HAM,NCE,AGP,LYS,GVA,MRS,TLS,HEL,WAW,PRG,BUD,LIM,SCL,CUN,CPT,JNB,NBO,CMN,RAK,AKL,DPS,HAN,HNL,EDI,OPO,NAP,VCE,BGY,TPA,AUS,BNA,PDX,STL,YUL,ALC,BOD,NTE,LTN,BHX,PTP,FDF,RUN
+carriers		AA,DL,UA,WN,FR,U2,AF,LH,BA,EK,TK,QR,KL,IB,VY,AS,B6,AC,LX,OS,SK,AY,TP,AZ,SN,EI,DY,W6,EW,TO,HV,SQ,CX,NH,JL,KE,OZ,QF,NZ,EY,SV,AI,6E,CA,MU,CZ,HU,BR,CI,TG,MH,GA,VN,VJ,PR,5J,AK,TR,JQ,VA,LA,G3,AD,AV,CM,AM,Y4,VB,NK,F9,G4,HA,WS,TS,AT,TU,AH,MS,ET,KQ,SA,RJ,ME,LO,RO,BT,FI,A3,JU,OU,PC,XQ,X3,BY,DE,LS,VS,SS,TX,BF,XK,B0,V7,UU,LG

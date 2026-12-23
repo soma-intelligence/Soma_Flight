@@ -2,6 +2,116 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    "%@ suggestions": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ suggestions"
+          }
+        }
+      }
+    },
+    "1 suggestion": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 suggestion"
+          }
+        }
+      }
+    },
+    "Add %@ to My Flights": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter %@ à Mes vols"
+          }
+        }
+      }
+    },
+    "After %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après %@"
+          }
+        }
+      }
+    },
+    "Airline %@, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compagnie %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Airline schedules only go 330 days ahead": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les horaires vont jusqu'à 330 jours"
+          }
+        }
+      }
+    },
+    "Airport %@, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aéroport %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Bali tomorrow": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bali demain"
+          }
+        }
+      }
+    },
+    "Before %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant %@"
+          }
+        }
+      }
+    },
+    "Example, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exemple, %@"
+          }
+        }
+      }
+    },
+    "Flights from %@ today": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Départs de %@ aujourd'hui"
+          }
+        }
+      }
+    },
     "Open Passport": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Ouvrir le passeport"}}}},
     "Opens the passport of your year of flights in Soma Flight.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Ouvre le passeport de ton année de vols dans Soma Flight."}}}},
     "%@ came back for you: %lld flights on the same plane.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%1$@ est revenu te chercher : %2$lld vols dans le même avion."}}}},
@@ -13,6 +123,26 @@
     "%@ was your busiest month.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%@ a été ton mois le plus chargé."}}}},
     "%@ was your busiest year.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%@ a été ton année la plus chargée."}}}},
     "%@'s Passport": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Passeport de %@"}}}},
+    "Paris Rome friday": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paris Rome vendredi"
+          }
+        }
+      }
+    },
+    "Remove %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer %@"
+          }
+        }
+      }
+    },
     "Your Passport": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Ton passeport"}}}},
     "Couldn't Prepare Your Passport": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Passeport non préparé"}}}},
     "Couldn't Save to Photos": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Rien n'a été ajouté à Photos"}}}},
@@ -13518,7 +13648,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recherches de vols"
+            "value": "Recherche des vols"
           }
         }
       }
@@ -16433,12 +16563,12 @@
         }
       }
     },
-    "Try another day, or search one of the airports for all its flights.": {
+    "Try another day, or one of these airports.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Essaie un autre jour, ou cherche un des aéroports pour voir tous ses vols."
+            "value": "Essaie un autre jour, ou un de ces aéroports."
           }
         }
       }

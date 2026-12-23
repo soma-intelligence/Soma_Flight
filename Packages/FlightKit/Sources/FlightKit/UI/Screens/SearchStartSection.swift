@@ -4,9 +4,9 @@ import SwiftUI
 /// under small caps labels, and the example chips that fill the field.
 /// Penpot: Proposal · Search start
 enum SearchExamples {
-    /// The examples offered under the recent searches: a flight number, a route, and a number with a day
-    /// in loose words. Each fills the field when tapped.
-    static let examples = ["AF 84", "SFO to JFK", "84 af tomorrow"]
+    /// The examples offered under the recent searches: a flight number, a route with a day, and an island
+    /// for its airport. Each fills the field when tapped, in the words shown.
+    static let examples = ["AF 84", "Paris Rome friday", "Bali tomorrow"]
 }
 
 /// One section: its small caps label outside the card, then the rows in a flat card, hairlines between.
@@ -107,11 +107,8 @@ struct SearchExampleChips: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionLabel("Examples")
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { chips }
-                VStack(alignment: .leading, spacing: 0) { chips }
-            }
-            .scaledPadding(.horizontal, Theme.gutter)
+            ChipFlow(spacing: 8) { chips }
+                .scaledPadding(.horizontal, Theme.gutter)
         }
     }
 
@@ -130,7 +127,7 @@ struct SearchExampleChips: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text(ui: "Example, \(example)"))
+            .accessibilityLabel(Text("Example, \(UIText.localized(example))"))
             .accessibilityHint(Text(ui: "Fills the search field"))
         }
     }
