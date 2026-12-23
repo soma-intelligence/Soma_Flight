@@ -27,7 +27,7 @@
 - FL-40 P2 Clavier, textes et animation d'entrée `since:2026-12-22`
   Reste : Tout est poussé et installé sur l'iPhone 18 Pro Max de Quentin (version 202612222107). Essai par Quentin : lancement, toucher pour passer, Réduire les animations, clavier à l'écran, textes français. Sortie du jet toujours jouée (1c5df549) : l'accueil ne la couvre plus.
 - FL-41 P2 Passeport complet : pays, temps, avions, retards, photos, film et PDF `since:2026-12-22`
-  Reste : Pages pays, temps, avions, retards et photos, menu des années, partage par page, film et PDF faits, testés et poussés, 08895b32. Raccourci Siri fait, lien testé, phrase jamais dite à Siri. Reste : essai sur un vrai iPhone (durée du film, Message, Siri).
+  Reste : Pages pays, temps, avions, retards et photos, menu des années, partage par page, film et PDF faits, testés et poussés, 08895b32. Installé sur l'iPhone 18 Pro Max de Quentin (version 202612222109). Raccourci Siri fait, lien testé, phrase jamais dite à Siri. Reste : essai par Quentin sur ce vrai iPhone (durée du film, Message, Siri).
 - FL-42 P2 Couche météo des précipitations sur le globe (à la place de la 3D) `since:2026-12-22`
   Reste : Poussée et installée sur l'iPhone 18 Pro Max de Quentin (version 202612222107). Reste : fluidité du globe avec la pluie sur ce téléphone, vue iPad et Duo, message en cas d'échec réseau. Pas de bouton sur Mac ni sur le web. Source : Environment Canada (prévision mondiale, sans clé, usage commercial permis). RainViewer écarté (usage personnel seulement). Reste : vérifier la mention d'attribution Environment Canada avant sortie. Tour de contrôle dans sa propre bulle (ce98accc).
 - FL-43 P2 Sources de vol gratuites enchaînées (test non commercial) `since:2026-12-22`
