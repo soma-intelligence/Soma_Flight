@@ -1,5 +1,5 @@
 # Board
-<!-- board v1 prefix:FL next:46 -->
+<!-- board v1 prefix:FL next:47 -->
 
 ## Roadmap
 
@@ -31,7 +31,11 @@
 - FL-42 P2 Couche météo des précipitations sur le globe (à la place de la 3D) `since:2026-12-22`
   Reste : Poussée et installée sur l'iPhone 18 Pro Max de Quentin (version 202612222107). Reste : fluidité du globe avec la pluie sur ce téléphone, vue iPad et Duo, message en cas d'échec réseau. Pas de bouton sur Mac ni sur le web. Source : Environment Canada (prévision mondiale, sans clé, usage commercial permis). RainViewer écarté (usage personnel seulement). Reste : vérifier la mention d'attribution Environment Canada avant sortie. Tour de contrôle dans sa propre bulle (ce98accc).
 - FL-43 P2 Sources de vol gratuites enchaînées (test non commercial) `since:2026-12-22`
-  Reste : Commité (bc1e0cca, puis les mentions Avinor, adsb.lol et adsb.fi dans l'app et sur le web), pas poussé ni déployé. Reste : clé AeroDataBox gratuite (Quentin) puis une vraie réponse à la place des fixtures aerodatabox_*_built.json, mention Avinor absente des listes, widgets, Watch, Live Activities et pages partagées, offre payante avant la sortie publique.
+  Reste : Poussé et déployé le 2026-12-23 : maintenance, follow-flight, flight-lookup, flight-position, airport-stats, airport-board, avec STATUS/BOARD/POSITION_PROVIDER=free et FREE_SOURCES_NONCOMMERCIAL=true. Le poll répond provider free. Retour arrière : aviationstack, aviationstack, opensky. Reste : essai avec un compte connecté, clé AeroDataBox gratuite (Quentin) puis une vraie réponse à la place des fixtures aerodatabox_*_built.json (Aviationstack à 95/100 en décembre), mention Avinor absente des listes, widgets, Watch, Live Activities et pages partagées, offre payante et retrait de FREE_SOURCES_NONCOMMERCIAL avant la sortie publique.
+- FL-46 P1 Recherche : comprendre tout ce qu'on tape, réponse immédiate `since:2026-12-23`
+  Reste : Banc de test autonome optimisé construit (rapide, sans build d'app de 15 min). Gain de vitesse non confirmé. Reste : mesurer le gain sur ce banc, puis reporter dans l'app.
+- FL-44 P2 Audit d'accessibilité Apple : trier les 4 rapports (contraste, textes coupés) `since:2026-12-23`
+  Reste : Audit lancé pour la première fois : 4 échecs, rapports lus. Reste : trier et corriger les 4 échecs.
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications
@@ -71,7 +75,6 @@
   Croiser retard entrant, temps de correspondance minimum et distance entre portes ; calcul de "leave now" avec trajet MapKit et attente sécurité.
 - FL-28 P2 Connexion Google : fournisseur absent en prod, bouton masqué en Release `since:2026-12-01`
   Fournisseur pas activé dans Supabase prod. Décider : l'activer ou garder le bouton masqué. Google retiré des notes de review.
-- FL-44 P2 Audit d'accessibilité Apple : trier les 4 rapports (contraste, textes coupés)
 - FL-45 P2 Tests Swift qui expirent sous charge du simulateur `since:2026-12-22`
   Reste : Plusieurs tests ont expiré quand le simulateur était occupé, puis passé avec une attente plus longue. Rallonger les délais ou corriger la cause.
 
