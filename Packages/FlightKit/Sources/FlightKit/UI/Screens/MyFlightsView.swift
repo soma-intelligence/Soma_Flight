@@ -181,6 +181,11 @@ public struct MyFlightsView: View {
                 ("Upcoming", merged), ("Recent", done)].filter { !$0.rows.isEmpty }
     }
 
+    /// True for a followed flight that Avinor feeds; a planned one carries no live data.
+    static func creditsAvinor(_ row: Row) -> Bool {
+        if case .followed(let f) = row.kind { FlightSource.creditsAvinor(f) } else { false }
+    }
+
     private func groups(now: Date) -> [(title: String, rows: [Row])] {
         Self.groups(live: store.live, upcoming: store.upcoming, planned: planned, lookup: lookup,
                     reference: reference, now: now, previousGates: store.previousGates)
@@ -278,6 +283,7 @@ public struct MyFlightsView: View {
                     }
                     Spacer().frame(height: 0).scaledPadding(.bottom, 14)
                 }
+                if groups.contains(where: { $0.rows.contains(where: Self.creditsAvinor) }) { AvinorCredit() }
             }
             if urgent { passportBanner(now).scaledPadding(.top, 6) }
         }

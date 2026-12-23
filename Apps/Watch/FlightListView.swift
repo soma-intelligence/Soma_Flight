@@ -23,6 +23,9 @@ struct FlightListView: View {
                             RoundedRectangle(cornerRadius: 14, style: .continuous).fill(ActivityPalette.background))
                     }
                 }
+                if rows.contains(where: \.creditsAvinor) {
+                    WatchAvinorCredit().listRowBackground(Color.clear)
+                }
                 if let updated = model.updatedText(at: context.date) {
                     Text(updated)
                         .font(.footnote)
@@ -88,6 +91,16 @@ struct WatchCountdown: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.6)
+    }
+}
+
+/// Avinor's credit on the wrist. Words only: watchOS opens no web page from an app. The iPhone has the link.
+struct WatchAvinorCredit: View {
+    var body: some View {
+        Text(verbatim: AvinorNotice.text)
+            .font(.footnote)
+            .foregroundStyle(ActivityPalette.secondary)
+            .frame(maxWidth: .infinity)
     }
 }
 

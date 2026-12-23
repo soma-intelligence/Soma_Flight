@@ -39,7 +39,8 @@ public extension WidgetFlight {
                                                              estimated: flight.estimatedOut, actual: flight.actualOut),
             arrivalDelayMinutes: DetailFacts.offsetMinutes(scheduled: flight.scheduledIn, estimated: flight.estimatedIn,
                                                            actual: flight.actualIn ?? flight.actualOn),
-            progress: FlightActivityAttributes.ContentState.progress(of: flight, at: now))
+            progress: FlightActivityAttributes.ContentState.progress(of: flight, at: now),
+            avinor: FlightSource.creditsAvinor(flight) ? true : nil)
     }
 
     /// The three-letter designator that starts an ICAO flight number ("AFR84"); nil for an IATA one ("AF84").

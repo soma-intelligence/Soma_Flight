@@ -190,11 +190,20 @@ public struct NextFlightSmallView: View {
 /// that matter now and the countdown.
 public struct NextFlightMediumView: View {
     let display: FlightWidgetDisplay
+    /// False draws the credit without its link, for `ImageRenderer`.
+    var linked = true
 
-    public init(_ display: FlightWidgetDisplay) { self.display = display }
+    public init(_ display: FlightWidgetDisplay, linked: Bool = true) { self.display = display; self.linked = linked }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
+            flight
+            if display.creditsAvinor { WidgetAvinorCredit(linked: linked) }
+        }
+    }
+
+    private var flight: some View {
+        VStack(alignment: .leading, spacing: display.creditsAvinor ? 5 : 8) {
             HStack(alignment: .firstTextBaseline) {
                 WidgetIdent(ident: display.ident)
                 if let day = display.day {
@@ -264,10 +273,15 @@ public struct UpcomingFlightsLargeView: View {
                     .activityFont(17, .bold, relativeTo: .headline)
                     .foregroundStyle(ActivityPalette.primary)
                 Spacer()
-                Image(systemName: "airplane")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(ActivityPalette.secondary)
-                    .accessibilityHidden(true)
+                // Beside the title, not under the rows: four of them fill the widget.
+                if displays.prefix(WidgetTimeline.listed).contains(where: \.creditsAvinor) {
+                    WidgetAvinorCredit(linked: linked)
+                } else {
+                    Image(systemName: "airplane")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(ActivityPalette.secondary)
+                        .accessibilityHidden(true)
+                }
             }
             .padding(.bottom, 4)
             ForEach(Array(displays.prefix(WidgetTimeline.listed).enumerated()), id: \.element.flight.id) { i, d in
@@ -340,14 +354,16 @@ struct UpcomingFlightRow: View {
 
 // MARK: - Lock screen
 
-/// Rectangular: number and route, the status line, the gate.
+/// Rectangular: number and route, the status line, the gate, and Avinor's credit when it feeds the flight
+/// (the two middle lines then take a smaller style, so four lines fit).
 public struct NextFlightRectangularView: View {
     let display: FlightWidgetDisplay
 
     public init(_ display: FlightWidgetDisplay) { self.display = display }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
+        let detail: Font = display.creditsAvinor ? .footnote : .subheadline
+        VStack(alignment: .leading, spacing: display.creditsAvinor ? 0 : 1) {
             HStack(spacing: 4) {
                 Image(systemName: "airplane")
                 Text(ui: display.ident).fontWeight(.bold)
@@ -356,16 +372,21 @@ public struct NextFlightRectangularView: View {
             .font(.headline)
             .widgetAccentable()
             Text(ui: display.statusLine)
-                .font(.subheadline)
+                .font(detail)
             Text(ui: gateLine)
-                .font(.subheadline)
+                .font(detail)
                 .foregroundStyle(.secondary)
+            if display.creditsAvinor {
+                Text(verbatim: AvinorNotice.text)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(display.spokenSummary)
+        .accessibilityLabel(display.spokenSummaryWithCredit)
     }
 
     private var gateLine: String {

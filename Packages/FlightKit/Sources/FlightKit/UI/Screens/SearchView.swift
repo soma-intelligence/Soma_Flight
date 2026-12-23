@@ -355,7 +355,14 @@ public struct SearchView: View {
 
     /// Lazy in the scrolling page: a hub's day is several hundred rows.
     @ViewBuilder private var results: some View {
+        // Over the rows, as on an airport's board: the end of a long list is far from the first flight.
+        if store.items.contains(where: Self.creditsAvinor) { AvinorCredit().scaledPadding(.horizontal, 16) }
         if scrolls { LazyVStack(alignment: .leading, spacing: 0) { resultRows } } else { VStack(alignment: .leading, spacing: 0) { resultRows } }
+    }
+
+    /// True for a live result that Avinor feeds; a planned one comes from the airlines' schedules.
+    static func creditsAvinor(_ r: SearchResult) -> Bool {
+        if case .live(let f) = r { FlightSource.creditsAvinor(f) } else { false }
     }
 
     private var resultRows: some View {

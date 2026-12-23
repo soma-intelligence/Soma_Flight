@@ -44,9 +44,18 @@ public struct NextFlightRingView: View {
     }
 
     public var body: some View {
+        VStack(spacing: 5) {
+            ring
+            if display.creditsAvinor { WidgetAvinorCredit(linked: false) }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(display.spokenSummaryWithCredit)
+    }
+
+    private var ring: some View {
         let d = display.ringActivity
         let fraction = display.ringFraction
-        GeometryReader { proxy in
+        return GeometryReader { proxy in
             let side = min(proxy.size.width, proxy.size.height)
             let line: CGFloat = 7
             let radius = (side - line) / 2
@@ -58,7 +67,8 @@ public struct NextFlightRingView: View {
                     .rotationEffect(.degrees(-90))
                 RingPlane(fraction: fraction, radius: radius)
                     .fill(ActivityPalette.plane)
-                VStack(spacing: 3) {
+                // Tighter in the smaller ring the credit leaves, so the plane clears the number.
+                VStack(spacing: display.creditsAvinor ? 1 : 3) {
                     Text(ui: display.ident)
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(ActivityPalette.secondary)
@@ -75,7 +85,7 @@ public struct NextFlightRingView: View {
                     .frame(maxWidth: radius * 1.6)
                     if let gate = d.currentGate {
                         ActivityGatePill(gate, changedFrom: nil, size: 13)
-                            .padding(.top, 4)
+                            .padding(.top, display.creditsAvinor ? 1 : 4)
                     }
                 }
                 .lineLimit(1)
@@ -85,8 +95,6 @@ public struct NextFlightRingView: View {
             .activityAnimation(ActivityMotion.plane, reduced: nil, value: fraction)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(display.spokenSummary)
     }
 }
 

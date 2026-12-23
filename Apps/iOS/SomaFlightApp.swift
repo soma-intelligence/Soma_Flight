@@ -67,7 +67,10 @@ struct SomaFlightApp: App {
             .onOpenURL { url in
                 // A widget's `somaflight://flight/<id>` opens that flight the way a tapped notification does:
                 // it waits in the inbox until the home is built and someone is signed in.
-                if let id = FlightLink.flightID(from: url) {
+                if FlightLink.isAvinor(url) {
+                    // The Avinor credit in a widget: a widget can only open its app, so the site opens from here.
+                    UIApplication.shared.open(AvinorNotice.url)
+                } else if let id = FlightLink.flightID(from: url) {
                     appDelegate.inbox.receiveTap(PushPayload(flightId: id))
                 } else if let query = FlightLink.searchQuery(from: url) {
                     // Siri or Shortcuts: "Find UA 1527 in Soma Flight" opens Search with it.

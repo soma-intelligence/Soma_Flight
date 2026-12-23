@@ -110,7 +110,7 @@ public struct AcknowledgementsView: View {
         Entry(name: "Airline logos (Wikimedia Commons)",
               detail: "Wordmarks and symbols, credited one by one below. Logos are the airlines' trademarks.", license: logoLicenses),
         Entry(name: "Avinor", detail: "Times, gates and belts at Norwegian airports", license: "Avinor terms",
-              links: [AvinorCredit.url]),
+              links: [AvinorNotice.url]),
         Entry(name: "adsb.lol",
               detail: "Live aircraft positions. Contains information from adsb.lol, which is made available under the Open Database License (ODbL).",
               license: "ODbL 1.0",

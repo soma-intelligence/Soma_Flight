@@ -46,6 +46,7 @@ struct WatchFlightScreen: View {
                     }
                     .tint(ActivityPalette.pill)
                 }
+                if d.display.creditsAvinor { WatchAvinorCredit() }
             }
         }
         .navigationTitle(d.ident)

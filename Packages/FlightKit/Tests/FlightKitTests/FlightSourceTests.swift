@@ -30,8 +30,47 @@ struct FlightSourceTests {
 
     /// The words and the link Avinor's terms ask for.
     @Test func avinorCreditIsWordForWord() {
-        #expect(AvinorCredit.text == "Flight data from Avinor")
-        #expect(AvinorCredit.url.host() == "www.avinor.no")
+        #expect(AvinorNotice.text == "Flight data from Avinor")
+        #expect(AvinorNotice.url.host() == "www.avinor.no")
+    }
+
+    /// The widgets and the watch learn it from the snapshot, which an older app wrote without the field.
+    @Test func theSnapshotCarriesTheCredit() throws {
+        let oslo = flight("free:SAS1461:ENGM:2026-12-23", "ENGM", "EKCH"), other = flight("free:UAL990:KSFO:2026-12-23")
+        let now = Date(timeIntervalSince1970: 1_792_770_120)
+        let credited = WidgetFlight.from(oslo, lookup: { _ in nil }, now: now)
+        #expect(credited.avinor == true)
+        #expect(FlightWidgetDisplay(credited, at: now).spokenSummaryWithCredit.hasSuffix("Flight data from Avinor"))
+        let plain = WidgetFlight.from(other, lookup: { _ in nil }, now: now)
+        #expect(plain.avinor == nil)
+        #expect(!FlightWidgetDisplay(plain, at: now).creditsAvinor)
+
+        let snapshot = WidgetSnapshot(generatedAt: now, flights: [credited, plain])
+        #expect(WidgetSnapshot.decode(try snapshot.encoded())?.flights.map(\.avinor) == [true, nil])
+        #expect(WatchSnapshot.decode(try WatchSnapshot(flights: snapshot).encoded())?.flights.flights.map(\.avinor) == [true, nil])
+        // Gaining the credit redraws the widgets.
+        var before = snapshot
+        before.flights[0].avinor = nil
+        #expect(!before.sameContent(as: snapshot))
+        // No key at all, as an older app wrote it.
+        #expect(!String(decoding: try before.encoded(), as: UTF8.self).contains("avinor"))
+        #expect(WidgetSnapshot.decode(try before.encoded())?.flights.count == 2)
+    }
+
+    @Test func onlyRowsWithLiveDataCreditAvinor() {
+        let oslo = flight("free:SAS1461:ENGM:2026-12-23", "ENGM", "EKCH")
+        #expect(SearchView.creditsAvinor(.live(oslo)))
+        #expect(!SearchView.creditsAvinor(.live(flight("free:UAL990:KSFO:2026-12-23"))))
+        #expect(MyFlightsView.creditsAvinor(.init(id: "a", departure: .now, kind: .followed(oslo))))
+        #expect(!MyFlightsView.creditsAvinor(.init(id: "b", departure: .now, kind: .followed(flight("free:UAL990:KSFO:2026-12-23")))))
+    }
+
+    @Test func theWidgetLinkIsItsOwn() {
+        #expect(FlightLink.isAvinor(FlightLink.avinorURL))
+        #expect(FlightLink.flightID(from: FlightLink.avinorURL) == nil)
+        #expect(FlightLink.searchQuery(from: FlightLink.avinorURL) == nil)
+        #expect(!FlightLink.isPassport(FlightLink.avinorURL))
+        #expect(!FlightLink.isAvinor(FlightLink.passportURL))
     }
 
     @Test func acknowledgementsLinkTheFreeSources() throws {

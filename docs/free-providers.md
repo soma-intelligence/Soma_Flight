@@ -42,11 +42,20 @@ hour. Positions ask adsb.lol, then adsb.fi.
 What this supports: 400 AeroDataBox units pay for 200 calls a month. The poller's share is 9 units a day,
 so 4 polls, or one followed flight a day outside Norway. Aviationstack adds 2 polls a day.
 
-Credits: Avinor wants the words "Flight data from Avinor", linked to www.avinor.no, next to its data. The
-app shows them at the foot of a flight and over an airport board, the web at the foot of a flight, when the
-provider id starts with `avinor:`, or with `free:` on a flight that touches Norway. The app credits adsb.lol
-(ODbL) and adsb.fi under Settings, Acknowledgements; the web credits them under a `free:` flight that has a
-position. Lists, widgets, the Watch, Live Activities and shared pages show no credit.
+Credits: Avinor wants the words "Flight data from Avinor", linked to www.avinor.no, next to its data. They
+show when the provider id starts with `avinor:`, or with `free:` on a flight that touches Norway
+(`FlightSource.creditsAvinor`; the widgets and the Watch read `avinor` from their snapshot):
+
+- iPhone, iPad and Mac: at the foot of a flight, over an airport board, over search results, and under My
+  Flights, the friends list and a friend's flights;
+- widgets: small, medium, large and the rectangular one on the Lock Screen and the watch face. Medium and
+  large carry the link (it opens the app, which opens the site); the other two open the flight;
+- Watch: under the list and at the foot of a flight, as words only (watchOS opens no web page from an app);
+- web: at the foot of a flight.
+
+The circular, corner and inline widgets, the Control Center control, Live Activities and shared pages show
+none. The app credits adsb.lol (ODbL) and adsb.fi under Settings, Acknowledgements; the web credits them
+under a `free:` flight that has a position.
 
 The hosted project refuses `free` and `adsbfi` and logs it, unless `FREE_SOURCES_NONCOMMERCIAL=true`. Do
 not set that once the app is on the App Store: move to a paid plan instead.

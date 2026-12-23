@@ -123,6 +123,7 @@ public struct FriendPageView: View {
                     }
                     .buttonStyle(.plain)
                 }
+                if list.contains(where: { FlightSource.creditsAvinor($0.flight) }) { AvinorCredit() }
             }
         }
     }

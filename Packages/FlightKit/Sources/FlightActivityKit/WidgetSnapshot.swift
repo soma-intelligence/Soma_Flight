@@ -124,12 +124,16 @@ public struct WidgetFlight: Codable, Hashable, Sendable, Identifiable {
     /// How far the flight had flown when the snapshot was written, 0...1. The widgets use
     /// `progress(at:)`, which moves with the clock.
     public var progress: Double
+    /// True when Avinor feeds the flight, so the widgets and the watch credit it; nil otherwise, and in a
+    /// snapshot written before the field existed.
+    public var avinor: Bool?
 
     public init(id: UUID, ident: String, airlineIcao: String? = nil, origin: WidgetAirport, destination: WidgetAirport,
                 scheduledOut: Date? = nil, scheduledIn: Date? = nil, bestOut: Date? = nil, bestIn: Date? = nil,
                 status: FlightStatus, gateOrigin: String? = nil, gateDestination: String? = nil,
                 terminalOrigin: String? = nil, terminalDestination: String? = nil,
-                departureDelayMinutes: Int? = nil, arrivalDelayMinutes: Int? = nil, progress: Double = 0) {
+                departureDelayMinutes: Int? = nil, arrivalDelayMinutes: Int? = nil, progress: Double = 0,
+                avinor: Bool? = nil) {
         self.id = id; self.ident = ident; self.airlineIcao = airlineIcao
         self.origin = origin; self.destination = destination
         self.scheduledOut = scheduledOut; self.scheduledIn = scheduledIn
@@ -138,6 +142,7 @@ public struct WidgetFlight: Codable, Hashable, Sendable, Identifiable {
         self.terminalOrigin = terminalOrigin; self.terminalDestination = terminalDestination
         self.departureDelayMinutes = departureDelayMinutes; self.arrivalDelayMinutes = arrivalDelayMinutes
         self.progress = progress.isFinite ? min(1, max(0, progress)) : 0
+        self.avinor = avinor
     }
 
     public var isAirborne: Bool { status == .enRoute }
@@ -217,6 +222,13 @@ public enum FlightLink {
               let c = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
         let q = c.queryItems?.first { $0.name == "q" }?.value ?? ""
         return String(q.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+    }
+
+    /// The link of the Avinor credit in a widget. The app answers it by opening `AvinorNotice.url`.
+    public static let avinorURL = URL(string: "\(scheme)://avinor")!
+
+    public static func isAvinor(_ url: URL) -> Bool {
+        url.scheme?.lowercased() == scheme && url.host()?.lowercased() == "avinor"
     }
 
     /// The link Siri and Shortcuts open for the year's passport.

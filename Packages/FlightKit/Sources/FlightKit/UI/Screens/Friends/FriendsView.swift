@@ -160,6 +160,9 @@ public struct FriendsView: View {
                     }
                     Spacer().frame(height: 0).scaledPadding(.bottom, 18)
                 }
+                if store.friends.contains(where: { store.upcomingFlight(of: $0.id).map(FlightSource.creditsAvinor) ?? false }) {
+                    AvinorCredit()
+                }
             }
         }
         .scaledPadding(.horizontal, Theme.gutter)
