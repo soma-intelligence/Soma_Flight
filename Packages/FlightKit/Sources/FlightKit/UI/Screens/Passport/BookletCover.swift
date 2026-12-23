@@ -1,9 +1,11 @@
 import SwiftUI
 
-/// The cover: night blue cloth with a map pressed into it, and the title, a globe and the year in gold foil.
+/// The cover: night blue cloth with a map pressed into it, and the title, a globe and the year (or the years
+/// it spans) in gold foil.
 /// The globe is ours: a grid, a rising route, and our own jet seen from above.
 struct BookletCover: View {
-    var year: Int
+    /// "2026", "2019 - 2026".
+    var mark: String
 
     static let cloth = Color(red: 0x15 / 255, green: 0x1A / 255, blue: 0x3C / 255)
     static let gold = Color(red: 0xC9 / 255, green: 0xA0 / 255, blue: 0x5C / 255)
@@ -39,23 +41,23 @@ struct BookletCover: View {
         .frame(width: Booklet.leaf.width, height: Booklet.leaf.height)
         .clipShape(Self.shape)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: YearInReviewFacts.title(year)))
+        .accessibilityLabel(Text(verbatim: "\(YearInReviewFacts.brand) Passport \(mark)"))
     }
 
     /// Boards do not swell like paper: square at the spine, round at the edge.
     static let shape = UnevenRoundedRectangle(topLeadingRadius: 3, bottomLeadingRadius: 3, bottomTrailingRadius: 27,
                                               topTrailingRadius: 27, style: .continuous)
 
-    private var foil: some View { CoverFoil(year: year) }
+    private var foil: some View { CoverFoil(mark: mark) }
 }
 
 /// The light passing over the foil, `at` 0 to 1: drawn over the cover, so only the foil is drawn again.
 struct CoverSheen: View {
-    var year: Int
+    var mark: String
     var at: Double
 
     var body: some View {
-        CoverFoil(year: year).foregroundStyle(BookletCover.light)
+        CoverFoil(mark: mark).foregroundStyle(BookletCover.light)
             .mask {
                 LinearGradient(stops: [.init(color: .clear, location: 0.34), .init(color: .black, location: 0.5),
                                        .init(color: .clear, location: 0.66)], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -68,7 +70,7 @@ struct CoverSheen: View {
 
 /// Everything in gold on the cover.
 private struct CoverFoil: View {
-    var year: Int
+    var mark: String
 
     var body: some View {
         VStack(spacing: 0) {
@@ -76,7 +78,7 @@ private struct CoverFoil: View {
             Text(verbatim: "PASSPORT").font(.system(size: 51, weight: .bold, design: .serif)).tracking(1.5).padding(.top, 1)
             FoilGlobe().frame(width: 236, height: 236).padding(.top, 46)
             Spacer(minLength: 0)
-            Text(verbatim: String(year)).font(.system(size: 21, weight: .semibold)).tracking(1.5)
+            Text(verbatim: mark).font(.system(size: 21, weight: .semibold)).tracking(1.5)
             ChipMark(color: BookletCover.gold, width: 30).padding(.top, 8).padding(.bottom, 32)
         }
         .frame(width: Booklet.leaf.width, height: Booklet.leaf.height)
@@ -95,7 +97,7 @@ private struct FoilGlobe: View {
             Climb().stroke(style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 .mask { RadialGradient(colors: [.clear, .clear, .black], center: .center, startRadius: 0, endRadius: 62) }
             JetFromAbove().rotationEffect(.degrees(48)).frame(width: 92, height: 92)
-            Image(systemName: "sparkle").font(.system(size: 17)).position(x: 218, y: 32)
+            Image(systemName: "star.fill").font(.system(size: 13)).position(x: 218, y: 32)
         }
     }
 
@@ -152,7 +154,7 @@ struct PassportStack: View {
         ZStack {
             BoardingStub().rotationEffect(.degrees(-15)).offset(x: -150, y: 26)
             BoardingStub().rotationEffect(.degrees(-8)).offset(x: -96, y: 14)
-            BookletCover(year: year).shadow(color: .black.opacity(0.35), radius: 16, x: -4, y: 6).rotationEffect(.degrees(4))
+            BookletCover(mark: String(year)).shadow(color: .black.opacity(0.35), radius: 16, x: -4, y: 6).rotationEffect(.degrees(4))
         }
         .frame(width: Booklet.leaf.width * 1.5, height: Booklet.leaf.height)
         .scaleEffect(k)

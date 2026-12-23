@@ -11,6 +11,14 @@ public struct JournalCover: Sendable, Identifiable, Equatable {
     public var id: PastFlight.ID { flight.id }
 }
 
+/// One journal photo at full size, for the year's passport.
+public struct JournalPrint: Sendable, Equatable {
+    public var flight: PastFlight
+    public var photo: JournalPhoto.ID
+    /// The stored copy's JPEG bytes.
+    public var image: Data
+}
+
 /// What the Passport brings back on its own (owner, 2026-12-22: after the trip, the Passport is there to
 /// remember).
 enum PassportMemories {

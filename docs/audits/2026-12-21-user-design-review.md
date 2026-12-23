@@ -40,7 +40,7 @@ The app has two moments: the trip, then the Passport to remember it. Repeats are
 ## Added for the second moment
 
 - **This week, years ago**: a past flight whose anniversary is within three days comes back on the Passport, under the passport card. "1 year ago this week, Paris to San Francisco", with its first journal photo. Not shown when there is none.
-- **Trip photos**: the travel journal's photos were only inside each flight. The Passport now shows one per flight, with the city. A tap opens the flight. Photos still never leave the device.
+- **Trip photos**: the travel journal's photos were only inside each flight. The Passport now shows one per flight, with the city. A tap opens the flight. Photos stay on the device; one goes out only on a passport page, film or PDF the traveller shares.
 
 ## The Passport like the reference video (22 December 2026)
 
@@ -51,7 +51,17 @@ A first version, a shelf of black booklets, was refused by the owner: "do it lik
 - **Torch**: hidden ink shows where it points, different on every page.
 - **Share**: the spread or any page, as a story, a card or a sticker, on four backdrops. Message, Copy, Save, More. Save asks to add to Photos the first time, never to read them. No Instagram button: it needs a Meta app ID.
 - **My Flights** offers the passport in December and January. A cross puts it away. A canceled flight, a changed gate or a flight in the air comes before it.
-- The delays and the most flown aircraft are not in the booklet, as in the video: their own reports have them, year by year.
+
+### Made complete (22 December 2026)
+
+The owner asked for whatever was still missing. The order of the video stays; the new pages sit between its own.
+
+- **Five more pages**, each only when the flights can fill it: the days in the air as a diary of dots, a stamp per country (new ones counted apart), the aircraft types as profiles with the plane that came back, every arrival as a bar over or under its time, and the journal photos.
+- **Any year, or all of them**: the title is a menu. Another year closes the booklet, then changes its cover. All-Time has its own cover and pages.
+- **Share from any page**: Share in the bar opens on the page on show.
+- **Film**: the booklet opens and turns by itself, 1080 x 1920, about 25 seconds, made on the device. **PDF**: the whole booklet, one page after another.
+- **"Open my passport in Soma Flight"** for Siri, Spotlight and Shortcuts (`somaflight://passport`): the year in season, or the latest one.
+- A year that is not over says "That's your 2026 so far", not "That was your 2026".
 
 ## Found by the tests
 

@@ -74,6 +74,7 @@ struct RootSidebarView: View {
                 #endif
             }
             .onChange(of: home.pushSerial) { Task { await home.processInbox() } }
+            .onChange(of: [home.passportRequested, home.passport.hasLoaded, home.passport.years.isEmpty], initial: true) { home.openRequestedPassport() }
             // A Passport card's page (full Passport, Aircraft Stats, delays) opens as a sheet over the window,
             // 720 x 820 at full metrics; a shorter window shrinks it to fit.
             .sheet(item: Binding(get: { home.fullPage }, set: { home.fullPage = $0 })) { page in

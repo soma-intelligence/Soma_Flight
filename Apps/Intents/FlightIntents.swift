@@ -124,3 +124,13 @@ struct SearchFlightsIntent: AppIntent {
         .result(opensIntent: OpenURLIntent(FlightLink.searchURL(query: query ?? "")))
     }
 }
+
+/// Opens the year's passport: "Open my passport in Soma Flight".
+struct OpenPassportIntent: AppIntent {
+    static let title: LocalizedStringResource = "Open Passport"
+    static let description = IntentDescription("Opens the passport of your year of flights in Soma Flight.")
+
+    func perform() async throws -> some IntentResult & OpensIntent {
+        .result(opensIntent: OpenURLIntent(FlightLink.passportURL))
+    }
+}

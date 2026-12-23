@@ -147,6 +147,7 @@ struct BookletPage: View {
     var unit: DistanceUnit
     var lookup: (String) -> Airport?
     @Environment(\.reference) private var reference
+    @Environment(\.bookletPhotos) private var photos
 
     static let width = Booklet.leaf.width - Booklet.margin - 25
 
@@ -165,25 +166,61 @@ struct BookletPage: View {
         .frame(width: Booklet.leaf.width, height: Booklet.leaf.height)
         .clipShape(LeafShape())
         .accessibilityElement(children: .combine)
+        .accessibilityValue(Text(verbatim: spoken))
     }
 
     private var print: SecurityPrint.Figure {
         switch page {
-        case .world: .rings
-        case .longest: .waves
-        case .airports: .lattice
-        case .airlines: .grid
-        case .home: .contours
+        case .world, .delays: .rings
+        case .longest, .stamps: .waves
+        case .airports, .moments: .lattice
+        case .airlines, .aircraft: .grid
+        case .home, .time: .contours
         }
     }
 
     @ViewBuilder private var content: some View {
         switch page {
         case .world: world
+        case .time: time
         case .longest: longest
+        case .stamps: stamps
         case .airports: airports
         case .airlines: airlines
+        case .aircraft: aircraft
+        case .delays: delays
         case .home: home
+        case .moments: moments
+        }
+    }
+
+    /// The words over a page's figure; they also name its picture in Share.
+    static func heading(_ page: YearInReview.Page) -> String {
+        switch page {
+        case .world: UIText.localized("Around the world")
+        case .time: UIText.localized("In the air")
+        case .longest: UIText.localized("Your longest flight was")
+        case .stamps: UIText.localized("Your stamps")
+        case .airports: UIText.localized("You visited")
+        case .airlines: UIText.localized("You flew with")
+        case .aircraft: UIText.localized("You flew on")
+        case .delays: UIText.localized("Lost to delays")
+        case .home: UIText.localized("Your main airport")
+        case .moments: UIText.localized("You were there")
+        }
+    }
+
+    /// What a drawing says beyond the printed words, for VoiceOver.
+    private var spoken: String {
+        switch page {
+        case .stamps:
+            review.stamps.map { "\(AirportFacts.countryName($0.country)), \(YearInReviewFacts.stampDate($0.day))" }.joined(separator: ". ")
+        case .airlines:
+            review.airlines.map { "\(reference.airline($0.code)?.name ?? $0.code), \(YearInReviewFacts.times($0.flights))" }.joined(separator: ". ")
+        case .aircraft:
+            review.types.map { "\(reference.type($0.icao)?.name ?? $0.icao), \(YearInReviewFacts.times($0.flights))" }.joined(separator: ". ")
+        case .moments: photos.map { lookup($0.icao)?.city ?? $0.icao }.joined(separator: ", ")
+        case .world, .time, .longest, .airports, .delays, .home: ""
         }
     }
 
@@ -192,7 +229,7 @@ struct BookletPage: View {
     private var world: some View {
         let far = TravelFacts.distanceParts(review.distanceKm, unit)
         return VStack(alignment: .leading, spacing: 0) {
-            label("Around the world").padding(.top, 24)
+            heading.padding(.top, 24)
             BookletFigure(parts: [far], size: 52)
             change(YearInReviewFacts.distanceChange(review, unit))
             LapsGlobe(laps: review.earthLaps, centre: centre)
@@ -208,13 +245,31 @@ struct BookletPage: View {
         return CLLocationCoordinate2D(latitude: min(32, max(-20, (here?.lat ?? 20) * 0.6)), longitude: (here?.lon ?? 0) + 18)
     }
 
+    // MARK: Days
+
+    private var time: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            heading.padding(.top, 24)
+            BookletFigure(parts: Self.daysHours(review.flightMinutes), size: 52)
+            change(YearInReviewFacts.daysFlown(review.diary.days))
+            DiaryDots(diary: review.diary).frame(width: Self.width, height: DiaryDots.height(review.diary, room: 300)).padding(.top, 20)
+            if let line = YearInReviewFacts.busiestLine(review.diary, year: review.year) { typed(line).padding(.top, 16) }
+        }
+    }
+
+    /// "3d 14h" from a day up, "18h 20m" below.
+    static func daysHours(_ minutes: Int) -> [(number: String, unit: String)] {
+        guard minutes >= 1_440 else { return PassportFacts.hoursMinutes(UInt64(max(0, minutes))) }
+        return [("\(minutes / 1_440)", "d"), ("\(minutes % 1_440 / 60)", "h")]
+    }
+
     // MARK: Longest against shortest
 
     @ViewBuilder private var longest: some View {
         if let long = review.longest, let short = review.shortest, let stretch = review.stretch {
             VStack(alignment: .leading, spacing: 0) {
                 StretchSnake(ratio: stretch).frame(width: Self.width, height: 292).padding(.top, 16)
-                label("Your longest flight was")
+                heading
                 HStack(alignment: .firstTextBaseline, spacing: 7) {
                     Text(verbatim: Self.ratio(stretch)).font(Booklet.type(50, .bold))
                     Text("x your shortest").font(Booklet.type(33, .regular))
@@ -255,6 +310,17 @@ struct BookletPage: View {
             .overlay(alignment: .leading) { Rectangle().fill(Booklet.hairline).frame(width: 1) }
     }
 
+    // MARK: Countries
+
+    private var stamps: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            StampSheet(stamps: review.stamps, lookup: lookup).frame(width: Self.width, height: 338).padding(.top, 22)
+            heading.padding(.top, 18)
+            count(review.stamps.count, YearInReviewFacts.countries(review.stamps.count))
+            change(YearInReviewFacts.newCountries(review.newCountries))
+        }
+    }
+
     // MARK: Airports
 
     private var airports: some View {
@@ -263,7 +329,7 @@ struct BookletPage: View {
                 .frame(width: Booklet.leaf.width - 14, height: 206)
                 .padding(.leading, -20)
                 .padding(.top, 32)
-            label("You visited").padding(.top, 22)
+            heading.padding(.top, 22)
             count(review.airports.count, YearInReviewFacts.airports(review.airports.count))
             change(YearInReviewFacts.countChange(review.airports.count, review.previous?.airports))
             HStack(spacing: 13) {
@@ -287,10 +353,44 @@ struct BookletPage: View {
     private var airlines: some View {
         VStack(alignment: .leading, spacing: 0) {
             AirlineBlocks(airlines: review.airlines).frame(width: Self.width, height: 252).padding(.top, 35)
-            label("You flew with").padding(.top, 24)
+            heading.padding(.top, 24)
             count(review.airlines.count, YearInReviewFacts.airlines(review.airlines.count))
             change(YearInReviewFacts.countChange(review.airlines.count, review.previous?.airlines))
             typed(YearInReviewFacts.airlinesLine(review.airlines.count)).padding(.top, 16)
+        }
+    }
+
+    // MARK: Aircraft
+
+    private var aircraft: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            FleetProfiles(types: review.types).frame(width: Self.width, height: 304).padding(.top, 26)
+            heading.padding(.top, 24)
+            count(review.types.count, YearInReviewFacts.types(review.types.count))
+            if let tail = review.tail { typed(YearInReviewFacts.tailLine(tail)).padding(.top, 10) }
+        }
+    }
+
+    // MARK: Delays
+
+    @ViewBuilder private var delays: some View {
+        if let p = review.punctuality {
+            VStack(alignment: .leading, spacing: 0) {
+                ArrivalBars(arrivals: p.arrivals).frame(width: Self.width, height: 282).padding(.top, 26)
+                heading.padding(.top, 20)
+                BookletFigure(parts: PassportFacts.hoursMinutes(UInt64(max(0, p.lostMinutes))), size: 50)
+                change(YearInReviewFacts.onTime(p))
+                typed(YearInReviewFacts.worstLine(p) { lookup($0)?.city ?? $0 }).padding(.top, 13)
+            }
+        }
+    }
+
+    // MARK: Photos
+
+    private var moments: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            heading.padding(.top, 24)
+            PhotoPrints(photos: photos, lookup: lookup).frame(width: Self.width, height: 424).padding(.top, 8)
         }
     }
 
@@ -300,7 +400,7 @@ struct BookletPage: View {
         if let home = review.home {
             VStack(alignment: .leading, spacing: 0) {
                 HomeCompass(home: home, unit: unit, lookup: lookup).frame(width: Self.width, height: 318).padding(.top, 14)
-                label("Your main airport").padding(.top, 6)
+                heading.padding(.top, 6)
                 Text(verbatim: PassportLists.code(home.icao, lookup: lookup)).font(Booklet.type(50, .bold))
                 change(YearInReviewFacts.homeLine(home.flights))
                 HStack(spacing: 12) {
@@ -323,8 +423,8 @@ struct BookletPage: View {
 
     // MARK: Type
 
-    private func label(_ s: String) -> some View {
-        Text(verbatim: UIText.localized(s).uppercased()).font(Booklet.type(15)).foregroundStyle(Booklet.lavender)
+    private var heading: some View {
+        Text(verbatim: Self.heading(page).uppercased()).font(Booklet.type(15)).foregroundStyle(Booklet.lavender)
             .lineLimit(1).minimumScaleFactor(0.7)
     }
 
@@ -478,7 +578,8 @@ struct AirlineBlocks: View {
             ForEach(Array(Self.panes(airlines, in: CGRect(origin: .zero, size: geo.size)).enumerated()), id: \.offset) { i, pane in
                 let small = min(pane.rect.width, pane.rect.height) < 74
                 ZStack(alignment: .topLeading) {
-                    LinearGradient(colors: [.white.opacity(0.13), .white.opacity(0.04)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    // Plain, not a fade: Quartz writes a fade to clear as white in the PDF.
+                    Color.white.opacity(0.085)
                     if let code = pane.code { AirlineMark(airline: code, size: small ? 20 : 26, decorative: true).padding(small ? 6 : 9) }
                     Text(verbatim: (pane.code == nil ? "+" : "") + PassportFacts.count(pane.flights))
                         .font(Booklet.type(small ? 20 : max(28, min(54, pane.rect.width * 0.26)), .bold))

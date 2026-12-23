@@ -77,7 +77,7 @@ Screenshots show demo data.
 
 ### Keep a log
 
-- **Passport.** Flights you take land in your Passport an hour after the gate: a map of every route, distance flown, hours in the air, airports, airlines, aircraft and delays. Year in Review and a route poster. See [Flight passport and stats](docs/guides/flight-passport-stats.md).
+- **Passport.** Flights you take land in your Passport an hour after the gate: a map of every route, distance flown, hours in the air, airports, airlines, aircraft and delays. The year's passport is a booklet you turn page by page, shared as images, a film or a PDF. Year in Review and a route poster. See [Flight passport and stats](docs/guides/flight-passport-stats.md).
 - **Import.** From another tracker's CSV export (Flighty's "Export Flights"), any CSV with a date, a from and a to column, your calendar, or a confirmation email you share with the app. Everything is read on the device. A boarding pass (a Wallet `.pkpass` file or a picture of its barcode) finds and follows its flight and stays on the device for the gate. See [How to import past flights](docs/guides/import-past-flights.md).
 - **Export.** Your whole history as JSON or CSV, built on the device. See [How to export your flight history](docs/guides/export-flight-history.md).
 - **CO2 per flight.** An estimate of each flight's CO2e for one passenger from the UK government (DESNZ) 2025 factors, with radiative forcing, computed on the phone. See [CO2 per flight](docs/guides/co2-per-flight.md).

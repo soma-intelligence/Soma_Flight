@@ -171,6 +171,26 @@ public final class PassportStore {
         return covers
     }
 
+    /// Journal photos for the passport of `year` (nil: the whole history), in the order of the flights: one per
+    /// flight, the latest flights first in line, then more of the same flights while there is room.
+    public func prints(year: Int?, limit: Int) async -> [JournalPrint] {
+        guard let journal else { return [] }
+        let held = await journal.flights()
+        guard !held.isEmpty else { return [] }
+        let with = rows.filter { held.contains($0.id) && (year == nil || $0.localYear == year) }.sorted { $0.date > $1.date }.prefix(limit)
+        var photos: [(flight: PastFlight, ids: [JournalPhoto.ID])] = []
+        for flight in with { photos.append((flight, await journal.photos(for: flight.id).map(\.id))) }
+        var picked: [(flight: PastFlight, id: JournalPhoto.ID)] = []
+        for turn in 0..<limit {
+            for (flight, ids) in photos where ids.indices.contains(turn) && picked.count < limit { picked.append((flight, ids[turn])) }
+        }
+        var prints: [JournalPrint] = []
+        for (flight, id) in picked.sorted(by: { $0.flight.date < $1.flight.date }) {
+            if let data = await journal.image(id, of: flight.id) { prints.append(JournalPrint(flight: flight, photo: id, image: data)) }
+        }
+        return prints
+    }
+
     /// The flight's first journal photo; nil when it has none.
     public func cover(of flight: PastFlight) async -> JournalCover? {
         guard let journal else { return nil }

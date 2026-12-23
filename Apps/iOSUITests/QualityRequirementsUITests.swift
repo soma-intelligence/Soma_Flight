@@ -384,6 +384,25 @@ final class QualityRequirementsUITests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: "yearPassport.page.\(n)").firstMatch
     }
 
+    private var passportTitle: XCUIElement {
+        app.descendants(matching: .any).matching(identifier: "yearPassport.title").firstMatch
+    }
+
+    /// Turns one page and lets it land: the next one lies under it, in the tree already.
+    private func turnPage() {
+        swipe(-260)
+        RunLoop.current.run(until: .now.addingTimeInterval(1.2))
+    }
+
+    /// A line of the title's menu; the Passport tab under the booklet has buttons with the same words.
+    private func pickYear(_ label: String) {
+        tap(passportTitle)
+        let lines = app.buttons.matching(NSPredicate(format: "label == %@", label))
+        XCTAssertTrue(waitUntil(8) { lines.allElementsBoundByIndex.contains(where: \.isHittable) }, "The title does not offer \(label)")
+        capture("Year passport, years for \(label)")
+        lines.allElementsBoundByIndex.last(where: \.isHittable)?.tap()
+    }
+
     private func swipe(_ dx: CGFloat) {
         let from = app.coordinate(withNormalizedOffset: CGVector(dx: dx < 0 ? 0.85 : 0.15, dy: 0.5))
         from.press(forDuration: 0.03, thenDragTo: from.withOffset(CGVector(dx: dx, dy: 0)), withVelocity: .fast, thenHoldForDuration: 0)
@@ -397,7 +416,8 @@ final class QualityRequirementsUITests: XCTestCase {
         XCTAssertTrue(waitUntil(60) { onScreen(banner) })
         capture("Passport tab")
         tap(banner)
-        XCTAssertTrue(app.staticTexts["Your 2026 Passport"].firstMatch.waitForExistence(timeout: 15))
+        XCTAssertTrue(passportTitle.waitForExistence(timeout: 15))
+        XCTAssertEqual(passportTitle.label, "Your 2026 Passport")
         XCTAssertTrue(leaf(0).waitForExistence(timeout: 10))
         capture("Year passport, cover")
         swipe(-260)
@@ -408,7 +428,7 @@ final class QualityRequirementsUITests: XCTestCase {
         swipe(260)
         XCTAssertTrue(waitUntil(6) { !leaf(3).exists || leaf(1).label.contains("FLIGHT DISTANCE") }, "It did not turn back")
         let share = app.buttons["yearPassport.share"].firstMatch
-        for _ in 0..<9 where !share.exists { swipe(-260); RunLoop.current.run(until: .now.addingTimeInterval(1)) }
+        for _ in 0..<16 where !share.exists { swipe(-260); RunLoop.current.run(until: .now.addingTimeInterval(1)) }
         XCTAssertTrue(share.waitForExistence(timeout: 5), "The closing spread never came")
         capture("Year passport, end")
         tap(share)
@@ -422,6 +442,45 @@ final class QualityRequirementsUITests: XCTestCase {
         XCTAssertTrue(share.waitForExistence(timeout: 10))
         app.buttons["Close"].firstMatch.tap()
         XCTAssertTrue(waitUntil(10) { onScreen(banner) })
+    }
+
+    /// The title holds every year and the whole history; choosing one closes the booklet on its new cover.
+    func testTheTitleChangesTheYearOfThePassport() {
+        launch("normal", "-tab", "passport", "-fullPage", "yearPassport-2026")
+        // The pages come once the year is worked out.
+        XCTAssertTrue(leaf(1).waitForExistence(timeout: 60))
+        turnPage()
+        pickYear("All-Time")
+        XCTAssertTrue(waitUntil(10) { passportTitle.label == "Your Passport" }, "The whole history did not open")
+        RunLoop.current.run(until: .now.addingTimeInterval(2))
+        capture("Year passport, all time")
+        turnPage()
+        capture("Year passport, all time open")
+        pickYear("2024")
+        XCTAssertTrue(waitUntil(10) { passportTitle.label == "Your 2024 Passport" })
+    }
+
+    /// Share in the bar opens on the page on show, and the film has one shape: the formats rest.
+    func testAPageAndTheFilmAreShared() {
+        launch("normal", "-tab", "passport", "-fullPage", "yearPassport-2026")
+        XCTAssertTrue(leaf(1).waitForExistence(timeout: 60))
+        turnPage()
+        turnPage()
+        app.buttons["Share"].firstMatch.tap()
+        let world = app.descendants(matching: .any).matching(identifier: "yearPassport.share.world").firstMatch
+        XCTAssertTrue(waitUntil(10) { onScreen(world) }, "Share did not open on the page on show")
+        XCTAssertEqual(world.label, "Around the world")
+        capture("Share one page")
+        XCTAssertTrue(app.buttons["PDF"].firstMatch.exists)
+        let sticker = app.buttons["Sticker"].firstMatch
+        XCTAssertTrue(sticker.isEnabled)
+        // The film is just before the first page.
+        swipe(200)
+        XCTAssertTrue(waitUntil(6) { !sticker.isEnabled }, "The film never came")
+        RunLoop.current.run(until: .now.addingTimeInterval(4))
+        capture("Share the film")
+        app.buttons["Copy"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Copied"].firstMatch.waitForExistence(timeout: 120), "The film was not made")
     }
 
     /// A chosen year offers its own passport, and the torch lights and goes out.

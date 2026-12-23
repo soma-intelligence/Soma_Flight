@@ -29,6 +29,14 @@ Years follow the local departure date at the origin airport.
 
 Every route is drawn as its great circle on a flat world map (equirectangular, 83°N to 57°S), split at the antimeridian. The land outline is bundled (`world_land.json`, see [Data sources](../data-sources.md#world-land-outline-passport-map)).
 
+## The year's passport
+
+The banner on the Passport tab opens a booklet for the year on show. Swipe or tap to turn it. Its title changes the year or opens All-Time.
+
+- **Pages**: the spread with your figures, distance, days in the air, longest flight, a stamp per country, airports, airlines, aircraft types, delays, main airport and journal photos. A page with nothing to show is left out.
+- **Stamps** carry the local date of your first landing in that country, or of the departure when you only left from it.
+- **Share**: the spread, one page, a film (mp4) or the whole booklet as a PDF. All of it is made on the device and goes only where you send it.
+
 ## Year in Review and the route poster
 
 In Settings > Travel Tools:

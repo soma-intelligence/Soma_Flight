@@ -26,8 +26,8 @@ public enum FullPage: Identifiable, Hashable, Sendable {
     case delays
     /// Types, tails, seats and ages, from the most flown aircraft card.
     case aircraftStats
-    /// One year's passport, from its banner.
-    case yearPassport(Int)
+    /// One year's passport, from its banner; nil is the whole history's.
+    case yearPassport(Int?)
 
     /// The pages the Passport's three cards open.
     static let cards: [FullPage] = [.passport, .delays, .aircraftStats]
@@ -37,7 +37,7 @@ public enum FullPage: Identifiable, Hashable, Sendable {
         case .passport: "passport"
         case .delays: "delays"
         case .aircraftStats: "aircraftStats"
-        case .yearPassport(let year): "yearPassport-\(year)"
+        case .yearPassport(let year): "yearPassport-\(year.map { String($0) } ?? "all")"
         }
     }
 
@@ -45,7 +45,9 @@ public enum FullPage: Identifiable, Hashable, Sendable {
     init?(rawValue: String) {
         if let page = Self.cards.first(where: { $0.id == rawValue }) { self = page; return }
         let parts = rawValue.split(separator: "-", maxSplits: 1)
-        guard parts.count == 2, parts[0] == "yearPassport", let year = Int(parts[1]) else { return nil }
+        guard parts.count == 2, parts[0] == "yearPassport" else { return nil }
+        if parts[1] == "all" { self = .yearPassport(nil); return }
+        guard let year = Int(parts[1]) else { return nil }
         self = .yearPassport(year)
     }
 
@@ -55,7 +57,7 @@ public enum FullPage: Identifiable, Hashable, Sendable {
         case .passport: "Soma Flight Passport"
         case .delays: "Delay Report"
         case .aircraftStats: "Aircraft stats"
-        case .yearPassport(let year): String(year)
+        case .yearPassport(let year): YearInReviewFacts.title(year)
         }
     }
 }
@@ -148,6 +150,23 @@ public final class HomeModel {
     /// A search Siri, Shortcuts or a link asked for (`FlightLink.searchURL`): the iOS home opens Search
     /// with it and sets it back to nil.
     public var searchRequest: String?
+    /// Siri, Shortcuts or a link asked for the passport (`FlightLink.passportURL`); the home answers with
+    /// `openRequestedPassport` now and again as the history loads.
+    public var passportRequested = false
+
+    /// Shows the Passport tab, then the passport of the year in season (`YearPassportSeason`) or the latest one
+    /// as soon as the history is there. A history with no flight stays on the tab.
+    public func openRequestedPassport(now: Date = .now) {
+        guard passportRequested else { return }
+        tab = .passport
+        let years = passport.years
+        guard let latest = years.first else {
+            if passport.hasLoaded { passportRequested = false }
+            return
+        }
+        passportRequested = false
+        fullPage = .yearPassport(YearPassportSeason.year(at: now).flatMap { years.contains($0) ? $0 : nil } ?? latest)
+    }
 
     /// True while a sheet covers the tab pill (the iOS search sheet). A toast raised meanwhile waits and
     /// shows, with its full time, once this turns false. The Mac's inline search never sets it.

@@ -125,6 +125,11 @@ struct RootTabView: View {
         }
         .onChange(of: home.pushSerial) { Task { await home.processInbox() } }
         .onChange(of: home.searchRequest, initial: true) { _, query in openSearch(query) }
+        .onChange(of: [home.passportRequested, home.passport.hasLoaded, home.passport.years.isEmpty], initial: true) { _, now in
+            guard now[0] else { return }
+            showSearch = false; showSettings = false
+            home.openRequestedPassport()
+        }
         // A notification opens a flight under Search or Settings: they close so it shows.
         .onChange(of: shell.path) { _, path in
             if !path.isEmpty { showSearch = false; showSettings = false }

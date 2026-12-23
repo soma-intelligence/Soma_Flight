@@ -1,3 +1,4 @@
+import AVFoundation
 import CoreGraphics
 import Foundation
 import Testing
@@ -45,7 +46,8 @@ import Testing
         let r = try review(Self.year2025)
         #expect(r.longest?.distanceKm == 8_950 && r.shortest?.distanceKm == 540)
         #expect(abs(try #require(r.stretch) - 8_950.0 / 540) < 0.001)
-        #expect(r.pages == YearInReview.Page.allCases)
+        #expect(r.pages == YearInReview.Page.allCases.filter { $0 != .moments }, "the photos are the screen's to add")
+        #expect(r.pages(photos: true).last == .moments)
         // One flight, or flights all as long, have nothing to compare.
         let one = try review([Self.year2025[0]])
         #expect(one.stretch == nil && !one.pages.contains(.longest))
@@ -79,6 +81,92 @@ import Testing
         #expect(YearInReview.make(canceled, year: 2025, now: Self.in2026) == nil)
         #expect(YearInReview.years(canceled).isEmpty)
         #expect(YearInReview.years(Self.year2025 + Self.year2024) == [2025, 2024])
+    }
+
+    // MARK: Countries
+
+    /// The way in wins over the way out, in the order the countries were earned.
+    @Test func aStampPerCountry() throws {
+        let r = try review(Self.year2025)
+        #expect(r.stamps.map(\.country) == ["US", "FR"])
+        let us = r.stamps[0], fr = r.stamps[1]
+        #expect(us.isArrival && us.icao == "KSFO", "stamped on the way back, not on the way out")
+        // Eleven hours later, on Paris time.
+        #expect(fr.isArrival && fr.icao == "LFPG" && fr.day == DateComponents(year: 2025, month: 3, day: 10))
+        #expect(us.day == DateComponents(year: 2025, month: 3, day: 20))
+        #expect(r.newCountries == 0, "with no earlier year, nothing is said to be new")
+        // A country only left has the stamp of the way out.
+        let out = try review([Self.year2025[0]])
+        #expect(out.stamps.map(\.isArrival) == [false, true])
+    }
+
+    @Test func newCountriesAreThoseOfNoEarlierYear() throws {
+        let r = try review(Self.year2025 + Self.year2024)
+        #expect(r.stamps.map(\.isNew) == [false, true])
+        #expect(r.newCountries == 1 && YearInReviewFacts.newCountries(1) == "1 for the first time")
+        #expect(YearInReviewFacts.newCountries(0) == nil)
+        #expect(YearInReviewFacts.stampDate(DateComponents(year: 2026, month: 3, day: 4)) == "04 MAR 2026")
+    }
+
+    // MARK: Days
+
+    @Test func theDiaryLightsTheDaysFlown() throws {
+        let twice = Self.leg("KLAX", "KSFO", day: 40.2, airline: "UAL", ident: "UA2", km: 540)
+        let d = try review(Self.year2025 + [twice]).diary
+        #expect(d.rows.count == 12 && d.rows.map(\.flights.count) == [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
+        #expect(d.rows[2].flights[9] == 1 && d.rows[2].flights[19] == 1, "10 and 20 March")
+        #expect(d.rows[3].flights[18] == 2, "two flights on 19 April")
+        #expect(d.days == 3, "a day counts once")
+        #expect(d.busiest == nil, "March and April share the lead: neither is named")
+        #expect(try review(Self.year2025).diary.busiest == 3)
+        #expect(YearInReviewFacts.busiestLine(try review(Self.year2025).diary, year: 2025) == "March was your busiest month.")
+        #expect(YearInReview.make([Self.leg("KSFO", "KLAX", day: -400, km: 540)], year: 2024, now: Self.in2026)?.diary.rows[1].flights.count == 29, "a leap year")
+    }
+
+    @Test func theWholeHistory() throws {
+        let r = try #require(YearInReview.make(Self.year2025 + Self.year2024, year: nil, now: Self.in2026, timeZone: .gmt))
+        #expect(r.year == nil && r.flights == 4 && r.previous == nil && !r.isSoFar)
+        #expect(r.diary.rows.map(\.label) == [2024, 2025] && r.diary.rows.allSatisfy { $0.flights.count == 12 })
+        #expect(r.diary.rows[1].flights[2] == 2 && r.diary.busiest == 2025)
+        #expect(YearInReviewFacts.busiestLine(r.diary, year: nil) == "2025 was your busiest year.")
+        #expect(YearInReviewFacts.title(nil) == "Your Passport" && YearInReviewFacts.owner("Ada", year: nil) == "Ada's Passport")
+        #expect(YearInReviewFacts.mark(nil, years: [2026, 2019]) == "2019 - 2026" && YearInReviewFacts.mark(nil, years: [2026]) == "2026")
+        #expect(YearInReviewFacts.fileName("film", year: nil, type: "mp4") == "Soma Flight Passport All-Time film.mp4")
+    }
+
+    // MARK: Aircraft and delays
+
+    @Test func theTypesAndTheTailThatCameBack() throws {
+        var flights = Self.year2025
+        flights[0].registration = "F-HTYA"; flights[1].registration = "F-HTYA"; flights[2].aircraftType = "B738"
+        let r = try review(flights)
+        #expect(r.types == [.init(icao: "A359", flights: 2), .init(icao: "B738", flights: 1)])
+        #expect(r.tail == .init(registration: "F-HTYA", flights: 2))
+        #expect(try review(Self.year2025).tail == nil)
+        for i in flights.indices { flights[i].aircraftType = nil }
+        #expect(try !review(flights).pages.contains(.aircraft), "no type known, no page")
+    }
+
+    @Test func theTimeLostAgreesWithTheDelayReport() throws {
+        var flights = Self.year2025
+        for (i, m) in [47, -12, 9].enumerated() { flights[i].arrivalDelayMinutes = m }
+        let p = try #require(try review(flights).punctuality)
+        #expect(p.arrivals == [47, -12, 9] && p.onTime == 2 && p.lostMinutes == 56)
+        #expect(p.lostMinutes == DelayReport.compute(flights, year: 2025).lostMinutes)
+        #expect(p.worstMinutes == 47 && p.worst?.destinationIcao == "LFPG")
+        #expect(YearInReviewFacts.onTime(p) == "2 of 3 on time")
+        #expect(YearInReviewFacts.worstLine(p) { $0 } == "The latest: KSFO to LFPG, 47m behind.")
+        // Imported with no arrival time: nothing is known, so nothing is said.
+        for i in flights.indices { flights[i].arrivalDelayMinutes = nil; flights[i].source = .import }
+        #expect(try !review(flights).pages.contains(.delays))
+    }
+
+    @Test func aYearIsOverInItsSeason() {
+        func at(_ s: String) -> Date { try! Date(s + "T12:00:00Z", strategy: .iso8601) }
+        #expect(YearInReviewFacts.closing(2026, now: at("2026-06-22")) == "That's your 2026 so far")
+        #expect(YearInReviewFacts.closing(2026, now: at("2026-12-22")) == "That was your 2026")
+        #expect(YearInReviewFacts.closing(2024, now: at("2026-06-22")) == "That was your 2024")
+        #expect(YearInReviewFacts.closing(nil, now: at("2026-06-22")) == "That's every flight so far")
     }
 
     @Test func words() {
@@ -165,6 +253,72 @@ import Testing
         #expect(LapsGlobe.rest(2) > 0)
     }
 
+    /// Every stamp has its place, whatever the number of countries.
+    @Test func theStampsFitTheirGrid() {
+        for n in 1...StampSheet.limit { let g = StampSheet.grid(n); #expect(g.columns * g.rows >= n, "\(n)") }
+        #expect(StampSheet.seed("FR") == StampSheet.seed("FR") && StampSheet.seed("FR") != StampSheet.seed("US"))
+    }
+
+    @Test func theProfilesShareOneScaleAndFit() {
+        let box = CGSize(width: 320, height: 300)
+        let sizes = [CGSize(width: 73.9, height: 16), CGSize(width: 37.6, height: 10), CGSize(width: 27, height: 7)]
+        let s = FleetProfiles.scale(sizes, in: box, gap: 10)
+        #expect(73.9 * s <= 320.001 && sizes.reduce(0) { $0 + $1.height } * s + 20 <= 300.001)
+        #expect(FleetProfiles.scale([], in: box, gap: 10) == 0)
+    }
+
+    @Test func theBarsKeepAScaleEvenOnAPerfectYear() {
+        #expect(ArrivalBars.reach([-3, 0, 4]) == (30, 10))
+        #expect(ArrivalBars.reach([190, -25]) == (190, 25))
+    }
+
+    // MARK: The film
+
+    /// It opens on the cover, stops on every page, ends on the spread, and never goes back.
+    @Test func theFilmTurnsEveryPage() {
+        let script = FilmScript(last: 12)
+        #expect(script.position(at: 0) == 0 && script.position(at: FilmScript.cover) == 0)
+        #expect(script.position(at: script.duration) == 12)
+        let shown = (0..<script.frames).map { script.position(at: Double($0) / Double(FilmScript.fps)) }
+        #expect(zip(shown, shown.dropFirst()).allSatisfy { $0 <= $1 })
+        for page in 1...11 { #expect(shown.count { $0 == Double(page) } >= 30, "page \(page) stays a second") }
+        #expect(script.duration < 60, "a story lasts a minute at most")
+        #expect(FilmScript(last: 0).position(at: 5) == 0)
+    }
+
+    /// Flat, a leaf is a rectangle from its spine; half way it stands on it, nearer and so larger; over, it is the
+    /// same rectangle on the other side.
+    @Test func theFilmLaysALeafAsTheScreenDoes() {
+        let pose = BookletMotion.Pose(turn: 0, scale: 1, x: 0, y: 0)
+        func at(_ x: Double, _ y: Double, _ turn: Double) -> CGPoint { FilmGeometry.project(CGPoint(x: x, y: y), turn: turn, pose: pose, k: 1) }
+        #expect(at(372, 277, 0) == CGPoint(x: 372, y: 277))
+        #expect(abs(at(372, 277, 1).x + 372) < 0.001 && abs(at(372, 277, 1).y - 277) < 0.001)
+        #expect(abs(at(372, 277, 0.5).x) < 0.001 && at(372, 277, 0.5).y > 277 * 1.3)
+        #expect(at(0, 277, 0.4) == CGPoint(x: 0, y: 277), "the spine does not move")
+        let side = FilmGeometry.project(CGPoint(x: 100, y: 0), turn: 0, pose: .init(turn: 90, scale: 0.5, x: 0, y: 20), k: 2)
+        #expect(abs(side.x) < 0.001 && abs(side.y - 140) < 0.001, "on its side, the page hangs under the spine")
+    }
+
+    @Test func theFilmIsWritten() async throws {
+        let r = try #require(YearInReview.make(YearInReviewTests.year2025, year: 2025, now: YearInReviewTests.in2026, timeZone: .gmt))
+        let film = PassportFilm(content: BookletContent(review: r, mark: "2025"), backdrop: .light, unit: .km, traveller: Traveller(name: "Ada"), scale: 0.5)
+        let url = try await FilmDesk().file(for: film)
+        defer { try? FileManager.default.removeItem(at: url) }
+        #expect(url.lastPathComponent == "Soma Flight Passport 2025 film.mp4")
+        let asset = AVURLAsset(url: url), track = try #require(try await asset.loadTracks(withMediaType: .video).first)
+        #expect(try await track.load(.naturalSize) == CGSize(width: 180, height: 320))
+        #expect(abs(try await asset.load(.duration).seconds - film.script.duration) < 0.1)
+    }
+
+    @Test func theBookletPrintsAPagePerLeaf() throws {
+        let r = try #require(YearInReview.make(YearInReviewTests.year2025, year: 2025, now: YearInReviewTests.in2026, timeZone: .gmt))
+        let book = PassportBook(content: BookletContent(review: r, mark: "2025"), unit: .km, traveller: Traveller(name: "Ada"))
+        let pdf = try #require(CGDataProvider(data: try book.pdf() as CFData).flatMap(CGPDFDocument.init))
+        #expect(pdf.numberOfPages == r.pages.count + 2)
+        #expect(pdf.page(at: 1)?.getBoxRect(.mediaBox).size == Booklet.leaf)
+        #expect(pdf.page(at: 2)?.getBoxRect(.mediaBox).size == CGSize(width: 555, height: 744))
+    }
+
     // MARK: Finding it
 
     @Test func myFlightsOffersItInItsSeason() {
@@ -178,8 +332,30 @@ import Testing
     @Test func aYearIsAPageOfItsOwn() {
         #expect(FullPage(rawValue: "yearPassport-2025") == .yearPassport(2025))
         #expect(FullPage.yearPassport(2025).id == "yearPassport-2025")
+        #expect(FullPage(rawValue: "yearPassport-all") == .yearPassport(nil) && FullPage.yearPassport(nil).id == "yearPassport-all")
         #expect(FullPage(rawValue: "delays") == .delays)
         #expect(FullPage(rawValue: "yearPassport-") == nil && FullPage(rawValue: "nope") == nil)
+    }
+
+    /// "Open my passport": the tab at once, the year's passport when the history is there, once per request.
+    @Test @MainActor func thePassportOpensFromALink() async throws {
+        #expect(FlightLink.isPassport(FlightLink.passportURL))
+        #expect(!FlightLink.isPassport(FlightLink.searchURL(query: "passport")) && !FlightLink.isPassport(FlightLink.url(for: UUID())))
+        let home = HomeModel(env: try await AppEnvironment.fake())
+        home.openRequestedPassport()
+        #expect(home.tab != .passport && home.fullPage == nil, "nobody asked")
+        home.passportRequested = true
+        home.openRequestedPassport()
+        #expect(home.tab == .passport && home.fullPage == nil && home.passportRequested, "it waits for the history")
+        await home.passport.load()
+        let latest = try #require(home.passport.years.first)
+        home.openRequestedPassport(now: YearInReviewTests.in2026)
+        #expect(home.fullPage == .yearPassport(latest) && !home.passportRequested)
+        // In January the year just over is the one to look back on.
+        let past = try #require(home.passport.years.dropFirst().first)
+        home.passportRequested = true
+        home.openRequestedPassport(now: try #require(Calendar(identifier: .gregorian).date(from: DateComponents(year: past + 1, month: 1, day: 12))))
+        #expect(home.fullPage == .yearPassport(past))
     }
 
     @Test func pastFlightsAnswerASearch() {

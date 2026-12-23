@@ -1,5 +1,5 @@
 # Board
-<!-- board v1 prefix:FL next:44 -->
+<!-- board v1 prefix:FL next:45 -->
 
 ## Roadmap
 
@@ -23,11 +23,11 @@
 - FL-38 P2 Vitesse de tout le système : lancement, globe, web, backend `since:2026-12-22`
   Reste : Déployer airport-board, flight-lookup et flight-position (oui de Quentin le 2026-12-22, 730 tests verts) : la CLI Supabase attend l'accès au trousseau macOS (Toujours autoriser). Déployer depuis le commit, pas depuis l'arbre : un autre fil change flight-lookup, flight-position et les fournisseurs. Mesurer le lancement sur un vrai iPhone (QualityLabUITests/testColdLaunchTime).
 - FL-39 P2 Passport comme la vidéo de référence : passeport de l'année, partage, lampe UV `since:2026-12-22`
-  Reste : Livret commité 9d545f4b sur main, pas poussé. Suites de tests et build Mac et Watch verts avant la comparaison image par image : relancer. Comparaison avec la vidéo de référence non confirmée terminée. Régression : l'étagère de carnets a disparu du rendu, à restaurer ou à valider avec Quentin. Vidéo de démonstration pour Quentin à envoyer (envoi non confirmé). Essai sur un vrai iPhone (fluidité, Message).
-  Reste : Bannière My Flights et Passport partagent le même identifiant : tests corrigés, identifiant à revoir. Test de délai flaky sur l'autre thread, non investigué.
+  Reste : Livré, 9d545f4b sur main, pas poussé. L'étagère de carnets a été refusée par Quentin, ne pas la remettre. Reste : essai sur un vrai iPhone (fluidité, Message), bouton Instagram si Quentin fournit un identifiant d'app Meta.
 - FL-40 P2 Clavier, textes et animation d'entrée `since:2026-12-22`
   Reste : Sortie du jet refaite (fenêtre à part, toujours visible) et tour de contrôle dans sa bulle : commitées, pas poussées. Essai sur un vrai iPhone : lancement, toucher pour passer, Réduire les animations, clavier à l'écran, textes français.
 - FL-41 P2 Passeport complet : pays, temps, avions, retards, photos, film et PDF `since:2026-12-22`
+  Reste : Pages pays, temps, avions, retards et photos, menu des années, partage par page, film et PDF faits et testés. Raccourci Siri fait, lien testé, phrase jamais dite à Siri. Pas poussé. Reste : essai sur un vrai iPhone (durée du film, Message, Siri).
 - FL-42 P2 Couche météo des précipitations sur le globe (à la place de la 3D) `since:2026-12-22`
   Reste : Pluie sur le globe iPhone, iPad et Duo à la place de la 3D : commitée, pas poussée. Vue sur simulateur iPhone avec la vraie prévision d'Environnement Canada. Reste : fluidité sur un vrai iPhone, vue iPad et Duo, message en cas d'échec réseau. Pas de bouton sur Mac ni sur le web.
 - FL-43 P2 Sources de vol gratuites enchaînées (test non commercial) `since:2026-12-22`
@@ -71,6 +71,7 @@
   Croiser retard entrant, temps de correspondance minimum et distance entre portes ; calcul de "leave now" avec trajet MapKit et attente sécurité.
 - FL-28 P2 Connexion Google : fournisseur absent en prod, bouton masqué en Release `since:2026-12-01`
   Fournisseur pas activé dans Supabase prod. Décider : l'activer ou garder le bouton masqué. Google retiré des notes de review.
+- FL-44 P2 Audit d'accessibilité Apple : trier les 4 rapports (contraste, textes coupés)
 
 ## Later
 - FL-16 P3 Plan de jet lag avec Prism

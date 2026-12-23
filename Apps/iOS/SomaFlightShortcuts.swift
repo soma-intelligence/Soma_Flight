@@ -21,6 +21,10 @@ struct SomaFlightShortcuts: AppShortcutsProvider {
             "Find a flight in \(.applicationName)",
             "Follow a flight in \(.applicationName)",
         ], shortTitle: "Find a Flight", systemImageName: "magnifyingglass")
+        AppShortcut(intent: OpenPassportIntent(), phrases: [
+            "Open my passport in \(.applicationName)",
+            "Show my \(.applicationName) passport",
+        ], shortTitle: "Open Passport", systemImageName: "book.closed")
     }
 
     static let shortcutTileColor: ShortcutTileColor = .navy

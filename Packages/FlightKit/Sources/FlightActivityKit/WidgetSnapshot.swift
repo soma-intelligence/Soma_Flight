@@ -218,4 +218,11 @@ public enum FlightLink {
         let q = c.queryItems?.first { $0.name == "q" }?.value ?? ""
         return String(q.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
     }
+
+    /// The link Siri and Shortcuts open for the year's passport.
+    public static let passportURL = URL(string: "\(scheme)://passport")!
+
+    public static func isPassport(_ url: URL) -> Bool {
+        url.scheme?.lowercased() == scheme && url.host()?.lowercased() == "passport"
+    }
 }

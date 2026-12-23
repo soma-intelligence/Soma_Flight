@@ -159,6 +159,7 @@ struct SomaFlightMacApp: App {
     /// icon) goes to the pass import, a confirmation email (.eml, PDF) to the Import screen, anything else
     /// is a sign-in link.
     @MainActor static func open(_ url: URL, in home: HomeModel) async {
+        if FlightLink.isPassport(url) { home.passportRequested = true; return }
         if await home.handleInvite(url: url) { return }
         if PassFile.isPassFile(url) {
             await home.importPass(from: url)

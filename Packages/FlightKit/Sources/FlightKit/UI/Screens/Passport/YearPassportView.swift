@@ -48,6 +48,26 @@ enum BookletMotion {
     }
 
     private static func give(_ pull: Double) -> Double { 0.1 * (1 - exp(-2 * pull)) }
+
+    /// How far leaf `i` is over: 0 flat on the right, 1 flat on the left. The last leaf never turns.
+    static func turn(of i: Int, at position: Double, last: Int) -> Double {
+        i == last && last > 0 ? 0 : min(1, max(0, position - Double(i)))
+    }
+
+    /// Draw order: the leaf in the air on top, then those still to come, the nearest first, then those over.
+    static func depth(of i: Int, at position: Double, lifted: Int) -> Double {
+        i == lifted ? 1_000 : Double(i) < position ? Double(i) : Double(500 - i)
+    }
+
+    /// The shade the leaf above throws on leaf `i` until it is gone, 0 to 1.
+    static func shade(on i: Int, at position: Double) -> Double { i > 0 ? min(1, max(0, 1 - (position - Double(i - 1)))) : 0 }
+
+    /// How far the back cover sticks out past the pages: they lie flat over it once the booklet is open at one.
+    static func coverEdge(at position: Double, last: Int) -> Double {
+        11 * min(1, max(0.1, max(2 - position, position - Double(last - 1))))
+    }
+
+    static func isSpread(_ i: Int, last: Int) -> Bool { i == 1 || (last > 1 && i == last) }
 }
 
 /// One leaf on the spine: its front flat at 0, over at 1 with its back showing. It dims as it leaves the light.
@@ -69,17 +89,138 @@ private struct TurningLeaf<Front: View, Back: View>: View, Animatable {
     }
 }
 
-/// A year as a passport, full screen: the cover, a spread with the map and the figures, a page each for the
-/// distance, the longest flight, the airports, the airlines and the main airport, and the spread again to
-/// share. A swipe, a tap or the arrow keys turn it; the booklet swings onto its side for the spreads. The
-/// torch shows the ink printed for ultraviolet light. Everything is made on the device.
+/// What a booklet holds: the review, its pages in their order and the words on its cover.
+struct BookletContent: Sendable {
+    var review: YearInReview?
+    /// "2026", "2019 - 2026".
+    var mark: String
+    var photos: [BookletPhoto] = []
+
+    var pages: [YearInReview.Page] { review?.pages(photos: !photos.isEmpty) ?? [] }
+    /// The closing spread: the cover, the opening spread, the pages, then this one.
+    var last: Int { review == nil ? 0 : pages.count + 2 }
+}
+
+/// The booklet lying at `position`: its back cover, the leaves over, the one in the air, the ones to come.
+struct BookletStack: View {
+    var content: BookletContent
+    var position: Double
+    /// The leaf on show, or the one it goes to: only its neighbours are built.
+    var page: Int
+    var lifted: Int
+    var drawn: Set<Int>?
+    var unit: DistanceUnit
+    var lookup: (String) -> Airport?
+    var k: CGFloat
+    var sheen = false
+    /// Overrides the turn of the whole booklet (Reduce Motion goes from pose to pose with no swing).
+    var turn: Double? = nil
+    /// 0 while the booklet comes in, 1 once it lies there.
+    var arrival: Double = 1
+    /// Turns one leaf either way, for VoiceOver's swipe up and down.
+    var onStep: ((Int) -> Void)? = nil
+
+    private var last: Int { content.last }
+
+    var body: some View {
+        let pose = last > 0 ? BookletMotion.pose(position, last: last) : BookletMotion.poses(last: 1)[0]
+        let w = Booklet.leaf.width, h = Booklet.leaf.height
+        ZStack {
+            // The back cover shows past the pages, and carries the booklet's shadow.
+            BookletCover.shape.fill(Color(red: 0.12, green: 0.05, blue: 0.24))
+                .frame(width: w, height: h - 4)
+                .shadow(color: .black.opacity(0.34), radius: 26, y: 14)
+                .offset(x: w / 2 + BookletMotion.coverEdge(at: position, last: last))
+                .zIndex(-1)
+            ForEach(max(0, page - 2)...min(max(0, last), page + 2), id: \.self) { i in
+                leaf(i)
+                    .frame(width: w, height: h)
+                    .offset(x: w / 2)
+                    .zIndex(BookletMotion.depth(of: i, at: position, lifted: lifted))
+                    .accessibilityHidden(i != page && !(i == page - 1 && BookletMotion.isSpread(page, last: last)))
+            }
+        }
+        .frame(width: 2 * w, height: h)
+        .rotationEffect(.degrees(turn ?? pose.turn))
+        .scaleEffect(k * pose.scale * (0.86 + 0.14 * arrival))
+        .rotationEffect(.degrees(5 * (1 - arrival)))
+        .offset(x: k * (pose.x - min(0, position) * 120), y: k * pose.y)
+        .environment(\.bookletPhotos, content.photos)
+        // Print: it grows with the booklet, not with the text size.
+        .dynamicTypeSize(.large)
+    }
+
+    private func leaf(_ i: Int) -> some View {
+        TurningLeaf(turn: i == last && last > 0 ? 0 : position - Double(i),
+                    front: LeafFront(index: i, content: content, unit: unit, lookup: lookup, sheen: sheen && page == 0),
+                    back: LeafBack(index: i, content: content, lookup: lookup))
+            .overlay {
+                // The shadow of the leaf lifting above.
+                LeafShade().opacity(BookletMotion.shade(on: i, at: position)).allowsHitTesting(false)
+            }
+            .environment(\.artProgress, drawn.map { $0.contains(i) || $0.contains(i + 1) && BookletMotion.isSpread(i + 1, last: last) } ?? true ? 1 : 0)
+            .accessibilityIdentifier("yearPassport.page.\(i)")
+            .accessibilityAdjustableAction { onStep?($0 == .increment ? 1 : -1) }
+    }
+}
+
+struct LeafShade: View {
+    var body: some View {
+        LinearGradient(colors: [.black.opacity(0.55), .clear], startPoint: .leading, endPoint: .trailing).clipShape(LeafShape())
+    }
+}
+
+/// The front of leaf `index`: the cover, the figures (lying on their side), a page.
+struct LeafFront: View {
+    var index: Int
+    var content: BookletContent
+    var unit: DistanceUnit
+    var lookup: (String) -> Airport?
+    var sheen = false
+
+    var body: some View {
+        if index == 0 {
+            CoverWithSheen(mark: content.mark, moves: sheen)
+        } else if let review = content.review {
+            if BookletMotion.isSpread(index, last: content.last) {
+                BookletDataPage(review: review, unit: unit).rotationEffect(.degrees(-90))
+                    .frame(width: Booklet.leaf.width, height: Booklet.leaf.height)
+            } else if content.pages.indices.contains(index - 2) {
+                BookletPage(page: content.pages[index - 2], review: review, unit: unit, lookup: lookup)
+            }
+        }
+    }
+}
+
+/// The back of leaf `index`: the map before a spread, plain paper elsewhere.
+struct LeafBack: View {
+    var index: Int
+    var content: BookletContent
+    var lookup: (String) -> Airport?
+
+    var body: some View {
+        if let review = content.review, index == 0 || index == content.last - 1 {
+            BookletMapPage(review: review, lookup: lookup).rotationEffect(.degrees(-90))
+                .frame(width: Booklet.leaf.width, height: Booklet.leaf.height)
+        } else {
+            Booklet.paper.clipShape(LeafShape().scale(x: -1))
+        }
+    }
+}
+
+/// A year as a passport, full screen, or the whole history: the cover, a spread with the map and the figures,
+/// a page each for the distance, the days, the longest flight, the countries, the airports, the airlines, the
+/// aircraft, the delays, the main airport and the traveller's photos, and the spread again to share. A swipe, a
+/// tap or the arrow keys turn it; the booklet swings onto its side for the spreads. The title changes the year.
+/// The torch shows the ink printed for ultraviolet light. Everything is made on the device.
 struct YearPassportView: View {
     var store: PassportStore
-    var year: Int
     var lookup: (String) -> Airport?
     var onClose: () -> Void
 
-    @State private var review: YearInReview?
+    /// nil: the whole history.
+    @State private var year: Int?
+    @State private var content: BookletContent
     @State private var page = 0
     @State private var position = 0.0
     /// The leaf in the air, or the last one that was: drawn over the others.
@@ -91,7 +232,7 @@ struct YearPassportView: View {
     @State private var arrived = false
     @State private var torch = false
     @State private var beam: CGPoint?
-    @State private var sharing = false
+    @State private var sharing: PassportShareItem?
     @FocusState private var focused: Bool
     @Environment(\.units) private var units
     @Environment(\.traveller) private var traveller
@@ -99,9 +240,14 @@ struct YearPassportView: View {
 
     private static let settle = Animation.spring(duration: 0.62, bounce: 0.08)
 
-    private var pages: [YearInReview.Page] { review?.pages ?? [] }
+    init(store: PassportStore, year: Int?, lookup: @escaping (String) -> Airport?, onClose: @escaping () -> Void) {
+        self.store = store; self.lookup = lookup; self.onClose = onClose
+        _year = State(initialValue: year)
+        _content = State(initialValue: BookletContent(mark: YearInReviewFacts.mark(year, years: store.years)))
+    }
+
     /// The closing spread.
-    private var last: Int { review == nil ? 0 : pages.count + 2 }
+    private var last: Int { content.last }
 
     var body: some View {
         GeometryReader { geo in
@@ -128,76 +274,21 @@ struct YearPassportView: View {
         .onKeyPress(keys: [.rightArrow, .space]) { _ in step(1) ? .handled : .ignored }
         .onKeyPress(.leftArrow) { step(-1) ? .handled : .ignored }
         .task(id: year) { await open() }
-        .modifier(SharePresentation(shown: $sharing) {
-            if let review { PassportShareView(review: review, unit: units.distance, lookup: lookup) { sharing = false } }
+        .modifier(SharePresentation(item: $sharing) { item in
+            if let review = content.review {
+                PassportShareView(review: review, content: content, unit: units.distance, lookup: lookup, item: item) { sharing = nil }
+            }
         })
     }
 
     // MARK: The booklet
 
     private func booklet(_ k: CGFloat) -> some View {
-        let pose = last > 0 ? BookletMotion.pose(position, last: last) : BookletMotion.poses(last: 1)[0]
-        let w = Booklet.leaf.width, h = Booklet.leaf.height
-        return ZStack {
-            // The back cover shows past the pages, and carries the booklet's shadow.
-            BookletCover.shape.fill(Color(red: 0.12, green: 0.05, blue: 0.24))
-                .frame(width: w, height: h - 4)
-                .shadow(color: .black.opacity(0.34), radius: 26, y: 14)
-                // The pages lie flat over it once the booklet is open at one.
-                .offset(x: w / 2 + 11 * min(1, max(0.1, max(2 - position, position - Double(last - 1)))))
-                .zIndex(-1)
-            ForEach(max(0, page - 2)...min(max(0, last), page + 2), id: \.self) { i in
-                leaf(i)
-                    .frame(width: w, height: h)
-                    .offset(x: w / 2)
-                    .zIndex(i == lifted ? 1_000 : Double(i) < position ? Double(i) : Double(500 - i))
-                    .accessibilityHidden(i != page && !(i == page - 1 && isSpread(page)))
-            }
-        }
-        .frame(width: 2 * w, height: h)
-        .rotationEffect(.degrees(reduceMotion ? BookletMotion.poses(last: max(1, last))[min(page, max(1, last))].turn : pose.turn))
-        .scaleEffect(k * pose.scale * (arrived || reduceMotion ? 1 : 0.86))
-        .rotationEffect(.degrees(arrived || reduceMotion ? 0 : 5))
-        .offset(x: k * (pose.x - min(0, position) * 120), y: k * pose.y)
-        .animation(reduceMotion ? .easeInOut(duration: 0.2) : nil, value: page)
-    }
-
-    private func isSpread(_ i: Int) -> Bool { i == 1 || (last > 1 && i == last) }
-
-    @ViewBuilder private func leaf(_ i: Int) -> some View {
-        TurningLeaf(turn: i == last && last > 0 ? 0 : position - Double(i), front: front(i), back: back(i))
-            .overlay {
-                // The shadow of the leaf lifting above.
-                LinearGradient(colors: [.black.opacity(0.55), .clear], startPoint: .leading, endPoint: .trailing)
-                    .clipShape(LeafShape())
-                    .opacity(i > 0 ? min(1, max(0, 1 - (position - Double(i - 1)))) : 0)
-                    .allowsHitTesting(false)
-            }
-            .environment(\.artProgress, drawn.contains(i) || drawn.contains(i + 1) && isSpread(i + 1) ? 1 : 0)
-            .accessibilityIdentifier("yearPassport.page.\(i)")
-            .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
-    }
-
-    @ViewBuilder private func front(_ i: Int) -> some View {
-        if i == 0 {
-            CoverWithSheen(year: year, moves: page == 0 && !reduceMotion)
-        } else if let review {
-            if i == 1 || i == last {
-                BookletDataPage(review: review, unit: units.distance).rotationEffect(.degrees(-90))
-                    .frame(width: Booklet.leaf.width, height: Booklet.leaf.height)
-            } else if pages.indices.contains(i - 2) {
-                BookletPage(page: pages[i - 2], review: review, unit: units.distance, lookup: lookup)
-            }
-        }
-    }
-
-    @ViewBuilder private func back(_ i: Int) -> some View {
-        if let review, i == 0 || i == last - 1 {
-            BookletMapPage(review: review, lookup: lookup).rotationEffect(.degrees(-90))
-                .frame(width: Booklet.leaf.width, height: Booklet.leaf.height)
-        } else {
-            Booklet.paper.clipShape(LeafShape().scale(x: -1))
-        }
+        BookletStack(content: content, position: position, page: page, lifted: lifted, drawn: drawn, unit: units.distance, lookup: lookup, k: k,
+                     sheen: page == 0 && !reduceMotion,
+                     turn: reduceMotion ? BookletMotion.poses(last: max(1, last))[min(page, max(1, last))].turn : nil,
+                     arrival: arrived || reduceMotion ? 1 : 0, onStep: { step($0) })
+            .animation(reduceMotion ? .easeInOut(duration: 0.2) : nil, value: page)
     }
 
     // MARK: Turning
@@ -219,7 +310,7 @@ struct YearPassportView: View {
                 defer { sideways = nil }
                 if torch { return }
                 if page == last, last > 0, drag.predictedEndTranslation.width < -width * 0.4 || drag.predictedEndTranslation.height < -160 {
-                    settle(on: last); sharing = true
+                    settle(on: last); sharing = .spread
                     return
                 }
                 guard sideways == true, last > 0 else { return }
@@ -228,7 +319,9 @@ struct YearPassportView: View {
     }
 
     private func tapped(_ at: CGPoint, in size: CGSize) {
-        if at.x < size.width * 0.28 { step(-1) } else if page == last, last > 0 { sharing = true } else { step(1) }
+        // A tap that just misses a button of the bar turns nothing.
+        guard at.y > size.height * 0.17 else { return }
+        if at.x < size.width * 0.28 { step(-1) } else if page == last, last > 0 { sharing = .spread } else { step(1) }
     }
 
     @discardableResult private func step(_ by: Int) -> Bool {
@@ -252,13 +345,21 @@ struct YearPassportView: View {
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.9).delay(0.3)) { _ = drawn.insert(target) }
     }
 
+    /// Works the year out off the main actor; another year closes the booklet first, then changes its cover.
     private func open() async {
-        page = 0; position = 0; drawn = [0]; landed = 0; lifted = 0
         withAnimation(.spring(duration: 0.7, bounce: 0.18)) { arrived = true }
         let flights = store.allFlights, year = year
-        let made = await Task.detached(priority: .userInitiated) { YearInReview.make(flights, year: year, now: .now) }.value
+        if page > 0 {
+            lifted = 0
+            settle(on: 0)
+            try? await Task.sleep(for: .seconds(reduceMotion ? 0.2 : 0.5))
+        }
+        async let made = Task.detached(priority: .userInitiated) { YearInReview.make(flights, year: year, now: .now) }.value
+        async let photos = BookletPhoto.load(store.prints(year: year, limit: PhotoPrints.limit))
+        let next = await BookletContent(review: made, mark: YearInReviewFacts.mark(year, years: store.years), photos: photos)
         guard !Task.isCancelled else { return }
-        review = made
+        page = 0; position = 0; drawn = [0]; landed = 0; lifted = 0
+        withAnimation(.smooth(duration: 0.25)) { content = next }
         focused = true
     }
 
@@ -266,18 +367,21 @@ struct YearPassportView: View {
 
     private var bar: some View {
         VStack(spacing: 14) {
-            HStack {
-                StageButton(symbol: "xmark", label: "Close", action: onClose)
-                Spacer(minLength: 8)
-                Text(verbatim: YearInReviewFacts.title(year)).font(.system(size: 17, weight: .semibold)).foregroundStyle(.white).lineLimit(1)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                StageButton(symbol: torch ? "flashlight.on.fill" : "flashlight.off.fill", label: "Ultraviolet Light", on: torch) {
-                    withAnimation(.smooth(duration: 0.35)) { torch.toggle() }
+            ZStack {
+                title
+                HStack(spacing: 8) {
+                    StageButton(symbol: "xmark", label: "Close", action: onClose)
+                    Spacer(minLength: 0)
+                    StageButton(symbol: torch ? "flashlight.on.fill" : "flashlight.off.fill", label: "Ultraviolet Light", on: torch) {
+                        withAnimation(.smooth(duration: 0.35)) { torch.toggle() }
+                    }
+                    .accessibilityAddTraits(torch ? .isSelected : [])
+                    // The page on show, to send on its own.
+                    StageButton(symbol: "square.and.arrow.up", label: "Share") { sharing = shown }
+                        .disabled(last == 0)
                 }
-                .accessibilityAddTraits(torch ? .isSelected : [])
             }
-            HStack(spacing: 7) {
+            HStack(spacing: last > 9 ? 4 : 7) {
                 ForEach(1..<max(2, last + 1), id: \.self) { i in
                     Capsule().fill(.white.opacity(0.16)).frame(height: 3.5)
                         .overlay(alignment: .leading) {
@@ -295,10 +399,51 @@ struct YearPassportView: View {
         .frame(maxWidth: 560)
     }
 
+    /// The title; with more than one year it is a menu of them.
+    @ViewBuilder private var title: some View {
+        let years = YearInReview.years(store.allFlights)
+        let words = Text(verbatim: YearInReviewFacts.title(year)).font(.system(size: 17, weight: .semibold))
+        Group {
+            if years.count > 1 {
+                Menu {
+                    Picker("Year", selection: $year) {
+                        Text("All-Time").tag(Int?.none)
+                        ForEach(years, id: \.self) { Text(verbatim: String($0)).tag(Int?.some($0)) }
+                    }
+                    .pickerStyle(.inline)
+                } label: {
+                    HStack(spacing: 5) {
+                        words
+                        Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold)).opacity(0.7)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: YearInReviewFacts.title(year)))
+            } else {
+                words.accessibilityAddTraits(.isHeader)
+            }
+        }
+        .foregroundStyle(.white)
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
+        .padding(.leading, 50)
+        .padding(.trailing, 100)
+        .frame(height: 44)
+        .accessibilityIdentifier("yearPassport.title")
+    }
+
+    /// What Share offers first: the page on show, or the spread.
+    private var shown: PassportShareItem {
+        content.pages.indices.contains(page - 2) ? .page(content.pages[page - 2]) : .spread
+    }
+
     /// The closing words over the closing spread.
     private func closing(_ k: CGFloat) -> some View {
         VStack(spacing: 6 * k) {
-            Text("That was your \(String(year))").font(.system(size: 26 * k, weight: .bold)).foregroundStyle(.white)
+            Text(verbatim: YearInReviewFacts.closing(year, now: .now)).font(.system(size: 26 * k, weight: .bold)).foregroundStyle(.white)
             Text("Every mile of it is yours to keep, or to show.").font(.system(size: 16 * k)).foregroundStyle(.white.opacity(0.7))
         }
         .multilineTextAlignment(.center)
@@ -313,23 +458,16 @@ struct YearPassportView: View {
         VStack {
             Spacer()
             if page == last, last > 0 {
-                Button { sharing = true } label: { ShimmerText("Share your passport").frame(minWidth: 200, minHeight: 44) }.buttonStyle(.plain)
+                Button { sharing = .spread } label: { ShimmerText("Share your passport").frame(minWidth: 200, minHeight: 44) }.buttonStyle(.plain)
                     .accessibilityIdentifier("yearPassport.share")
                     .opacity(landed == last ? 1 : 0)
             }
             ZStack {
                 ShimmerText("Swipe left to open").opacity(arrived ? max(0, 1 - 1.6 * position) : 0).accessibilityHidden(page != 0)
-                HStack(spacing: 11) {
-                    UserAvatar(photo: traveller.photo, name: traveller.name, id: traveller.id, size: 34)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(verbatim: YearInReviewFacts.owner(traveller.name, year: year)).font(.system(size: 15.5, weight: .medium)).foregroundStyle(.white)
-                        Text("Made with Soma Flight").font(.system(size: 12.5)).foregroundStyle(.white.opacity(0.6))
-                    }
-                    .lineLimit(1)
-                }
-                .opacity(landed == page && page > 0 && sideways != true ? 1 : 0)
-                .animation(.smooth(duration: 0.25), value: sideways)
-                .animation(.smooth(duration: 0.25), value: page)
+                PassportOwner(year: year)
+                    .opacity(landed == page && page > 0 && sideways != true ? 1 : 0)
+                    .animation(.smooth(duration: 0.25), value: sideways)
+                    .animation(.smooth(duration: 0.25), value: page)
             }
             .frame(height: 44)
             .padding(.bottom, max(26, geo.safeAreaInsets.bottom + 8))
@@ -355,6 +493,25 @@ struct YearPassportView: View {
         .allowsHitTesting(false)
         .transition(.opacity)
         .accessibilityHidden(true)
+    }
+}
+
+/// "Ada Lovelace's 2026 Passport", with the photo: under the pages and at the foot of the film.
+struct PassportOwner: View {
+    var year: Int?
+    var ink: Color = .white
+    @Environment(\.traveller) private var traveller
+
+    var body: some View {
+        HStack(spacing: 11) {
+            UserAvatar(photo: traveller.photo, name: traveller.name, id: traveller.id, size: 34)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: YearInReviewFacts.owner(traveller.name, year: year)).font(.system(size: 15.5, weight: .medium))
+                Text("Made with Soma Flight").font(.system(size: 12.5)).opacity(0.6)
+            }
+            .foregroundStyle(ink)
+            .lineLimit(1)
+        }
     }
 }
 
@@ -419,6 +576,7 @@ struct ShimmerText: View {
                             }
                         }
                     }
+                    .accessibilityHidden(true)
                 }
             }
             .lineLimit(1)
@@ -428,15 +586,15 @@ struct ShimmerText: View {
 
 /// The cover with the light crossing its foil every few seconds while it is the page on show.
 private struct CoverWithSheen: View {
-    var year: Int
+    var mark: String
     var moves: Bool
 
     var body: some View {
-        BookletCover(year: year)
+        BookletCover(mark: mark)
             .overlay {
                 if moves {
                     TimelineView(.animation) { context in
-                        CoverSheen(year: year, at: min(1, context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 4.2) / 1.9))
+                        CoverSheen(mark: mark, at: min(1, context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 4.2) / 1.9))
                     }
                 }
             }
@@ -470,14 +628,14 @@ private struct FluorescentInk: View {
 
 /// The share screen: over the whole passport on iPhone, a sheet on the Mac.
 private struct SharePresentation<Screen: View>: ViewModifier {
-    @Binding var shown: Bool
-    @ViewBuilder var screen: () -> Screen
+    @Binding var item: PassportShareItem?
+    @ViewBuilder var screen: (PassportShareItem) -> Screen
 
     func body(content: Content) -> some View {
         #if os(iOS)
-        content.fullScreenCover(isPresented: $shown, content: screen)
+        content.fullScreenCover(item: $item, content: screen)
         #else
-        content.sheet(isPresented: $shown) { screen().frame(width: 460, height: 760) }
+        content.sheet(item: $item) { screen($0).frame(width: 460, height: 760) }
         #endif
     }
 }

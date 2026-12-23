@@ -72,6 +72,9 @@ struct SomaFlightApp: App {
                 } else if let query = FlightLink.searchQuery(from: url) {
                     // Siri or Shortcuts: "Find UA 1527 in Soma Flight" opens Search with it.
                     if let home { home.searchRequest = query } else { pendingURL = url }
+                } else if FlightLink.isPassport(url) {
+                    // "Open my passport in Soma Flight".
+                    if let home { home.passportRequested = true } else { pendingURL = url }
                 } else if FriendLink.token(from: url) != nil, let home {
                     // A friend's invitation (`somaflight://i/<token>`, or the somalabs.me link).
                     Task { await home.handleInvite(url: url) }
@@ -133,6 +136,8 @@ struct SomaFlightApp: App {
                         pendingURL = nil
                         if let query = FlightLink.searchQuery(from: url) {
                             built.searchRequest = query
+                        } else if FlightLink.isPassport(url) {
+                            built.passportRequested = true
                         } else if FriendLink.token(from: url) != nil {
                             await built.handleInvite(url: url)
                         } else if PassFile.isPassFile(url) {
