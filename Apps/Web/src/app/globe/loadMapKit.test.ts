@@ -44,6 +44,21 @@ describe("loadMapKit", () => {
     expect(fetchToken).toHaveBeenCalledTimes(1);
   });
 
+  it("opens the connection to the map server once, before the token is in", async () => {
+    document.head.innerHTML = "";
+    const { loadMapKit } = await import("./loadMapKit");
+    const links = () => document.head.querySelectorAll('link[rel="preconnect"][href="https://cdn.apple-mapkit.com"]');
+    let seen = 0;
+    const fail = async () => {
+      seen = links().length;
+      throw new Error("503");
+    };
+    await expect(loadMapKit(fail)).rejects.toThrow("503");
+    await expect(loadMapKit(fail)).rejects.toThrow("503");
+    expect(seen).toBe(1);
+    expect(links()).toHaveLength(1);
+  });
+
   it("does not insert the script when the token fetch fails, and a retry fetches again", async () => {
     const { loadMapKit } = await import("./loadMapKit");
     const fetchToken = vi.fn().mockRejectedValueOnce(new Error("503")).mockResolvedValue("t");

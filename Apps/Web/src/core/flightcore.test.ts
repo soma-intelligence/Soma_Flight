@@ -71,6 +71,22 @@ describe("computePassport", () => {
       expect(computePassport(c.flights, c.year), c.name).toEqual(c.expected);
     }
   });
+
+  it("counts a flight with an unknown time zone in UTC", async () => {
+    const { computePassport } = await freshCore();
+    const row = {
+      departed_at: 1_700_000_000,
+      tz: "Not/AZone",
+      ident: "X1",
+      origin_icao: "KSFO",
+      destination_icao: "KLAX",
+      distance_km: 500,
+      delay_minutes: 0,
+      status: "completed" as const,
+    };
+    expect(computePassport([row], 2023).flights).toBe(1);
+    expect(computePassport([]).flights).toBe(0);
+  });
 });
 
 describe("computePassportDetail", () => {

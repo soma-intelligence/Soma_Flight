@@ -35,8 +35,24 @@ function preconnect(): Plugin {
   };
 }
 
+/** Fetches the airport table with the page: without it, rows show codes and "--:--" for their times. */
+function preloadAirports(): Plugin {
+  return {
+    name: "sf-preload-airports",
+    transformIndexHtml: {
+      order: "post",
+      handler: (_html, { bundle }) => {
+        const chunk = Object.values(bundle ?? {}).find((f) => f.type === "chunk" && f.name === "airports");
+        return chunk
+          ? [{ tag: "link", attrs: { rel: "modulepreload", href: `/${chunk.fileName}`, crossorigin: "", fetchpriority: "low" }, injectTo: "head" }]
+          : [];
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [slimAirlines(), preconnect(), react(), tailwindcss()],
+  plugins: [slimAirlines(), preconnect(), preloadAirports(), react(), tailwindcss()],
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src"), "@flightkit": flightkit } },
   server: {
     fs: { allow: [import.meta.dirname, flightkit] },

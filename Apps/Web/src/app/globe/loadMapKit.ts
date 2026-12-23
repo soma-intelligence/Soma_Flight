@@ -27,6 +27,17 @@ export function resetMapKit(): void {
   loading = null;
 }
 
+/** Opens the connection to Apple's map server while the token is on its way. */
+function preconnect(): void {
+  const href = new URL(MAPKIT_SRC).origin;
+  if (document.head.querySelector(`link[rel="preconnect"][href="${href}"]`)) return;
+  const l = document.createElement("link");
+  l.rel = "preconnect";
+  l.href = href;
+  l.crossOrigin = "anonymous";
+  document.head.append(l);
+}
+
 function insertScript(): Promise<void> {
   return new Promise((resolve, reject) => {
     if (window.mapkit) return resolve();
@@ -51,6 +62,7 @@ function insertScript(): Promise<void> {
  */
 export function loadMapKit(fetchToken: () => Promise<string>): Promise<MapKit> {
   loading ??= (async () => {
+    preconnect();
     const first = await fetchToken();
     await insertScript();
     const mapkit = window.mapkit;

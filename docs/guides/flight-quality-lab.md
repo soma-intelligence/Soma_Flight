@@ -109,3 +109,22 @@ The 1,743 airports are a worst case built for the test (1,000 past flights, no r
 At launch the airport and airline lists are now read at the same time as the cache opens, and the flight page's tables wait until the home is up.
 
 A simulator cannot judge a launch. Profiled on 22 December 2026 (Debug), 2,085 ms of the 2,284 ms spent on the main thread were the simulator's own library loader (`dyld_sim`), which works differently on a phone. The app's startup took 197 ms, UIKit included, and its own initialisers about 10 ms. `QualityLabUITests/testColdLaunchTime` measures the launch and runs on a real iPhone only.
+
+### Download sizes and the database
+
+Changed on 22 December 2026. The Rust core's WebAssembly package now holds only the calls its side makes (features `passport` and `service` in `core/flightcore-wasm/Cargo.toml`). The travel record brings the time zone tables, which no edge function reads.
+
+| Package | Before | After |
+| --- | ---: | ---: |
+| Edge functions | 1,283 kB | 220 kB |
+| Web app | 1,283 kB (312 kB gzip) | 1,185 kB (278 kB gzip) |
+
+Loading the smaller package in Deno on a Mac takes about as long as before (9 ms): the gain is the weight of each function, not its speed once warm.
+
+On the web, the airport table (121 kB gzip) downloads with the page instead of after the session is read, and the route data loads next to MapKit instead of after it. Neither was timed in a browser.
+
+Tried and not kept:
+
+- **Database changes.** With 200,000 flights and 500,000 past flights in the local database, every read the apps make took under 11 ms, and the poll that looks for flights to refresh 15 ms. No index or policy was missing.
+- **Airport labels by latitude band.** Twenty times faster in Debug on 1,743 airports, but in an optimised build 0.09 ms against 0.50 ms, and slightly slower on the 82 airports of a normal history.
+- **Fewer time zones in the web package.** It would save more, but an old zone name would then silently count in UTC.

@@ -97,6 +97,13 @@ export function Globe({ flights = NO_FLIGHTS, onFailure }: { flights?: Flight[];
     map.current.mapType = labels ? mapkit.Map.MapTypes.Hybrid : mapkit.Map.MapTypes.Satellite;
   }, [mapkit, labels]);
 
+  // What the routes need loads next to MapKit, not after it.
+  const hasFlights = flights.length > 0;
+  useEffect(() => {
+    if (fakes || !hasFlights) return;
+    Promise.all([loadAirportInfo(), initCore()]).catch(() => {}); // drawing asks again
+  }, [fakes, hasFlights]);
+
   // Routes, planes and airports for the flights.
   useEffect(() => {
     if (!mapkit || !map.current || flights.length === 0) return;

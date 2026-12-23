@@ -8,6 +8,14 @@ publish = false
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+# Each caller ships only the calls it makes. `passport` brings the time zone tables (about 900 kB).
+[features]
+default = ["passport", "service"]
+# The travel record, for Apps/Web.
+passport = []
+# Board stats, weather and predictions, for the edge functions.
+service = []
+
 [dependencies]
 flightcore = { path = "../flightcore" }
 serde = { version = "1", features = ["derive"] }
