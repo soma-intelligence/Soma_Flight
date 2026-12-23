@@ -21,9 +21,10 @@
 - FL-36 P2 Exigences de qualité UI : tests sur simulateur et corrections (chargement, hors ligne, saisies, accessibilité) `since:2026-12-21`
   Reste : Essai sur un vrai iPhone.
 - FL-38 P2 Vitesse de tout le système : lancement, globe, web, backend `since:2026-12-22`
-  Reste : Mesurer le lancement sur un vrai iPhone (QualityLabUITests/testColdLaunchTime). Nettoyer le disque Docker (liste montrée à Quentin), lancer les tests base de données de airport-board, flight-lookup et flight-position, puis les déployer (oui donné le 2026-12-22, si les tests passent).
+  Reste : Déployer airport-board, flight-lookup et flight-position (oui de Quentin le 2026-12-22, 730 tests verts) : la CLI Supabase attend l'accès au trousseau macOS (Toujours autoriser). Mesurer le lancement sur un vrai iPhone (QualityLabUITests/testColdLaunchTime).
 - FL-39 P2 Passport comme la vidéo de référence : passeport de l'année, partage, lampe UV `since:2026-12-22`
   Reste : Livret commité 9d545f4b sur main, pas poussé. Suites de tests et build Mac et Watch passent. Régression : l'étagère de carnets a disparu du rendu, à restaurer ou à valider avec Quentin. Vidéo de démonstration pour Quentin à envoyer (envoi non confirmé). Essai sur un vrai iPhone (fluidité, Message).
+  Reste : Bannière My Flights et Passport partagent le même identifiant : tests corrigés, identifiant à revoir. Test de délai flaky sur l'autre thread, non investigué.
 - FL-40 P2 Clavier, textes et animation d'entrée `since:2026-12-22`
   Reste : Essai sur un vrai iPhone avec le clavier à l'écran et les textes français.
 
