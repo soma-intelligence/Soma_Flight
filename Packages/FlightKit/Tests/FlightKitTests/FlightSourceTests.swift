@@ -81,5 +81,6 @@ struct FlightSourceTests {
         #expect(try hosts("Avinor") == ["www.avinor.no"])
         #expect(try hosts("adsb.lol") == ["www.adsb.lol", "opendatacommons.org"])
         #expect(try hosts("adsb.fi") == ["adsb.fi"])
+        #expect(try hosts("Environment and Climate Change Canada") == ["eccc-msc.github.io"])
     }
 }
