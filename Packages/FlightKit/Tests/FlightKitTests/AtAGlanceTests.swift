@@ -124,7 +124,7 @@ import Testing
                                 summary: "Likely 25 min late: inbound aircraft running late")
         #expect(GlanceFacts.outlook(Self.flight(), prediction: p)
             == .init(title: "Likely 25 min late",
-                     text: "Predicted. Inbound aircraft running late. High confidence.", tone: .late))
+                     text: "Predicted. Inbound aircraft running late. High confidence.", tone: .late, isPrediction: true))
         // The airline's own estimate wins over the prediction.
         let moved = Self.flight(estimatedOut: Self.out.addingTimeInterval(40 * 60))
         #expect(GlanceFacts.outlook(moved, prediction: p)

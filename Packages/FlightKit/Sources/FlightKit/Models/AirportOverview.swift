@@ -250,9 +250,12 @@ public struct AirportStatus: Sendable, Hashable {
     /// a problem (no FAA program, calm weather): airlines can still cancel thousands of flights, as after the
     /// FAA ground stop of 2026-11-13, so the app never calls such an airport "running normally".
     public var confirmed: Bool
+    /// True when only the weather, a notice or the forecast sets the level: the title says what is likely, not
+    /// that flights are late.
+    public var isOutlook: Bool
 
-    public init(level: AirportStatusLevel, line: String?, confirmed: Bool = false) {
-        self.level = level; self.line = line; self.confirmed = confirmed
+    public init(level: AirportStatusLevel, line: String?, confirmed: Bool = false, isOutlook: Bool = false) {
+        self.level = level; self.line = line; self.confirmed = confirmed; self.isOutlook = isOutlook
     }
 
     public static let normal = AirportStatus(level: .normal, line: nil)
@@ -276,7 +279,7 @@ public struct AirportStatus: Sendable, Hashable {
         if let w = overview?.weather { found.append(weather(w)) }
         // What notices and the forecast add (and, outside the US, all there is): after the FAA and the weather
         // now, before the numbers.
-        if let a = assessment, a.level > .normal, let line = a.summary { found.append(.init(level: a.level, line: line)) }
+        if let a = assessment, a.level > .normal, let line = a.summary { found.append(.init(level: a.level, line: line, isOutlook: true)) }
         for (b, word) in [(live?.departures, "Departures"), (live?.arrivals, "Arrivals")] {
             if let b { found.append(board(b, word)) }
         }
@@ -288,6 +291,7 @@ public struct AirportStatus: Sendable, Hashable {
         }
         var status = found.first { $0.level == worst } ?? .normal
         status.confirmed = counted
+        status.isOutlook = found.filter { $0.level == worst }.allSatisfy(\.isOutlook)
         return status
     }
 
@@ -318,12 +322,15 @@ public struct AirportStatus: Sendable, Hashable {
         }
         guard level > .normal else { return .normal }
         let hazard = impact.hazards.first?.label ?? w.condition.lowercased()
-        return .init(level: level, line: "\(hazard.prefix(1).uppercased())\(hazard.dropFirst()) (\(w.category.rawValue))")
+        return .init(level: level, line: "\(hazard.prefix(1).uppercased())\(hazard.dropFirst()) (\(w.category.rawValue))",
+                     isOutlook: true)
     }
 
     static func board(_ b: AirportBrief, _ word: String) -> AirportStatus {
         guard b.total >= minFlights, let onTime = b.onTimePercent else { return .normal }
-        if b.avgDelayMinutes >= majorDelay || onTime < majorOnTime || (b.canceledPercent ?? 0) >= 10 {
+        // A long average over a board mostly on time is a few very late flights, not a major disruption.
+        if (b.avgDelayMinutes >= majorDelay && onTime < minorOnTime) || onTime < majorOnTime
+            || (b.canceledPercent ?? 0) >= 10 {
             return .init(level: .major, line: "\(word) running \(Format.minutes(b.avgDelayMinutes)) late")
         }
         if b.avgDelayMinutes >= moderateDelay || onTime < minorOnTime {
@@ -338,8 +345,8 @@ public enum AirportStatusTitle {
     public static func of(_ s: AirportStatus) -> String {
         switch s.level {
         case .normal: s.confirmed ? "Running normally" : "No reported disruption"
-        case .minor: "Some delays"
-        case .major: "Major disruption"
+        case .minor: s.isOutlook ? "Possible slowdowns" : "Some delays"
+        case .major: s.isOutlook ? "Disruption likely" : "Major disruption"
         }
     }
 

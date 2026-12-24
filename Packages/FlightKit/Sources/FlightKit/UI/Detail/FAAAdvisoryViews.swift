@@ -7,6 +7,9 @@ struct AdvisoryRowData: Hashable {
     var title: String
     var text: String
     var severity: Severity
+    /// Something announced or forecast (a notice, the weather ahead), not a delay measured or an FAA program in
+    /// force: the card's title then says what is likely, never that flights are late.
+    var isOutlook = false
 }
 
 /// The FAA rows of each end of a flight, for Good to Know.
@@ -65,7 +68,7 @@ extension FAAFacts {
         case (false, false): "Possible slowdowns at \(code)"
         }
         return AdvisoryRowData(symbol: "cloud.bolt.rain", title: title,
-                               text: lines.joined(separator: " · "), severity: major ? .major : .moderate)
+                               text: lines.joined(separator: " · "), severity: major ? .major : .moderate, isOutlook: true)
     }
 
     /// The FAA rows of one airport: its programs that matter at that end, then the NOTAM line, then what the
@@ -79,7 +82,7 @@ extension FAAFacts {
         if let n = notamLine(notams, code: code, onAirport: end == nil) {
             let closed = notams?.notams.contains(where: \.closesAirport) == true
             out.append(AdvisoryRowData(symbol: closed ? "xmark.octagon.fill" : "road.lanes", title: n.title,
-                                       text: n.text, severity: closed ? .major : .moderate))
+                                       text: n.text, severity: closed ? .major : .moderate, isOutlook: !closed))
         }
         if let r = assessmentRow(programs?.assessment, code: code, includeNow: includeWeatherNow, timeZone: timeZone,
                                  clock: clock, now: now, onAirport: end == nil) {
@@ -96,20 +99,34 @@ extension FAAFacts {
              includeWeatherNow: includeWeatherNow)
     }
 
+    /// The level of one board for the card: its own, but a major average made by a few very late flights (a
+    /// quarter of them or fewer) counts as moderate.
+    static func boardSeverity(_ s: DelayStats) -> Severity {
+        s.severity == .major && !isWidespread(s) ? .moderate : s.severity
+    }
+
+    /// More than a quarter of the flights 15 min late, or one in ten canceled: the airport is late, not a flight.
+    static func isWidespread(_ s: DelayStats) -> Bool { s.delayed15 * 4 > s.total || s.canceled * 10 >= max(s.total, 1) }
+
     /// How bad the airport's day is: the worse of its boards and its FAA rows.
     static func issuesSeverity(stats: (departures: DelayStats, arrivals: DelayStats)?,
                                rows: [AdvisoryRowData]) -> Severity {
-        var s = stats.map { AirportFacts.worst($0.departures.severity, $0.arrivals.severity) } ?? .normal
+        var s = stats.map { AirportFacts.worst(boardSeverity($0.departures), boardSeverity($0.arrivals)) } ?? .normal
         for r in rows { s = AirportFacts.worst(s, r.severity) }
         return s
     }
 
-    /// The issues card's title: the FAA's word when it closed the airport or stopped flights, else the
-    /// boards' ("Heavy delays today", "Delays are building").
-    static func issuesTitle(_ s: Severity, programs: [AdvisoryRowData]) -> String {
+    /// The issues card's title: the FAA's word when it closed the airport or stopped flights, else what sets
+    /// the level. Delays counted now or an FAA program: "Heavy delays today", "Delays are building", or "Some
+    /// delays" when only a few flights are late. A forecast or a notice alone: "Disruption likely",
+    /// "Possible slowdowns".
+    static func issuesTitle(_ s: Severity, stats: [DelayStats] = [], programs: [AdvisoryRowData]) -> String {
         if programs.contains(where: { $0.symbol == symbol(.closure) }) { return "Airport closed" }
         if programs.contains(where: { $0.symbol == symbol(.groundStop) }) { return "Flights held by the FAA" }
-        return AirportFacts.issuesTitle(s)
+        if programs.contains(where: { !$0.isOutlook && $0.severity == s }) { return AirportFacts.issuesTitle(s) }
+        let late = stats.filter { boardSeverity($0) == s }
+        if late.isEmpty { return s == .major ? "Disruption likely" : "Possible slowdowns" }
+        return late.contains(where: isWidespread) ? AirportFacts.issuesTitle(s) : "Some delays"
     }
 
     /// Good to Know's FAA rows for a flight: none for a Passport flight or once it landed.

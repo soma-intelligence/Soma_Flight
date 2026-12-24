@@ -6,7 +6,8 @@ import SwiftUI
 ///
 /// One card says it all in as few words as it can: the headline, the time left, the line the outlook rests on
 /// (or the canceled or diverted sentence), and the progress along the route. Its colour is the level of
-/// `FlightStatusSummary`, so the hero and the home row always agree.
+/// `FlightStatusSummary`, so the hero and the home row always agree, except under a predicted delay: the
+/// airline still says "On time", so the hero is amber (plain when the confidence is low), never green.
 struct HeroFacts: Equatable, Sendable {
     /// "11m late", "Canceled", "Diverted to OAK".
     var headline: String
@@ -24,10 +25,19 @@ struct HeroFacts: Equatable, Sendable {
     /// The headline names a delay of 1 to 14 min (`FlightStatusSummary.isSlightlyLate`).
     var isSlightlyLate = false
 
+    /// The confidence of the predicted delay the headline names; nil when the headline is the airline's.
+    var predicted: DelayPrediction.Confidence?
+
     /// The bar and progress colour (the delay colour, red for canceled, plain for a slight delay).
-    var tone: Color { isSlightlyLate ? Theme.primary : FlightStatusSummary.tone(for: level) }
+    var tone: Color {
+        if let predicted { return predicted == .low ? Theme.primary : Theme.late }
+        return isSlightlyLate ? Theme.primary : FlightStatusSummary.tone(for: level)
+    }
     /// The headline's colour.
-    var textTone: Color { isSlightlyLate ? Theme.primary : FlightStatusSummary.textTone(for: level) }
+    var textTone: Color {
+        if let predicted { return predicted == .low ? Theme.primary : Theme.lateText }
+        return isSlightlyLate ? Theme.primary : FlightStatusSummary.textTone(for: level)
+    }
 
     static let canceledNote = "The airline canceled this flight. Check with them for a new booking."
 
@@ -73,9 +83,11 @@ struct HeroFacts: Equatable, Sendable {
         case .departed, .enRoute: summary.progress ?? f.progress(at: now)
         case .scheduled, .unknown: 0
         }
+        let waiting = f.status == .scheduled || f.status == .unknown
+        let predicted = waiting && outlook?.isPrediction == true ? prediction?.confidence : nil
         return HeroFacts(headline: headline, subline: subline,
                          note: note, level: summary.level, progress: progress, showsGrid: GlanceFacts.isShown(f),
-                         isSlightlyLate: summary.isSlightlyLate)
+                         isSlightlyLate: summary.isSlightlyLate, predicted: predicted)
     }
 
 }

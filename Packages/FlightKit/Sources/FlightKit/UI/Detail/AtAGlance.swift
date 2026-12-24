@@ -26,6 +26,8 @@ enum GlanceFacts {
         /// nil when the title says it all.
         var text: String?
         var tone: Tone
+        /// The title is our prediction, not the airline's word.
+        var isPrediction = false
     }
 
     static let gateSoon = "Gate soon"
@@ -201,7 +203,7 @@ enum GlanceFacts {
             if let p = prediction {
                 let cause = UIText.localized(p.cause), sure = UIText.localized(p.confidence.title)
                 return Outlook(title: UIText.localized(p.headline), text: Format.words("Predicted. \(cause) \(sure)."),
-                               tone: p.confidence == .low ? .neutral : .late)
+                               tone: p.confidence == .low ? .neutral : .late, isPrediction: true)
             }
             return Outlook(title: Format.words("On time so far"), text: nil, tone: .good)
         }

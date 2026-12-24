@@ -117,8 +117,12 @@ enum AirportSeverityFacts {
 
     /// The card's causes: the FAA's programs and notices, then departures, arrivals and the weather.
     static func causes(departures: DelayStats?, arrivals: DelayStats?, weather: Weather?,
-                       programs: [AdvisoryRowData]) -> [Cause] {
-        var out = programs.map { Cause(title: $0.title, level: $0.severity, text: $0.text) }
+                       programs: [AdvisoryRowData], under title: String? = nil) -> [Cause] {
+        // A row whose words became the card's title says where they come from instead of repeating them.
+        var out = programs.map {
+            Cause(title: $0.title == title && $0.isOutlook ? (departures == nil ? "Weather" : "Forecast") : $0.title,
+                  level: $0.severity, text: $0.text)
+        }
         if let departures, let arrivals {
             out.append(Cause(title: "Departures", level: departures.severity,
                              text: AirportFacts.delayLine(departures, verb: "Leaving")))
@@ -166,9 +170,9 @@ struct IssuesCard: View {
     }
 
     var body: some View {
-        let title = FAAFacts.issuesTitle(severity, programs: programs)
+        let title = FAAFacts.issuesTitle(severity, stats: [departures, arrivals].compactMap { $0 }, programs: programs)
         let causes = AirportSeverityFacts.causes(departures: departures, arrivals: arrivals, weather: weather,
-                                                 programs: programs)
+                                                 programs: programs, under: title)
         let tone = Self.tone(severity == .normal ? .moderate : severity)
         IssuesCardShell(tone: tone, closed: programs.contains { $0.symbol == FAAFacts.symbol(.closure) }) {
             VStack(alignment: .leading, spacing: 0) {
