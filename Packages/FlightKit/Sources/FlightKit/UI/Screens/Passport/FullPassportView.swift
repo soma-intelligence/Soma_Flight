@@ -68,7 +68,7 @@ struct FullPassportView: View {
                 if co2.flights > 0 {
                     PassportEmissionsSection(kilograms: co2.kilograms, flights: co2.flights)
                 }
-                PassportTimeSection(detail: detail, lookup: lookup)
+                if detail.flightMinutes > 0 { PassportTimeSection(detail: detail, lookup: lookup) }
                 PassportAirportsSection(bars: rankings.airports, year: store.year)
                 PassportAirlinesSection(rankings: rankings, year: store.year)
                 PassportRoutesSection(rankings: rankings, year: store.year)

@@ -177,14 +177,17 @@ struct DelayTrendPlot: View {
         let peak = s.map(\.minutes).max() ?? 0
         let yTop = max(Double(AirportStatus.majorDelay) + 8, peak * 1.12)
         VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(current.map { Format.minutes(Int($0.rounded())) } ?? "--")
-                    .scaledFont(28, weight: .bold)
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.primary)
-                directionText(Self.direction(s, now: now))
-                    .scaledFont(15)
-                    .foregroundStyle(Theme.secondary)
+            // Only estimates ahead: no average now, so no headline.
+            if let current {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(Format.minutes(Int(current.rounded())))
+                        .scaledFont(28, weight: .bold)
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.primary)
+                    directionText(Self.direction(s, now: now))
+                        .scaledFont(15)
+                        .foregroundStyle(Theme.secondary)
+                }
             }
             Chart {
                 RuleMark(y: .value("Late", AirportStatus.minorDelay))

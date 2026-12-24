@@ -16,7 +16,8 @@ import Testing
     static func leg(_ from: String, _ to: String, day n: Double, airline: String = "AFR", ident: String = "AF84",
                     km: Int, block: Int? = 120, status: PastFlightStatus = .completed) -> PastFlight {
         PastFlight(date: day(n), ident: ident, originIcao: from, destinationIcao: to, airline: airline,
-                   aircraftType: "A359", distanceKm: km, blockMinutes: block, status: status, originTz: "UTC")
+                   aircraftType: "A359", distanceKm: km, blockMinutes: block, status: status, originTz: "UTC",
+                   arrivalDelayMinutes: status == .completed ? 0 : nil)
     }
 
     static let year2025: [PastFlight] = [
@@ -81,6 +82,14 @@ import Testing
         #expect(YearInReview.make(canceled, year: 2025, now: Self.in2026) == nil)
         #expect(YearInReview.years(canceled).isEmpty)
         #expect(YearInReview.years(Self.year2025 + Self.year2024) == [2025, 2024])
+    }
+
+    /// Flights whose times nobody knows make no "In the air" page: it would say 0 minutes.
+    @Test func noPageForAnUnknownFlightTime() throws {
+        var flights = Self.year2025
+        #expect(try review(flights).pages.contains(.time))
+        for i in flights.indices { flights[i].blockMinutes = nil }
+        #expect(try !review(flights).pages.contains(.time))
     }
 
     // MARK: Countries

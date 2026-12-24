@@ -37,6 +37,11 @@ struct DelayReportHero: View {
                     .scaledFont(20, weight: .semibold)
                     .foregroundStyle(.white)
                     .scaledPadding(.vertical, 40)
+            } else if report.withTimes == 0 {
+                Text("No arrival times yet")
+                    .scaledFont(20, weight: .semibold)
+                    .foregroundStyle(.white)
+                    .scaledPadding(.vertical, 40)
             } else {
                 share.scaledPadding(.top, 8)
                 lost.scaledPadding(.top, 28)
@@ -67,7 +72,7 @@ struct DelayReportHero: View {
     private var share: some View {
         let s = report.lateArrivals
         return VStack(alignment: .leading, spacing: 2) {
-            Text(report.withTimes == 0 ? "No times yet" : "\(s.percent)%")
+            Text("\(s.percent)%")
                 .scaledFont(64, weight: .bold)
                 .monospacedDigit()
                 .rollingDigits(Double(s.percent))
@@ -83,8 +88,7 @@ struct DelayReportHero: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(report.withTimes == 0 ? "No arrival times yet"
-                            : "\(s.percent) percent of my flights arrived late. \(DelayFacts.shareLine(s))")
+        .accessibilityLabel("\(s.percent) percent of my flights arrived late. \(DelayFacts.shareLine(s))")
     }
 
     private var lost: some View {
@@ -159,8 +163,12 @@ struct DelayReportSections: View {
     private var performance: some View {
         let net = DelayFacts.net(report.netMinutes)
         return VStack(alignment: .leading, spacing: 14) {
-            BigFigure(value: net.value, unit: net.unit,
-                      caption: "net arrival time")
+            if report.withTimes > 0 {
+                BigFigure(value: net.value, unit: net.unit,
+                          caption: "net arrival time")
+            } else {
+                empty("No arrival times yet")
+            }
             VStack(spacing: 10) {
                 ForEach(DelayReport.Bucket.allCases, id: \.self) { b in
                     HStack(spacing: 12) {

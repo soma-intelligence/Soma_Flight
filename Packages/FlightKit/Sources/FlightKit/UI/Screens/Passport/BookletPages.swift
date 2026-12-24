@@ -69,7 +69,7 @@ struct BookletDataPage: View {
                 }
                 .padding(.top, 20)
                 HStack(alignment: .top, spacing: 0) {
-                    stat("Flight time", PassportFacts.hoursMinutes(UInt64(max(0, review.flightMinutes))), size: 27).frame(width: 206, alignment: .leading)
+                    stat("Flight time", review.flightMinutes > 0 ? PassportFacts.hoursMinutes(UInt64(review.flightMinutes)) : [("--", "")], size: 27).frame(width: 206, alignment: .leading)
                     stat("Airports", [(PassportFacts.count(review.airports.count), "")], size: 27).frame(width: 206, alignment: .leading)
                     stat("Airlines", [(PassportFacts.count(review.airlines.count), "")], size: 27)
                 }

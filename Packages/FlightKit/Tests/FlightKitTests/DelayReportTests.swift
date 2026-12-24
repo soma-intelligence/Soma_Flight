@@ -89,8 +89,8 @@ struct DelayReportTests {
         #expect(r.averageLateMinutes == 0)
     }
 
-    /// Rows from before the field: a non-zero `delayMinutes` counts; 0 is on time for archived and hand
-    /// added flights and no data for imported ones.
+    /// Rows without the field: a non-zero `delayMinutes` counts; 0 is no data whatever wrote it (the archive
+    /// writes it when the arrival time is unknown).
     @Test func olderRowsFallBackToDelayMinutes() {
         func legacy(_ m: Int, _ source: PastFlightSource?) -> PastFlight {
             PastFlight(date: Self.day(0), ident: "UA1", originIcao: "KSFO", destinationIcao: "KJFK", distanceKm: 1,
@@ -99,8 +99,8 @@ struct DelayReportTests {
         #expect(DelayReport.arrivalDelay(legacy(-4, .import)) == -4)
         #expect(DelayReport.arrivalDelay(legacy(22, nil)) == 22)
         #expect(DelayReport.arrivalDelay(legacy(0, .import)) == nil)
-        #expect(DelayReport.arrivalDelay(legacy(0, .archive)) == 0)
-        #expect(DelayReport.arrivalDelay(legacy(0, .manual)) == 0)
+        #expect(DelayReport.arrivalDelay(legacy(0, .archive)) == nil)
+        #expect(DelayReport.arrivalDelay(legacy(0, .manual)) == nil)
         var canceled = legacy(30, .manual)
         canceled.status = .canceled
         #expect(DelayReport.arrivalDelay(canceled) == nil)

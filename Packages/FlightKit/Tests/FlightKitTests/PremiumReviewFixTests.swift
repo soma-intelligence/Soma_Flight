@@ -96,6 +96,16 @@ import Testing
 
     // MARK: S14, S15, S16, one answer to the follow limit
 
+    /// Without a paywall (Pro is off in the first release) the limit shows its words alone: a Retry would
+    /// only hit the limit again.
+    @MainActor @Test func limitWithoutAPaywallHasNoPill() {
+        if ErrorBanner.limitAction(showPaywall: nil) != nil { Issue.record("no pill without a paywall") }
+        guard case .upgrade? = ErrorBanner.limitAction(showPaywall: {}) else {
+            Issue.record("a paywall gives Upgrade")
+            return
+        }
+    }
+
     @MainActor @Test func freeEverywhereMeansUpgrade() {
         let store = ProStore.preview(access: .free)
         #expect(store.planLimitFix == .upgrade)

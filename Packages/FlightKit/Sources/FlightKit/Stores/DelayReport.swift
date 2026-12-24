@@ -125,15 +125,13 @@ public struct DelayReport: Equatable, Sendable {
 
     public static let empty = DelayReport.compute([], year: nil)
 
-    /// The arrival delay the report counts for a flight: the import's own field when set; else, for a
-    /// completed flight, the older `delayMinutes` when it is not 0; else 0 for archived and hand added
-    /// flights (the archive and the editor write 0 for on time) and nil for imported ones (imports
-    /// before the field wrote 0 when the file had no arrival time). Canceled and diverted give nil.
+    /// The arrival delay the report counts for a flight: its own field when set (0 is on time); else, for a
+    /// completed flight, the older `delayMinutes` when it is not 0. A 0 there alone is no data: the archive,
+    /// the editor and the imports all write it when the arrival time is unknown. Canceled and diverted give nil.
     static func arrivalDelay(_ f: PastFlight) -> Int? {
         guard f.status == .completed else { return nil }
         if let m = f.arrivalDelayMinutes { return m }
-        if f.delayMinutes != 0 { return f.delayMinutes }
-        return f.source == .import ? nil : 0
+        return f.delayMinutes == 0 ? nil : f.delayMinutes
     }
 
     /// The report over `flights` for `year` (local departure year at the origin; nil for all time).

@@ -199,8 +199,11 @@ public struct PassportView: View {
                 }
                 PassportCard(stats: stats, year: store.year, units: units) { onOpen(.passport) }
                     .fullPageSource(.passport)
-                DelaysCard(report: store.delayReport) { onOpen(.delays) }
-                    .fullPageSource(.delays)
+                // No known arrival time: nothing to say about delays, not "0 minutes lost".
+                if store.delayReport.withTimes > 0 {
+                    DelaysCard(report: store.delayReport) { onOpen(.delays) }
+                        .fullPageSource(.delays)
+                }
                 if let most = store.aircraft.mostFlown {
                     AircraftCard(typeCode: most.icaoType, type: store.mostFlownType, airline: store.mostFlownAirline,
                                  count: Int(most.flights)) { onOpen(.aircraftStats) }

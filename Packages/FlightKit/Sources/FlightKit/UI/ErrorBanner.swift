@@ -76,7 +76,7 @@ public struct ErrorBanner: View {
     }
 }
 
-private extension ErrorBanner {
+extension ErrorBanner {
     /// What the free plan's limit calls for here; nil for any other error. Without a `ProStore` (previews,
     /// snapshots) the limit reads as the free plan's.
     var planLimitFix: ProStore.PlanLimitFix? {
@@ -87,6 +87,12 @@ private extension ErrorBanner {
     /// The limit's words for a user with Pro on this device or the account (S4, S15).
     var proMessage: String? { error == .planLimit ? pro?.planLimitMessage : nil }
 
+    /// The free plan's limit: Upgrade when a paywall is at hand, else no pill. A Retry would only hit the
+    /// limit again; the words say what to do.
+    static func limitAction(showPaywall: (() -> Void)?) -> ErrorBannerAction? {
+        showPaywall.map(ErrorBannerAction.upgrade)
+    }
+
     var syncing: Bool { planLimitFix == .sync && pro?.syncingForPlanLimit == true }
 
     var shownAction: ErrorBannerAction? {
@@ -95,9 +101,7 @@ private extension ErrorBanner {
         case nil:
             return action
         case .upgrade?:
-            // Retry would only hit the limit again: Upgrade when a paywall is at hand.
-            if let showPaywall { return .upgrade(showPaywall) }
-            return action
+            return Self.limitAction(showPaywall: showPaywall)
         case .sync?:
             // Upgrade would open "You have Pro" with nothing to buy (S3): the pill syncs, then follows (S4).
             guard let pro else { return action }

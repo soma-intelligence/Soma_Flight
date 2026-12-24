@@ -57,9 +57,10 @@ enum TravelFacts {
 
     // MARK: Totals wording
 
-    /// "14d 23h" from a day up, "18h 20m" below.
+    /// "14d 23h" from a day up, "18h 20m" below; "--" for zero: a flight always takes time, so none is known.
     static func flightTime(_ d: Duration) -> String {
         let m = Int(d.components.seconds / 60)
+        guard m > 0 else { return "--" }
         let days = m / 1440, hours = (m % 1440) / 60, minutes = m % 60
         if days > 0 { return Format.words("\(days)d \(hours)h") }
         return hours > 0 ? "\(hours)h \(minutes)m" : "\(minutes)m"

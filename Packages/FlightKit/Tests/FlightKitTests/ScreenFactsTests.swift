@@ -7,6 +7,7 @@ import Testing
         #expect(TravelFacts.flightTime(.seconds((14 * 1440 + 23 * 60 + 5) * 60)) == "14d 23h")
         #expect(TravelFacts.flightTime(.seconds((18 * 60 + 20) * 60)) == "18h 20m")
         #expect(TravelFacts.flightTime(.seconds(45 * 60)) == "45m")
+        #expect(TravelFacts.flightTime(.zero) == "--", "no known time is not a flight of 0 minutes")
         #expect(TravelFacts.distance(280_017, .km) == "280,017 km")
         #expect(TravelFacts.distance(1_609, .mi) == "1,000 mi")
         #expect(TravelFacts.aroundTheWorld(280_017) == "7.0x around the world")

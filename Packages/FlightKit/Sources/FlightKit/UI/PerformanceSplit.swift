@@ -63,10 +63,12 @@ public struct PerformanceSplit: View {
         GeometryReader { geo in
             let gap: CGFloat = 2.5
             let minWidth: CGFloat = 10
-            let total = max(1, parts.reduce(0) { $0 + $1.count })
-            let free = geo.size.width - gap * CGFloat(parts.count - 1) - minWidth * CGFloat(parts.count)
+            // Only what happened gets a segment: a red one beside "0%" reads as a delay.
+            let shown = parts.filter { $0.count > 0 }
+            let total = max(1, shown.reduce(0) { $0 + $1.count })
+            let free = geo.size.width - gap * CGFloat(max(0, shown.count - 1)) - minWidth * CGFloat(shown.count)
             HStack(spacing: gap) {
-                ForEach(parts) { part in
+                ForEach(shown) { part in
                     let w = minWidth + max(0, free) * CGFloat(part.count) / CGFloat(total)
                     Group {
                         if part.hatched { Hatch(spacing: 3.5) } else { part.color }

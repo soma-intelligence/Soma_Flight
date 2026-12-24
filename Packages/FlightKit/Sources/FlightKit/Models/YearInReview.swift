@@ -164,7 +164,8 @@ public struct YearInReview: Sendable, Equatable {
     public func pages(photos: Bool) -> [Page] {
         Page.allCases.filter { page in
             switch page {
-            case .world, .airports, .time: true
+            case .world, .airports: true
+            case .time: flightMinutes > 0
             case .longest: stretch != nil
             case .stamps: !stamps.isEmpty
             case .airlines: !airlines.isEmpty
