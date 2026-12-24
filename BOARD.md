@@ -31,11 +31,9 @@
 - FL-43 P2 Sources de vol gratuites enchaînées (test non commercial) `since:2026-12-22`
   Reste : Chaîne licensed prête et testée (docs/free-providers.md), pas déployée : elle attend l'achat d'un forfait (conseil : AeroDataBox Pro, 7,50 $ par mois) et le oui de Quentin. Poussé et déployé le 2026-12-23 : maintenance, follow-flight, flight-lookup, flight-position, airport-stats, airport-board, avec STATUS/BOARD/POSITION_PROVIDER=free et FREE_SOURCES_NONCOMMERCIAL=true. Le poll répond provider free. Retour arrière : aviationstack, aviationstack, opensky. Reste : essai avec un compte connecté, clé AeroDataBox gratuite (Quentin) puis une vraie réponse à la place des fixtures aerodatabox_*_built.json (Aviationstack à 95/100 en décembre), mention Avinor ajoutée aux listes, widgets et Watch (écrans Watch pas regardés), encore absente des widgets rond, coin et en ligne, du centre de contrôle, des Live Activities et des pages partagées, offre payante et retrait de FREE_SOURCES_NONCOMMERCIAL avant la sortie publique.
 - FL-44 P2 Audit d'accessibilité Apple : trier les 4 rapports (contraste, textes coupés) `since:2026-12-23`
-  Reste : Audit lancé pour la première fois : 4 échecs, rapports lus. Reste : trier et corriger les 4 échecs.
+  Reste : Corrigés : liens d'aéroport à 44 pt, « 5 of 9 late » plus lisible, distance d'un ami coupée en deux en grand texte. Reste : trier les alertes de contraste de l'audit (beaucoup de fausses : avatar, barre d'onglets en verre, éléments hors écran), éléments sans description, relancer l'audit en français.
 - FL-42 P2 Couche météo des précipitations sur le globe (à la place de la 3D) `since:2026-12-22`
   Reste : Poussée et installée sur l'iPhone 18 Pro Max de Quentin (version 202612222107). Reste : fluidité du globe avec la pluie sur ce téléphone, vue iPad et Duo, message en cas d'échec réseau. Pas de bouton sur Mac ni sur le web. Source : Environment Canada (prévision mondiale, sans clé, usage commercial permis). RainViewer écarté (usage personnel seulement). Mention Environment Canada vérifiée le 2026-12-23, lien vers la licence ajouté. Tour de contrôle dans sa propre bulle (ce98accc).
-- FL-33 P0 Correctifs P0 S1, S2, B2 (suppression Passeport, Annuler après arrière-plan, objectif de statut) `since:2026-12-11`
-  Reste : Test UI et capture du dialogue repris de la branche (7b5d31b7). Reste : lancer ce test sur le simulateur.
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications
@@ -83,6 +81,7 @@
 - FL-47 P3 Nom de ville des aéroports partout (Milan au lieu de Ferno), comme dans la recherche
 
 ## Done
+- FL-33 P0 Correctifs P0 S1, S2, B2 (suppression Passeport, Annuler après arrière-plan, objectif de statut) `since:2026-12-11` `done:2026-12-23`
 - FL-45 P2 Tests Swift qui expirent sous charge du simulateur `since:2026-12-22` `done:2026-12-23`
 - FL-48 P1 Avion dessiné supprimé partout, photos à la place `since:2026-12-23` `done:2026-12-23`
 - FL-46 P1 Recherche : comprendre tout ce qu'on tape, réponse immédiate `since:2026-12-23` `done:2026-12-23`
