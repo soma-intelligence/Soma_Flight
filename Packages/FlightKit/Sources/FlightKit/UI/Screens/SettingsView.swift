@@ -258,7 +258,7 @@ public struct SettingsView: View {
                     .scaledPadding(.horizontal, 16)
                     .scaledPadding(.bottom, 12)
             }
-            // The Soma apps' Settings (Karla Health first): the account centred, round shortcuts to what is
+            // The Soma apps' Settings (Gaal Health first): the account centred, round shortcuts to what is
             // the traveller's own, then short cards with no titles and a way to show the rest.
             SettingsHero(session: session.session, profile: profile, onSignIn: onSignIn, onProfile: { showingProfile = true })
             SettingsShortcuts(items: shortcuts, history: history)
@@ -814,7 +814,7 @@ struct SettingsMenuRow<Choices: View>: View {
     }
 }
 
-/// The round shortcuts under the account (Karla Health's Settings): a symbol on a disc, its name under it.
+/// The round shortcuts under the account (Gaal Health's Settings): a symbol on a disc, its name under it.
 struct SettingsShortcuts: View {
     struct Item: Identifiable {
         var title: String
