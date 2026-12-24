@@ -5,7 +5,7 @@
 
 ## Doing
 - FL-1 P1 Soumission App Store de la build 2026112501 `since:2026-11-25`
-  Reste : Build 202612112300 attachée à la version 1.0 le 2026-12-12, compte démo et mot de passe dans la fiche de review. Reste : Paid Apps Agreement (FL-30), puis attacher les 3 produits Pro à la version. Quentin filme sur iPhone avec cette build (TestFlight) : lancement, Sign in with Apple, connexion compte démo, recherche et suivi d'un vol, achat Pro en sandbox, Réglages > Supprimer le compte. Puis joindre la vidéo, répondre dans le fil 0dba62d3, annuler la soumission 7a9f2ec5, mettre la version dans fd1143f7 et soumettre. Sauvegarder la clé Apple 68N9G278PF (.p8) dans OnePass.
+  Reste : Première version gratuite, Apple seul, sans Pro (docs/app-store-checklist.md, First release). Refus Apple du 2026-11-27 : règle 2.1, informations demandées, pas un bug ; réponse prête dans listing.md, à approuver par Quentin. Reste : contrat Apple, pages privacy et support, source de vol payante, clé APNs, archive des comptes supprimés, droits des images, note du fondateur, vidéo sur iPhone, captures iPhone et iPad. Puis version 1.0, sortie manuelle.
 - FL-2 P2 Version web (Apps/Web) : premier jet à finir `since:2026-11-11`
   Reste : Commits poussés sur main, rien déployé. Vérifier la connexion email réelle, le décodage du 503 de flight-lookup, les tests Deno des fonctions enveloppées.
 - FL-29 P2 Live Activity + Dynamic Island redesign (carte du trajet, progression sur le bord) `since:2026-12-02`
@@ -28,14 +28,14 @@
   Reste : Tout est poussé et installé sur l'iPhone 18 Pro Max de Quentin (version 202612222107). Essai par Quentin : lancement, toucher pour passer, Réduire les animations, clavier à l'écran, textes français. Sortie du jet toujours jouée (1c5df549) : l'accueil ne la couvre plus.
 - FL-41 P2 Passeport complet : pays, temps, avions, retards, photos, film et PDF `since:2026-12-22`
   Reste : Pages pays, temps, avions, retards et photos, menu des années, partage par page, film et PDF faits, testés et poussés, 08895b32. Installé sur l'iPhone 18 Pro Max de Quentin (version 202612222109). Raccourci Siri fait, lien testé, phrase jamais dite à Siri. Reste : essai par Quentin sur ce vrai iPhone (durée du film, Message, Siri).
-- FL-42 P2 Couche météo des précipitations sur le globe (à la place de la 3D) `since:2026-12-22`
-  Reste : Poussée et installée sur l'iPhone 18 Pro Max de Quentin (version 202612222107). Reste : fluidité du globe avec la pluie sur ce téléphone, vue iPad et Duo, message en cas d'échec réseau. Pas de bouton sur Mac ni sur le web. Source : Environment Canada (prévision mondiale, sans clé, usage commercial permis). RainViewer écarté (usage personnel seulement). Reste : vérifier la mention d'attribution Environment Canada avant sortie. Tour de contrôle dans sa propre bulle (ce98accc).
 - FL-43 P2 Sources de vol gratuites enchaînées (test non commercial) `since:2026-12-22`
-  Reste : Poussé et déployé le 2026-12-23 : maintenance, follow-flight, flight-lookup, flight-position, airport-stats, airport-board, avec STATUS/BOARD/POSITION_PROVIDER=free et FREE_SOURCES_NONCOMMERCIAL=true. Le poll répond provider free. Retour arrière : aviationstack, aviationstack, opensky. Reste : essai avec un compte connecté, clé AeroDataBox gratuite (Quentin) puis une vraie réponse à la place des fixtures aerodatabox_*_built.json (Aviationstack à 95/100 en décembre), mention Avinor ajoutée aux listes, widgets et Watch (écrans Watch pas regardés), encore absente des widgets rond, coin et en ligne, du centre de contrôle, des Live Activities et des pages partagées, offre payante et retrait de FREE_SOURCES_NONCOMMERCIAL avant la sortie publique.
+  Reste : Chaîne licensed prête et testée (docs/free-providers.md), pas déployée : elle attend l'achat d'un forfait (conseil : AeroDataBox Pro, 7,50 $ par mois) et le oui de Quentin. Poussé et déployé le 2026-12-23 : maintenance, follow-flight, flight-lookup, flight-position, airport-stats, airport-board, avec STATUS/BOARD/POSITION_PROVIDER=free et FREE_SOURCES_NONCOMMERCIAL=true. Le poll répond provider free. Retour arrière : aviationstack, aviationstack, opensky. Reste : essai avec un compte connecté, clé AeroDataBox gratuite (Quentin) puis une vraie réponse à la place des fixtures aerodatabox_*_built.json (Aviationstack à 95/100 en décembre), mention Avinor ajoutée aux listes, widgets et Watch (écrans Watch pas regardés), encore absente des widgets rond, coin et en ligne, du centre de contrôle, des Live Activities et des pages partagées, offre payante et retrait de FREE_SOURCES_NONCOMMERCIAL avant la sortie publique.
 - FL-44 P2 Audit d'accessibilité Apple : trier les 4 rapports (contraste, textes coupés) `since:2026-12-23`
   Reste : Audit lancé pour la première fois : 4 échecs, rapports lus. Reste : trier et corriger les 4 échecs.
-- FL-48 P1 Avion dessiné supprimé partout, photos à la place `since:2026-12-23`
-  Reste : Commité et poussé. Reste : installation sur l'iPhone de Quentin.
+- FL-42 P2 Couche météo des précipitations sur le globe (à la place de la 3D) `since:2026-12-22`
+  Reste : Poussée et installée sur l'iPhone 18 Pro Max de Quentin (version 202612222107). Reste : fluidité du globe avec la pluie sur ce téléphone, vue iPad et Duo, message en cas d'échec réseau. Pas de bouton sur Mac ni sur le web. Source : Environment Canada (prévision mondiale, sans clé, usage commercial permis). RainViewer écarté (usage personnel seulement). Mention Environment Canada vérifiée le 2026-12-23, lien vers la licence ajouté. Tour de contrôle dans sa propre bulle (ce98accc).
+- FL-33 P0 Correctifs P0 S1, S2, B2 (suppression Passeport, Annuler après arrière-plan, objectif de statut) `since:2026-12-11`
+  Reste : Test UI et capture du dialogue repris de la branche (7b5d31b7). Reste : lancer ce test sur le simulateur.
 
 ## Blocked
 - FL-7 P1 Clé APNs et mise en prod des notifications
@@ -47,9 +47,7 @@
 - FL-27 P1 SMTP Supabase prod pour les liens de connexion email `since:2026-12-01`
   Sans SMTP configuré, Supabase n'envoie les liens de connexion qu'aux membres de l'org. Bloque la connexion par email pour les testeurs et la review.
   Bloqué : choisir un fournisseur d'emails (Resend conseillé, gratuit jusqu'à 3000 mails par mois), créer le compte, vérifier le domaine somalabs.me (DNS), puis me donner la clé SMTP. Aucun projet Supabase n'a de SMTP aujourd'hui.
-- FL-33 P0 Correctifs P0 S1, S2, B2 (suppression Passeport, Annuler après arrière-plan, objectif de statut) `since:2026-12-11`
-  Reste : Commité 8ad4b71d, dans la build 202612112300. Reste : capture du dialogue B2 sur simulateur.
-  Bloqué : aucune commande de test ; commits sur la branche nightboard/FL-33-20261212
+  Reste : Lien par email masqué en Release pour la 1.0 (EMAIL_SIGN_IN_ENABLED = NO) : SMTP ne bloque plus la première sortie.
 - FL-3 P0 Accord développeur Apple et profils de provisioning `since:2026-12-12`
   Question : le titulaire du compte (Chloé) accepte le Program License Agreement, puis création des App IDs me.somalabs.flight et .widgets (Sign in with Apple, push, App Group) et des profils iOS et Mac.
   Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
@@ -57,10 +55,10 @@
 - FL-6 P0 Clé AeroAPI Standard et conditions B2C `since:2026-12-12`
   Question : lire les conditions commerciales, souscrire le niveau Standard, poser AEROAPI_KEY dans Supabase, puis dire quand basculer SCHEDULES_ENABLED et BOARD_PROVIDER. Sans clé, horaires et prévisions restent sur fausses données.
   Réponse : Décide toi-même : prends l'option la plus prudente et réversible, explique ton choix dans le commit.
-  Bloqué : aucune commande de test ; commits sur la branche nightboard/FL-6-20261212
+  Bloqué : Souscrire AeroAPI Standard (100 $ par mois minimum) ou commencer avec AeroDataBox Pro (7,50 $) ? Conseil : AeroDataBox pour la 1.0. Prix de la recherche par route corrigé (0,05).
 - FL-30 P2 Règles app premium (vidéo 8 règles) `since:2026-12-06`
-  Reste : État ASC vérifié le 2026-12-12 : groupe Soma Flight Pro, monthly 3,99, annual 34,99 avec essai 1 semaine, lifetime 149,99 créés avec traductions EN/FR, captures de review, 175 pays ; période de grâce 16 jours (prod et sandbox) ; URL notifications v2 en prod et sandbox. Les 3 produits restent en Missing Metadata car l'accord Paid Apps n'est pas signé (seul Free Apps est en vigueur). Reste : Quentin met à jour l'entité légale (Business > Edit Legal Entity), signe le Paid Apps Agreement, remplit banque et fiscalité ; puis attacher les 3 produits à la version 1.0 avant de soumettre. Issuer ID du compte : c683b295-0dd1-44d5-a125-3f3e4db43c12 (la clé 8SF7458LGH n'a que le rôle Developer).
   Bloqué : signer le Paid Apps Agreement dans App Store Connect (entité légale, banque, fiscalité). Sans lui, pas d'achat Pro, même en sandbox.
+  Reste : État ASC vérifié le 2026-12-12 : groupe Soma Flight Pro, monthly 3,99, annual 34,99 avec essai 1 semaine, lifetime 149,99 créés avec traductions EN/FR, captures de review, 175 pays ; période de grâce 16 jours (prod et sandbox) ; URL notifications v2 en prod et sandbox. Les 3 produits restent en Missing Metadata car l'accord Paid Apps n'est pas signé (seul Free Apps est en vigueur). Reste : Quentin met à jour l'entité légale (Business > Edit Legal Entity), signe le Paid Apps Agreement, remplit banque et fiscalité ; puis attacher les 3 produits à la version 1.0 avant de soumettre. Issuer ID du compte : c683b295-0dd1-44d5-a125-3f3e4db43c12 (la clé 8SF7458LGH n'a que le rôle Developer). Pro coupé en Release pour la 1.0 (PRO_ENABLED = NO) : cet accord ne bloque plus la première sortie.
 
 ## Todo
 - FL-10 P1 Vérifications sur appareil réel
@@ -75,8 +73,6 @@
   Croiser retard entrant, temps de correspondance minimum et distance entre portes ; calcul de "leave now" avec trajet MapKit et attente sécurité.
 - FL-28 P2 Connexion Google : fournisseur absent en prod, bouton masqué en Release `since:2026-12-01`
   Fournisseur pas activé dans Supabase prod. Décider : l'activer ou garder le bouton masqué. Google retiré des notes de review.
-- FL-45 P2 Tests Swift qui expirent sous charge du simulateur `since:2026-12-22`
-  Reste : Plusieurs tests ont expiré quand le simulateur était occupé, puis passé avec une attente plus longue. Rallonger les délais ou corriger la cause.
 
 ## Later
 - FL-16 P3 Plan de jet lag avec Prism
@@ -87,6 +83,8 @@
 - FL-47 P3 Nom de ville des aéroports partout (Milan au lieu de Ferno), comme dans la recherche
 
 ## Done
+- FL-45 P2 Tests Swift qui expirent sous charge du simulateur `since:2026-12-22` `done:2026-12-23`
+- FL-48 P1 Avion dessiné supprimé partout, photos à la place `since:2026-12-23` `done:2026-12-23`
 - FL-46 P1 Recherche : comprendre tout ce qu'on tape, réponse immédiate `since:2026-12-23` `done:2026-12-23`
 - FL-37 P2 Revue design utilisateur (Claude et Astra), texte minimal et vitesse `since:2026-12-21` `done:2026-12-22`
 - FL-11 P1 Compte démo pour la review Apple `since:2026-11-27` `done:2026-12-12`
