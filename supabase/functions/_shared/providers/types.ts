@@ -17,6 +17,7 @@ export type ProviderName =
   | "avinor"
   | "aerodatabox"
   | "free"
+  | "licensed"
   | "none";
 
 export const PROVIDER_NAMES: readonly ProviderName[] = [
@@ -29,6 +30,7 @@ export const PROVIDER_NAMES: readonly ProviderName[] = [
   "avinor",
   "aerodatabox",
   "free",
+  "licensed",
   "none",
 ];
 

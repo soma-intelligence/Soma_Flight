@@ -70,14 +70,14 @@ select lives_ok(
 select is((select distance_km between 4100 and 4200 from past_flights where id = 'e3000000-0000-0000-0000-000000000001'),
   true, 'an edit that keeps the route keeps the distance');
 
--- Archived rows stay read only.
+-- Archived rows cannot be edited; their owner may delete them (20261108000002).
 select is((select count(*) from past_flights), 4::bigint, 'A reads its archived, manual and imported rows');
 update past_flights set notes = 'mine now', seat = '1A' where source = 'archive';
 select is((select count(*) from past_flights where source = 'archive' and notes is null), 1::bigint,
   'an update of an archived row changes nothing');
 delete from past_flights where source = 'archive';
-select is((select count(*) from past_flights where source = 'archive'), 1::bigint,
-  'a delete of an archived row removes nothing');
+select is((select count(*) from past_flights where source = 'archive'), 0::bigint,
+  'the owner deletes an archived row');
 select throws_ok(
   $$update past_flights set source = 'archive' where id = 'e3000000-0000-0000-0000-000000000001'$$,
   '42501', null, 'a manual row cannot become archived');
@@ -136,7 +136,7 @@ reset role;
 select results_eq(
   $$select count(*), count(*) filter (where notes = 'B was here') from past_flights
     where user_id = 'a3a3a3a3-0000-0000-0000-000000000001'$$,
-  $$values (4::bigint, 0::bigint)$$,
+  $$values (3::bigint, 0::bigint)$$,
   'B changed and deleted none of A''s rows');
 
 -- The owner deletes its own manual row.

@@ -279,6 +279,59 @@ Deno.test("selected free: keyless sources work alone, a set key adds its source"
   );
 });
 
+Deno.test("licensed: the hosted project takes it, with only the sources the owner vouched for", async () => {
+  const run = async (vars: Record<string, string>) => {
+    const hosts: string[] = [];
+    const p = selectProviders({} as SupabaseClient, {
+      env: envOf({
+        SUPABASE_URL: "https://x.supabase.co",
+        STATUS_PROVIDER: "licensed",
+        BOARD_PROVIDER: "licensed",
+        POSITION_PROVIDER: "licensed",
+        AERODATABOX_KEY: "k",
+        AVIATIONSTACK_KEY: "k",
+        ...vars,
+      }),
+      directory,
+      now: () => NOW,
+      fetchFn: ((u: string) => {
+        hosts.push(new URL(u).host);
+        return Promise.resolve(
+          new Response(u.includes("avinor") ? "<airport/>" : "{}"),
+        );
+      }) as unknown as typeof fetch,
+      charge: () => memoryQuota(100),
+    });
+    assertEquals(p.names.status, "licensed");
+    await p.status.flightsByIdent("SK1461", NOW, NOW, "2026-12-22");
+    const at = await p.position.position({
+      provider_id: "x",
+      callsign: "SAS1",
+    });
+    assertEquals(at, null);
+    return hosts;
+  };
+  // A key alone proves nothing: it may be the free plan's.
+  assertEquals(await run({}), ["asrv.avinor.no"]);
+  assertEquals(await run({ AERODATABOX_COMMERCIAL: "yes" }), [
+    "asrv.avinor.no",
+  ]);
+  assertEquals(await run({ AERODATABOX_COMMERCIAL: "true" }), [
+    "prod.api.market",
+    "asrv.avinor.no",
+  ]);
+  // adsb.fi is personal use only: no secret lets it in, the non-commercial one included.
+  assertEquals(
+    await run({
+      AVIATIONSTACK_COMMERCIAL: "true",
+      ADSBLOL_COMMERCIAL: "true",
+      ADSBFI_COMMERCIAL: "true",
+      FREE_SOURCES_NONCOMMERCIAL: "true",
+    }),
+    ["api.aviationstack.com", "asrv.avinor.no", "api.adsb.lol"],
+  );
+});
+
 Deno.test("polling free sources is paced by the day, boards keep to their share", async () => {
   const calls: [string, number][] = [];
   const db = {

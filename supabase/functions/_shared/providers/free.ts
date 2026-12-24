@@ -162,6 +162,8 @@ export class FreeChain
   }
 
   position(q: PositionQuery): Promise<PositionRow | null> {
+    // No position source at all is "unknown", as with none: a flight page must not fail over it.
+    if (this.s.positions.length === 0) return Promise.resolve(null);
     return this.first<PositionProvider, PositionRow | null>(
       this.s.positions,
       (s) => s.position(q),
@@ -173,6 +175,7 @@ export class FreeChain
   aircraft(
     q: Parameters<AircraftProvider["aircraft"]>[0],
   ): Promise<AircraftInfo | null> {
+    if (this.s.positions.length === 0) return Promise.resolve(null);
     return this.first<
       PositionProvider & Partial<AircraftProvider>,
       AircraftInfo | null

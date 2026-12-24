@@ -9,10 +9,10 @@ import type { ProviderName } from "./types.ts";
 
 export type QuotaPeriod = "day" | "month";
 
-/** Providers counted here: AeroAPI has its own cap, "free" and "none" are not sources. */
+/** Providers counted here: AeroAPI has its own cap; "free", "licensed" and "none" are not sources. */
 export type CountedProvider = Exclude<
   ProviderName,
-  "aeroapi" | "free" | "none"
+  "aeroapi" | "free" | "licensed" | "none"
 >;
 
 /** How a provider's allowance is counted, and its free tier when no secret overrides it. */

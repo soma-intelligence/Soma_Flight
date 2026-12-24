@@ -58,7 +58,52 @@ none. The app credits adsb.lol (ODbL) and adsb.fi under Settings, Acknowledgemen
 under a `free:` flight that has a position.
 
 The hosted project refuses `free` and `adsbfi` and logs it, unless `FREE_SOURCES_NONCOMMERCIAL=true`. Do
-not set that once the app is on the App Store: move to a paid plan instead.
+not set that once the app is on the App Store: move to `licensed` instead.
+
+## The licensed chain (added 2026-12-23, for the public app)
+
+`licensed` is the same chain with only the sources whose terms allow a public app. The hosted project takes
+it without `FREE_SOURCES_NONCOMMERCIAL`. Flight ids stay `free:...`, so a switch either way keeps every row
+and every followed flight.
+
+| Source | In the chain when | Why |
+| --- | --- | --- |
+| Avinor | always | any lawful use, with the credit the app shows |
+| AeroDataBox | `AERODATABOX_COMMERCIAL=true` | true once the key belongs to a paid plan |
+| Aviationstack | `AVIATIONSTACK_COMMERCIAL=true` | true once the key belongs to a paid plan |
+| adsb.lol | `ADSBLOL_COMMERCIAL=true` | its terms do not address commercial use: true once they said yes |
+| adsb.fi | never | personal use only |
+
+With no position source the map draws the plane from the times, as it does today when none answers.
+
+Prices read 2026-12-23. All of them allow a public app, the first with no credit to show:
+
+| Plan | A month | Allowance | Notes |
+| --- | --- | --- | --- |
+| AeroDataBox Pro | $7.50 | 5,000 units, 2 a call | enough for the first users: about 80 calls a day |
+| AeroDataBox Starter | $19 | 40,000 units | the next step up, same code |
+| Aviationstack Basic | $49.99 | 10,000 requests | |
+| FlightLabs Starter | $24.99 | 4,000 calls | not in the chain |
+| FlightAware AeroAPI Standard | $100 minimum, plus use | pay per call | the only one that sends alerts as they happen |
+
+AeroDataBox terms, read 2026-12-23 (aerodatabox.com/terms): commercial use on paid plans (5.3); contents kept
+7 days at most on the standard plans (5.5), done by `prune_provider_contents()`; a traveller's own flown
+flights may be kept and exported for as long as they want them (5.8), which is what `past_flights` holds.
+
+Switch order, once the plan is bought. Each step can be undone alone.
+
+1. `supabase db push` (migration `20261224000001_provider_retention.sql`). It deletes unfollowed flights,
+   gate days and boards older than 7 days on its first night. That cannot be undone.
+2. Deploy the functions that call a provider: `maintenance`, `follow-flight`, `flight-lookup`,
+   `flight-position`, `airport-stats`, `airport-board`.
+3. `supabase secrets set AERODATABOX_KEY=... AERODATABOX_COMMERCIAL=true AERODATABOX_MONTHLY_UNITS=5000`
+4. `supabase secrets set STATUS_PROVIDER=licensed BOARD_PROVIDER=licensed POSITION_PROVIDER=licensed`
+5. Look one flight up and open one board, then `supabase secrets unset FREE_SOURCES_NONCOMMERCIAL`.
+
+Undo steps 3 to 5: set the three providers back to `free` and `FREE_SOURCES_NONCOMMERCIAL=true`.
+
+The app's Acknowledgements still name adsb.fi while the test chain uses it. Remove that line in the first
+build after the switch.
 
 `RADAR_PROVIDER=adsblol` (or `adsbfi`) feeds the nearby radar without AeroAPI. Those sources know no
 route, so origin and destination are empty.

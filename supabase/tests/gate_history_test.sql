@@ -105,7 +105,7 @@ select throws_ok($$select gate_history('AF84', 'KSFO', 'AF', '2026-10-30')$$, '4
   'anon cannot call it');
 reset role;
 
-select is((select count(*) from cron.job where jobname = 'gate-history-prune'), 1::bigint,
+select is((select count(*) from cron.job where jobname = 'provider-contents-prune'), 1::bigint,
   'old days are pruned daily');
 
 select * from finish();

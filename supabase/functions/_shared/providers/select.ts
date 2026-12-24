@@ -1,11 +1,14 @@
 // Which provider answers each capability, from function secrets:
-//   STATUS_PROVIDER    aeroapi (default) | aviationstack | flightlabs | aerodatabox | avinor | free | none
-//   BOARD_PROVIDER     aeroapi (default) | aviationstack | flightlabs | aerodatabox | avinor | free | none
-//   POSITION_PROVIDER  aeroapi (default) | aviationstack | flightlabs | opensky | adsblol | adsbfi | free | none
+//   STATUS_PROVIDER    aeroapi (default) | aviationstack | flightlabs | aerodatabox | avinor | free | licensed | none
+//   BOARD_PROVIDER     aeroapi (default) | aviationstack | flightlabs | aerodatabox | avinor | free | licensed | none
+//   POSITION_PROVIDER  aeroapi (default) | aviationstack | flightlabs | opensky | adsblol | adsbfi | free | licensed | none
 // Keys: AEROAPI_KEY, AVIATIONSTACK_KEY, FLIGHTLABS_KEY, AERODATABOX_KEY, OPENSKY_CLIENT_ID +
 // OPENSKY_CLIENT_SECRET and ADSBLOL_KEY (both optional). Avinor and adsb.fi take none.
 // "free" chains every free source that is ready (free.ts). It and adsbfi are for non-commercial use:
 // the hosted project refuses them unless FREE_SOURCES_NONCOMMERCIAL=true.
+// "licensed" is the same chain for the public app, with only the sources whose terms allow commercial
+// use: Avinor, and each keyed source once its secret says the plan behind the key is a paid one
+// (LICENSED_ENV below). Flight ids stay "free:...", so switching from one to the other keeps every row.
 // Unset selection secrets keep today's AeroAPI behaviour.
 // A value a capability does not support (opensky for status, a typo) fails closed: it selects none
 // and logs, so no request goes to a provider nobody chose.
@@ -60,6 +63,7 @@ export const SUPPORTED: Record<Capability, readonly ProviderName[]> = {
     "aerodatabox",
     "avinor",
     "free",
+    "licensed",
     "none",
   ],
   board: [
@@ -69,6 +73,7 @@ export const SUPPORTED: Record<Capability, readonly ProviderName[]> = {
     "aerodatabox",
     "avinor",
     "free",
+    "licensed",
     "none",
   ],
   position: [
@@ -79,12 +84,30 @@ export const SUPPORTED: Record<Capability, readonly ProviderName[]> = {
     "adsblol",
     "adsbfi",
     "free",
+    "licensed",
     "none",
   ],
 };
 
 /** Personal, non-commercial terms: never on the hosted project by accident. */
 const NONCOMMERCIAL: readonly string[] = ["free", "adsbfi"];
+
+/**
+ * The secret that vouches for a source's commercial terms in the "licensed" chain, "true" once the
+ * owner holds a plan (or a written yes) that allows a public app. Avinor's open terms need none.
+ */
+export const LICENSED_ENV: Partial<Record<ProviderName, string>> = {
+  aerodatabox: "AERODATABOX_COMMERCIAL",
+  aviationstack: "AVIATIONSTACK_COMMERCIAL",
+  adsblol: "ADSBLOL_COMMERCIAL",
+};
+
+/** True when the owner vouched for this source's commercial use. adsb.fi never can be: personal use only. */
+export function licensed(name: ProviderName, env: Env): boolean {
+  if (name === "avinor") return true;
+  const secret = LICENSED_ENV[name];
+  return secret !== undefined && env(secret) === "true";
+}
 
 /** False for a non-commercial source on the hosted project, unless a secret vouches for the use. */
 export function allowedHere(name: string, env: Env): boolean {
@@ -347,7 +370,10 @@ export function selectProviders(
           ));
         break;
       case "free":
-        made = freeChain();
+        made = chain(() => true);
+        break;
+      case "licensed":
+        made = chain((source) => licensed(source, env));
         break;
       default:
         made = none;
@@ -358,8 +384,9 @@ export function selectProviders(
   /**
    * Every free source that is ready: keyless ones always, the others once their key is set. OpenSky
    * is left out (any for-profit entity needs its written licence) and so is FlightLabs (a 7 day trial).
+   * `allows` narrows it to the sources this selection may use.
    */
-  const freeChain = (): Any => {
+  const chain = (allows: (source: ProviderName) => boolean): Any => {
     // The poller spreads each allowance over the month here, per source: maintenance paces one
     // provider by name and "free" is several.
     const charge = (share: number) => (p: CountedProvider): QuotaCharge => {
@@ -372,7 +399,7 @@ export function selectProviders(
       };
     };
     const ready = (names: ProviderName[], share: number) =>
-      names.map((n) => build(n, charge(share)));
+      names.filter(allows).map((n) => build(n, charge(share)));
     const keyed: ProviderName[] = [];
     if (env("AERODATABOX_KEY")) keyed.push("aerodatabox");
     if (env("AVIATIONSTACK_KEY")) keyed.push("aviationstack");
