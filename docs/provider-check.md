@@ -127,3 +127,34 @@ The AeroAPI OpenAPI file (4.17.1) publishes no prices, so these come from the pr
 ## Alert webhook secret
 
 The AeroAPI alert callback has no signature or auth header, so `aeroapi-webhook` is gated by `?secret=` in the callback URL (`verify_jwt = false`). Use 32 random bytes or more. The URL shows up in Supabase function request logs and in the FlightAware alert config. Rotate: set `WEBHOOK_SECRET_PREVIOUS` to the old value and `WEBHOOK_SECRET` to the new one, change the callback URL at FlightAware (`/alerts/endpoint` and any alert with its own target_url), then remove the old value.
+
+## 7. Terms re-read and switch-on decision (2026-12-12, FL-6)
+
+Re-read on 2026-12-12 from public pages, no login: https://www.flightaware.com/commercial/aeroapi/ (tiers and pricing), https://www.flightaware.com/aeroapi/portal/ and https://www.flightaware.com/about/terms-of-use (site terms). The FAQ URL answers 404.
+
+### What the public pages say
+
+- **Tiers unchanged.** Personal: "Storage and distribution of derivative works for personal or academic purposes only", no minimum, 10 result sets a minute. Standard: "Storage and distribution of derivative works for business or business-to-consumer purposes", $100 monthly minimum, 5 result sets a second, alerts and 500,000 history result sets a month. Premium adds B2B, $1,000 minimum. A public App Store app is B2C, so Standard is the right tier and Personal must never ship.
+- **Usage price.** "The first $1000 of usage per month is always billed at list price"; volume discounts start above that.
+- **Route search price corrected.** The verbatim table lists `/airports/{id}/flights/to/{dest_id}` at $0.050 per result set, not the $0.020 stand-in of section 6. `ENDPOINT_COST` in `supabase/functions/_shared/aeroapi.ts` now uses 0.05, so the daily cap counts route searches at their real price (the old value undercounted them by 2.5 times).
+- **Still unverified:** `/schedules/{date_start}/{date_end}` and `/history/flights/{ident}` were seen only in a page summary, not in the verbatim table. Both stay at the cautious 0.02 stand-in. Check them on the pricing page at purchase.
+- **Site terms that apply to the API:** item 19, "Any products, APIs, and data, for which you pay FlightAware may be used solely in accordance with the specific terms of any additional license provided to you at the time of purchase", and no reproduction or distribution "unless FlightAware has granted you an express license". Item 11 bars use "for any aviation, commercial, operational... or safety-critical activity that relies on the availability, validity, or accuracy of FlightAware data". Item 20 bars betting and prediction markets. Soma Flight is a consumer tracker with no safety-critical or betting use; the store copy and the support page must not present the data as operational or safety advice.
+- **Not public:** the AeroAPI data licence itself (attribution, cache and retention limits, raw data redistribution). Item 19 says it is "provided to you at the time of purchase". It cannot be read before the signup page.
+
+### Decision (taken alone, the owner asked for the most cautious and reversible option)
+
+1. **No subscription tonight.** Subscribing is a paid commitment ($100 a month minimum plus usage), and GOAL.md says no paid key without the owner's explicit yes. Nothing was bought, no secret was set, nothing was deployed.
+2. **Production stays fail-closed.** `SCHEDULES_ENABLED = NO` stays in all four xcconfigs and no cloud secret changes. `docs/operations.md` records `BOARD_PROVIDER=aviationstack` on its free tier since 2026-11-14; that tier is "Personal use" only, so before the app goes public set `BOARD_PROVIDER=none` until step 4 below (not done tonight: it is a cloud change). Without `AEROAPI_KEY`, `flight-lookup`, `flight-schedules`, `flight-insights` and the radar answer 503 or unavailable and the app says so. Release never shows fakes.
+3. **Read the licence on the signup page before paying.** If it requires a FlightAware credit, add it to the flight screen and the About page before the switch. If it caps retention below what Passport keeps (landed flights stay in history), store only our derived fields (times, gate, delay) and drop raw records. If it bars B2C on Standard or asks for Premium, stop and reopen the Cirium question (section 5).
+
+### Switch-on order, once the owner has subscribed
+
+Each step can be undone on its own; the undo is on the same line.
+
+1. Set the spend guard first: `supabase secrets set AEROAPI_DAILY_CAP_USD=10` (low for the first week; raise when real usage is known). Undo: set it back to 50.
+2. Set the key: `supabase secrets set AEROAPI_KEY=<Standard key>`. Status, follow, insights and alerts go live at once (they already default to `aeroapi`). Undo: `supabase secrets unset AEROAPI_KEY`; every caller fails closed again.
+3. Register the webhook (`maintenance` alerts mode, callback URL with `?secret=`), then follow one real flight and check one alert lands in `aeroapi-webhook` logs and one push reaches the phone.
+4. **`BOARD_PROVIDER`**: switch to `aeroapi` after step 3 passed and one day of `usage_counters` sits under the cap. Keep `BOARD_LIST_LIVE=false` (live numbers on the airport card only, no cold list of 20 airports). Undo: `supabase secrets set BOARD_PROVIDER=none`.
+5. **`SCHEDULES_ENABLED`**: switch last, because it needs a new app build. Deploy `flight-schedules`, call it once by hand and confirm the price per result set on the FlightAware usage page, then set `SCHEDULES_ENABLED = YES` in `Apps/iOS/Config.Release.xcconfig` and `Apps/macOS/Config.Release.xcconfig` (Debug too if wanted) for the next build. Undo: the server side alone is enough (`supabase secrets unset AEROAPI_KEY` or undeploy), the app then shows its "service unavailable" copy.
+
+Watch spend each day of the first week: `select endpoint, calls, estimated_cost from usage_counters where day = current_date;`.

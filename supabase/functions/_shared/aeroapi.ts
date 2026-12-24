@@ -31,8 +31,9 @@ export type AirportListKind =
 /**
  * Estimated cost in USD per result set (page), keyed by endpoint template.
  * Source: docs/provider-check.md (official pricing page, checked 2026-10-28).
- * UNVERIFIED: /airports/{id}/flights/to/{dest_id} is not on the pricing page; 0.02 is the
- * combined-board price used as a stand-in. The OpenAPI file publishes no prices.
+ * /airports/{id}/flights/to/{dest_id} is $0.050 per result set in the verbatim pricing table, read
+ * again on 2026-12-12 (docs/provider-check.md section 7); it was a 0.02 stand-in before, which let the
+ * daily cap undercount route searches. The OpenAPI file publishes no prices.
  * UNVERIFIED: /history/flights/{ident} is not in docs/provider-check.md either; 0.02 is a cautious
  * stand-in (four times the live flight info price), so the spend cap errs on the safe side. Confirm
  * before purchase.
@@ -49,7 +50,7 @@ export const ENDPOINT_COST: Record<string, number> = {
   "/airports/{id}/flights/arrivals": 0.005,
   "/airports/{id}/flights/scheduled_departures": 0.005,
   "/airports/{id}/flights/scheduled_arrivals": 0.005,
-  "/airports/{id}/flights/to/{dest_id}": 0.02,
+  "/airports/{id}/flights/to/{dest_id}": 0.05,
   "/schedules/{date_start}/{date_end}": 0.02,
   "/flights/search": 0.05,
   "/alerts": 0,
