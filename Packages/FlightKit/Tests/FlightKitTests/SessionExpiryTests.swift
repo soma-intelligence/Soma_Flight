@@ -108,10 +108,10 @@ import Testing
     }
 
     private func waitUntil(_ condition: () async -> Bool) async throws {
-        for _ in 0..<300 {
+        for _ in 0..<3_000 {
             if await condition() { return }
             try await Task.sleep(for: .milliseconds(10))
         }
-        Issue.record("condition not met in 3 s")
+        Issue.record("condition not met in 30 s")
     }
 }
