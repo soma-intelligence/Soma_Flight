@@ -800,7 +800,9 @@ struct SettingsMenuRow<Choices: View>: View {
         Menu { choices } label: {
             SettingsRow(icon: icon, title: title, tint: tint, last: last) {
                 HStack(spacing: 4) {
+                    // One line: in the largest text sizes "Kilometers" broke over three.
                     Text(ui: value).foregroundStyle(Theme.secondary)
+                        .lineLimit(1).minimumScaleFactor(0.6)
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Theme.secondary)

@@ -2,6 +2,23 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    "%lld ILS outages": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%lld pannes d'ILS"}}}},
+    "%lld runway closures": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%lld pistes fermées"}}}},
+    "%lld percent of my flights arrived late. %@": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%1$lld pour cent de mes vols sont arrivés en retard. %2$@"}}}},
+    "Flights per weekday, busiest %@, %lld of %lld flights": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Vols par jour de la semaine, maximum le %1$@, %2$lld vols sur %3$lld"}}}},
+    "Your busiest day, %lld of %lld flights": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Ton jour le plus chargé, %1$lld vols sur %2$lld"}}}},
+    "%lld of %lld flights": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%1$lld vols sur %2$lld"}}}},
+    "%lld of 1 flight": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%lld vol sur 1"}}}},
+    "%lld of %lld late": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%1$lld sur %2$lld en retard"}}}},
+    "Late flights ran %@ behind on average": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%@ de retard moyen sur les vols en retard"}}}},
+    "Based on %lld of %lld flights with arrival times.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Calculé sur %1$lld vols sur %2$lld, ceux dont l'heure d'arrivée est connue."}}}},
+    "Based on %lld of 1 flight with arrival times.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Calculé sur %lld vol sur 1, si son heure d'arrivée est connue."}}}},
+    "%lld have none.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%lld n'en ont pas."}}}},
+    "%lld canceled and %lld diverted.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Annulés : %1$lld. Déroutés : %2$lld."}}}},
+    "%lld canceled.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Annulés : %lld."}}}},
+    "%lld diverted.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Déroutés : %lld."}}}},
+    "Travel Tools": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Outils de voyage"}}}},
+    "Worked out on this device from your flight history.": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Calculé sur cet appareil à partir de ton historique de vols."}}}},
     "%@ suggestions": {
       "localizations": {
         "fr": {

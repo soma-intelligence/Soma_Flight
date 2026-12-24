@@ -105,7 +105,7 @@ public struct SearchView: View {
                     Button(action: onClose) {
                         Text(ui: "Cancel")
                             .scaledFont(17)
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                             .frame(minWidth: 44, minHeight: 44)
                             .contentShape(Rectangle())
                     }

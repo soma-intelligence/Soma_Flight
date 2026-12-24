@@ -179,7 +179,7 @@ struct DepartArrive: View {
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .foregroundStyle(Theme.secondary.opacity(0.85))
+                .foregroundStyle(Theme.secondary)
                 .layoutPriority(1)
             }
             Rectangle().fill(Theme.separator).frame(height: 1).frame(maxWidth: .infinity)

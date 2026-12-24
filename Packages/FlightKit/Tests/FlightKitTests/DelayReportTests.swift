@@ -208,6 +208,25 @@ struct ExportHeadlineTests {
 
 /// The report's words.
 struct DelayFactsTests {
+    /// The report's lines, the info subtitle and the Travel Tools section, as the compiler writes their keys:
+    /// each has its French line, so no English shows on a French phone.
+    @Test func theCatalogHasTheFrenchLines() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Apps/Shared/Localizable.xcstrings")
+        let json = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any]
+        let strings = json["strings"] as! [String: Any]
+        for key in DelayFacts.catalogKeys + ["%lld of %lld late", "Travel Tools",
+                                             "%lld percent of my flights arrived late. %@",
+                                             "Your busiest day, %lld of %lld flights", "%lld ILS outages", "%lld runway closures",
+                                             "Flights per weekday, busiest %@, %lld of %lld flights",
+                                             "Worked out on this device from your flight history."] {
+            let entry = strings[key] as? [String: Any]
+            let fr = ((entry?["localizations"] as? [String: Any])?["fr"] as? [String: Any])?["stringUnit"] as? [String: Any]
+            #expect((fr?["value"] as? String)?.isEmpty == false, "no French line for \(key)")
+        }
+    }
+
     @Test func copy() {
         #expect(DelayFacts.board(445) == ("7", "HRS"))
         #expect(DelayFacts.board(60) == ("1", "HR"))

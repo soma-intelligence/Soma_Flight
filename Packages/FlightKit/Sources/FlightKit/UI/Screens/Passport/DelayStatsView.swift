@@ -359,14 +359,26 @@ struct LateArrivalRow: View {
 
 /// The Delay Report's words and numbers as text.
 enum DelayFacts {
+    /// The keys of the lines below, as the compiler writes them, for the catalog test.
+    static let catalogKeys = [
+        "%lld of %lld flights", "%lld of 1 flight", "%lld flights", "1 flight",
+        "Late flights ran %@ behind on average", "No flight landed late",
+        "None of these flights has an arrival time yet",
+        "Based on %lld of %lld flights with arrival times.", "Based on %lld of 1 flight with arrival times.",
+        "1 has none.", "%lld have none.", "%lld canceled and %lld diverted.", "%lld canceled.", "%lld diverted.",
+        "Late means any minute after schedule.",
+    ]
+
     /// "21 of 47 flights": those with an arrival time (`basis` says what late means and what is left out).
     static func shareLine(_ s: DelayReport.Share) -> String {
-        guard s.of > 0 else { return "None of these flights has an arrival time yet" }
-        return "\(s.late) of \(flights(s.of))"
+        guard s.of > 0 else { return Format.words("None of these flights has an arrival time yet") }
+        return s.of == 1 ? Format.words("\(s.late) of 1 flight") : Format.words("\(s.late) of \(s.of) flights")
     }
 
     /// "1 flight", "47 flights".
-    static func flights(_ n: Int) -> String { n == 1 ? "1 flight" : "\(n) flights" }
+    static func flights(_ n: Int) -> String {
+        n == 1 ? Format.words("1 flight") : Format.words("\(n) flights")
+    }
 
     /// What the flap board spells: whole hours from one hour up ("7", "HRS"), else minutes ("45", "MIN").
     static func board(_ minutes: Int) -> (value: String, unit: String) {
@@ -379,7 +391,8 @@ enum DelayFacts {
 
     /// "Late flights ran 21m behind on average".
     static func averageLine(_ average: Int, late: Int) -> String {
-        late == 0 ? "No flight landed late" : "Late flights ran \(Format.minutes(average)) behind on average"
+        late == 0 ? Format.words("No flight landed late")
+            : Format.words("Late flights ran \(Format.minutes(average)) behind on average")
     }
 
     /// The strip's duration: "1H 31M", "45 MIN".
@@ -414,13 +427,16 @@ enum DelayFacts {
 
     /// "Based on 47 of 57 flights with arrival times. 10 have none." and the canceled and diverted ones.
     static func basis(_ r: DelayReport) -> String {
-        var parts = ["Based on \(r.withTimes) of \(flights(r.flights)) with arrival times."]
-        if r.noData > 0 { parts.append(r.noData == 1 ? "1 has none." : "\(r.noData) have none.") }
-        let other = [r.canceled > 0 ? "\(r.canceled) canceled" : nil, r.diverted > 0 ? "\(r.diverted) diverted" : nil]
-            .compactMap { $0 }
-        if !other.isEmpty { parts.append(other.joined(separator: " and ").prefix(1).uppercased()
-                                         + other.joined(separator: " and ").dropFirst() + ".") }
-        parts.append("Late means any minute after schedule.")
+        var parts = [r.flights == 1 ? Format.words("Based on \(r.withTimes) of 1 flight with arrival times.")
+            : Format.words("Based on \(r.withTimes) of \(r.flights) flights with arrival times.")]
+        if r.noData > 0 { parts.append(r.noData == 1 ? Format.words("1 has none.") : Format.words("\(r.noData) have none.")) }
+        switch (r.canceled > 0, r.diverted > 0) {
+        case (true, true): parts.append(Format.words("\(r.canceled) canceled and \(r.diverted) diverted."))
+        case (true, false): parts.append(Format.words("\(r.canceled) canceled."))
+        case (false, true): parts.append(Format.words("\(r.diverted) diverted."))
+        case (false, false): break
+        }
+        parts.append(Format.words("Late means any minute after schedule."))
         return parts.joined(separator: " ")
     }
 
