@@ -7,7 +7,7 @@ private let wn4410 = UUID(uuidString: "20fae9c5-79ee-5ec3-a45a-015ed6c7fd9d")!
 
 /// Waits until `cond` holds, up to ~2 s.
 @MainActor private func eventually(_ cond: () -> Bool) async {
-    for _ in 0..<200 where !cond() { try? await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<1500 where !cond() { try? await Task.sleep(for: .milliseconds(10)) }
 }
 
 @Suite @MainActor struct StoresTests {

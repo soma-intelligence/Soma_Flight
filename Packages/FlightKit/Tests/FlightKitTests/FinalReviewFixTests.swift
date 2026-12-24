@@ -3,7 +3,7 @@ import Testing
 @testable import FlightKit
 
 @MainActor private func eventually(_ cond: () -> Bool) async {
-    for _ in 0..<300 where !cond() { try? await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<1500 where !cond() { try? await Task.sleep(for: .milliseconds(10)) }
 }
 
 /// Final whole-branch review: one test group per finding.

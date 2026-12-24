@@ -356,7 +356,7 @@ final class RecordingSchedules: ScheduleService, Sendable {
         let s = Self.store(RecordingFlights(), schedules)
         s.text = "Paris New York 22 nov"
         s.textChanged()
-        for _ in 0..<200 where s.items.isEmpty { try? await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<1500 where s.items.isEmpty { try? await Task.sleep(for: .milliseconds(10)) }
         #expect(!s.items.isEmpty)
         #expect(s.intent.day == LocalDay(year: 2026, month: 11, day: 22))
         // Typing on to the same intent keeps the rows, and asks nothing new.

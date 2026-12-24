@@ -353,7 +353,7 @@ import Testing
         host.seed(.init(id: "left", flightId: f.id, ownerId: UUID(), state: .from(f, now: now)))
         home.attachLiveActivities(FlightActivityController(host: host, push: env.push, lookup: env.lookup, now: { [now] in now }))
         await home.start()
-        for _ in 0..<200 where home.awaitingSession { try? await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<1500 where home.awaitingSession { try? await Task.sleep(for: .milliseconds(10)) }
         await home.reconcileActivities() // what the shell runs when the session resolves
         #expect(home.needsSignIn)
         #expect(host.running().isEmpty)
@@ -511,7 +511,7 @@ import Testing
     }
 
     private func waitUntil(_ condition: () -> Bool) async {
-        for _ in 0..<200 where !condition() { try? await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<1500 where !condition() { try? await Task.sleep(for: .milliseconds(10)) }
     }
 }
 

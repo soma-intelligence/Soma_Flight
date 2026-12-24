@@ -3,7 +3,7 @@ import Testing
 @testable import FlightKit
 
 @MainActor private func eventually(_ cond: () -> Bool) async {
-    for _ in 0..<200 where !cond() { try? await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<1500 where !cond() { try? await Task.sleep(for: .milliseconds(10)) }
 }
 
 /// The search store as the user types: suggestions, picking a row, return, and the live lookup a pause

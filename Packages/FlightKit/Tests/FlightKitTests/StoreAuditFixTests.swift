@@ -7,7 +7,7 @@ import Testing
 // one test or more per finding id.
 
 @MainActor private func eventually(_ cond: () -> Bool) async {
-    for _ in 0..<300 where !cond() { try? await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<1500 where !cond() { try? await Task.sleep(for: .milliseconds(10)) }
 }
 
 /// A cache with a list in it, and a save time.

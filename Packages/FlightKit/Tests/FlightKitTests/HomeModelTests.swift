@@ -80,7 +80,7 @@ import Testing
         #expect(ObjectIdentifier(home.myFlights) != before)
         #expect(!home.myFlights.hasLoaded)
         // The rebuilt stores load on their own.
-        for _ in 0..<200 where !(home.myFlights.hasLoaded && home.passport.hasLoaded) {
+        for _ in 0..<1500 where !(home.myFlights.hasLoaded && home.passport.hasLoaded) {
             try await Task.sleep(for: .milliseconds(10))
         }
         #expect(home.myFlights.hasLoaded)

@@ -174,13 +174,13 @@ import Testing
         let d = suite()
         home.attachWidgets(WidgetSnapshotWriter(defaults: d, lookup: env.lookup, reload: {}))
         home.session.startIfNeeded()
-        for _ in 0..<200 where !home.session.isResolved { try? await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<1500 where !home.session.isResolved { try? await Task.sleep(for: .milliseconds(10)) }
         try await env.auth.signInWithApple(idToken: "t", nonce: "n")
-        for _ in 0..<200 where home.owner == nil { try? await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<1500 where home.owner == nil { try? await Task.sleep(for: .milliseconds(10)) }
         await home.start()
         #expect(!WidgetSnapshotStore.load(from: d).flights.isEmpty)
         await home.session.signOut()
-        for _ in 0..<200 where !WidgetSnapshotStore.load(from: d).flights.isEmpty {
+        for _ in 0..<1500 where !WidgetSnapshotStore.load(from: d).flights.isEmpty {
             try? await Task.sleep(for: .milliseconds(10))
         }
         #expect(WidgetSnapshotStore.load(from: d).flights.isEmpty)

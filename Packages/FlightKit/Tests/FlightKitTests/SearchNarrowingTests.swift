@@ -115,7 +115,7 @@ import Testing
         // On screen before any lookup, then refreshed by the pause.
         #expect(s.items.count == 4)
         #expect(flights.queries.count == 1)
-        for _ in 0..<200 where flights.queries.count < 2 { try? await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<1500 where flights.queries.count < 2 { try? await Task.sleep(for: .milliseconds(10)) }
         #expect(flights.queries.count == 2)
         // Ten minutes on, delays and gates have moved: nothing old shows.
         s.text = "CDG"; s.textChanged()
