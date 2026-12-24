@@ -183,7 +183,7 @@ extension ComponentSnapshotTests {
         }
         let signedOut = SessionStore(auth: FakeAuthService())
         try screen("sign-in", height: 852) {
-            SignInView(session: signedOut)
+            SignInView(session: signedOut, onEmail: { _ in true })
         }
     }
 }

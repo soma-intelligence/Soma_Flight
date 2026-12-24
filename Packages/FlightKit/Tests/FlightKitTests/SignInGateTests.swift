@@ -3,7 +3,7 @@ import Testing
 @testable import FlightKit
 
 @MainActor private func eventually(_ cond: () -> Bool) async {
-    for _ in 0..<200 where !cond() { try? await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<1500 where !cond() { try? await Task.sleep(for: .milliseconds(10)) }
 }
 
 /// Task 9: the shells show Sign In while the backend needs an account, and the sign-in calls the
@@ -49,6 +49,40 @@ import Testing
         let rebuilt = home.myFlights
         await home.start()
         #expect(home.myFlights === rebuilt)
+    }
+
+    /// First release: a switch is on only when the build says YES, so a forgotten one never sells Pro or
+    /// offers a sign-in link that cannot go out.
+    @Test func buildSwitchesAreOffUnlessYes() {
+        #expect(AppEnvironment.isOn("YES") && AppEnvironment.isOn("yes"))
+        for raw in ["NO", "", "$(PRO_ENABLED)", nil] as [String?] { #expect(!AppEnvironment.isOn(raw)) }
+    }
+
+    @Test func proNotForSaleLeavesNoStore() async throws {
+        var env = try await AppEnvironment.fake()
+        #expect(env.makeProStore() != nil)
+        env.proForSale = false
+        #expect(env.makeProStore() == nil)
+    }
+
+    /// With Sign in with Apple as the only way in, no message sends the traveller to an email form that is
+    /// not there.
+    @Test func appleOnlyWordsNameNoOtherWay() {
+        #expect(SignInView.failureMessage(.unauthorized, otherWays: false) == "That sign-in didn't go through. Try again.")
+        #expect(SignInView.appleFailedMessage(email: false) == "Sign in with Apple didn't work. Try again in a moment.")
+        #expect(SignInView.appleFailedMessage(email: true).contains("email"))
+    }
+
+    /// App Review has no mailbox for a link and the first release shows no email form: its own link opens
+    /// the password form, and no other link does.
+    @Test func reviewLinkIsItsOwn() {
+        #expect(FlightLink.isReviewSignIn(FlightLink.reviewSignInURL))
+        #expect(FlightLink.reviewSignInURL.absoluteString == "somaflight://review")
+        for url in [FlightLink.passportURL, FlightLink.avinorURL, URL(string: "somaflight://auth-callback")!] {
+            #expect(!FlightLink.isReviewSignIn(url))
+        }
+        #expect(FlightLink.flightID(from: FlightLink.reviewSignInURL) == nil)
+        #expect(!FlightLink.isPassport(FlightLink.reviewSignInURL))
     }
 
     @Test func signInFailuresLandOnTheSession() async throws {

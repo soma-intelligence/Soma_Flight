@@ -101,6 +101,10 @@ public struct FriendPageView: View {
             .buttonStyle(.plain)
             .disabled(store.isPending(friend.id))
             .accessibilityValue(store.isPending(friend.id) ? Text("In progress") : Text(verbatim: ""))
+
+            // A friend's name and photo are theirs: App Store rule 1.2 asks for a way to report them.
+            ContactSupportLink(subject: SupportContact.reportSubject(friend: friend.id), title: "Report This Person")
+                .frame(maxWidth: .infinity)
         }
         .scaledPadding(.horizontal, Theme.gutter)
         .scaledPadding(.bottom, 32)

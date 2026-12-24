@@ -231,6 +231,14 @@ public enum FlightLink {
         url.scheme?.lowercased() == scheme && url.host()?.lowercased() == "avinor"
     }
 
+    /// Opens the password form on Sign In, for the one account that has a password (App Review). Written in
+    /// the review notes; needed only while Sign in with Apple is the one way in on screen.
+    public static let reviewSignInURL = URL(string: "\(scheme)://review")!
+
+    public static func isReviewSignIn(_ url: URL) -> Bool {
+        url.scheme?.lowercased() == scheme && url.host()?.lowercased() == "review"
+    }
+
     /// The link Siri and Shortcuts open for the year's passport.
     public static let passportURL = URL(string: "\(scheme)://passport")!
 

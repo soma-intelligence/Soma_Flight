@@ -10,7 +10,7 @@ Optional: ASC_REVIEW_PHONE, ASC_DEMO_USER, ASC_DEMO_PASSWORD for App Review info
 
 What it sets: categories, content rights, name, subtitle and privacy URL, version copyright,
 description, keywords, promotional text, support and marketing URLs, the age rating
-questionnaire (all None or No), price Free, App Review contact and notes, the iPhone 6.9 inch
+questionnaire (all None or No), manual release after approval, price Free, App Review contact and notes, the iPhone 6.9 inch
 screenshots, and the build. It never submits for review. App Privacy answers have no public
 API: fill them in the web page from the table in listing.md.
 """
@@ -151,7 +151,7 @@ def main():
     vid = version["id"]
     print("version", version["attributes"]["versionString"], version["attributes"]["appStoreState"])
     asc.send("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid, "attributes": {
-        "copyright": data["copyright"], "releaseType": "AFTER_APPROVAL"}}})
+        "copyright": data["copyright"], "releaseType": "MANUAL"}}})
 
     vloc = next(l for l in asc.get(f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations")["data"]
                 if l["attributes"]["locale"] == LOCALE)

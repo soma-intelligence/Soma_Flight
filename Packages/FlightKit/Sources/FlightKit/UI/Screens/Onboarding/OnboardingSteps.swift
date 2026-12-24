@@ -379,18 +379,20 @@ extension OnboardingFlow {
             .padding(.top, 22)
             Spacer()
             if let error = home.session.error {
-                ErrorBanner(error: error, message: SignInView.failureMessage(error))
+                ErrorBanner(error: error, message: SignInView.failureMessage(error, otherWays: home.env.emailSignIn))
                     .padding(.bottom, 10)
             }
             appleButton
-            OnboardingButton(title: "Continue with Email", kind: .dark) {
-                if home.env.requiresSignIn {
-                    emailSheet = true
-                } else {
-                    Task { _ = await home.session.signInWithEmail("traveller@example.com") }
+            if home.env.emailSignIn {
+                OnboardingButton(title: "Continue with Email", kind: .dark) {
+                    if home.env.requiresSignIn {
+                        emailSheet = true
+                    } else {
+                        Task { _ = await home.session.signInWithEmail("traveller@example.com") }
+                    }
                 }
+                .padding(.top, 10)
             }
-            .padding(.top, 10)
         }
         .padding(.top, 92)
         .padding(.horizontal, 20)

@@ -109,8 +109,8 @@ struct SomaFlightMacApp: App {
                     // Travel documents sync with the account, sealed on the device.
                     Task { await documents.attach(cloud: built.env.travelVault) }
                     let store = built.env.makeProStore()
-                    store.currentUser = { [weak built] in built?.session.session?.userId }
-                    store.start()
+                    store?.currentUser = { [weak built] in built?.session.session?.userId }
+                    store?.start()
                     pro = store
                     home = built
                     BundledTables.warm()
@@ -160,6 +160,7 @@ struct SomaFlightMacApp: App {
     /// is a sign-in link.
     @MainActor static func open(_ url: URL, in home: HomeModel) async {
         if FlightLink.isPassport(url) { home.passportRequested = true; return }
+        if FlightLink.isReviewSignIn(url) { home.reviewSignIn = true; return }
         if await home.handleInvite(url: url) { return }
         if PassFile.isPassFile(url) {
             await home.importPass(from: url)

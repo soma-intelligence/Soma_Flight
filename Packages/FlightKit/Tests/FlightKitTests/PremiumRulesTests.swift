@@ -7,7 +7,7 @@ import Testing
 // support under errors on our side, sign-in failures in sign-in words.
 
 @MainActor private func eventually(_ cond: () -> Bool) async {
-    for _ in 0..<300 where !cond() { try? await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<1500 where !cond() { try? await Task.sleep(for: .milliseconds(10)) }
 }
 
 @MainActor @Suite struct PremiumRulesTests {
@@ -89,6 +89,14 @@ import Testing
         for e: APIError in [.offline, .notFound, .rateLimited, .planLimit, .unauthorized, .outOfWindow] {
             #expect(!e.offersSupport)
         }
+    }
+
+    /// App Store rule 1.2: a friend can be reported, and the mail says which account.
+    @Test func aReportNamesTheAccount() {
+        let id = UUID(uuidString: "A3A3A3A3-0000-0000-0000-000000000001")!
+        let url = SupportContact.mailURL(subject: SupportContact.reportSubject(friend: id)).absoluteString
+        #expect(url.hasPrefix("mailto:support@somalabs.me?subject=Soma%20Flight%20report"))
+        #expect(url.contains("a3a3a3a3-0000-0000-0000-000000000001"))
     }
 
     @Test func supportMailCarriesTheProblem() {

@@ -2,6 +2,32 @@
 
 State on 2026-10-29 (Task 12), re-audited 2026-10-31. Done means in the code on `feat/backend`; open means someone still has to act before submission.
 
+## First release (2026-12-23)
+
+The shortest honest 1.0: free, Sign in with Apple only, no Pro, no email link. Everything below is a switch in
+`Apps/*/Config.Release.xcconfig` or a server secret; nothing was removed.
+
+| Switch | Release value | Back on when |
+|---|---|---|
+| `PRO_ENABLED` | NO: no paywall, no Upgrade, no Pro row, no StoreKit call. The limit of 3 flights stays and says so | the Paid Apps Agreement is signed (FL-30) and the 3 products are attached to the version. P-02, P-03, P-04, P-06 and P-07 first |
+| `EMAIL_SIGN_IN_ENABLED` | NO: Sign in with Apple is the one way in. App Review signs in with a password through `somaflight://review` | Supabase has an SMTP server (FL-27) |
+| `INSIGHTS_ENABLED` | NO: the arrival forecast and inbound plane need AeroAPI and would always say unavailable | `AEROAPI_KEY` is set (FL-6) |
+| `STATUS_PROVIDER`, `BOARD_PROVIDER`, `POSITION_PROVIDER` | must be `licensed` before release; production runs `free` for tests today | see docs/free-providers.md, "The licensed chain" |
+
+Before submitting for review, all of these are true:
+
+1. The Apple agreement is accepted (account holder).
+2. `https://somalabs.me/legal/soma-flight-privacy` and `https://somalabs.me/support` answer 200, and the policy
+   names the flight data provider in use (it says FlightAware) and the synced travel documents (it says they
+   stay in the Keychain).
+3. Production runs the `licensed` chain with a paid key.
+4. The APNs key is set (FL-7): the listing promises alerts and Live Activity updates.
+5. The owner settled the account archive. Delete Account keeps a copy of the account until the person writes to
+   ask for its erasure. The policy says so, the dialog in the app does not, and rule 5.1.1(v) expects deletion.
+6. The owner confirmed the rights on the airline logos and on the aircraft pictures, which show liveries (FL-8).
+7. The owner approved the founder's note (`FounderPostcard.swift`) and the answer to Apple (listing.md, Notes).
+8. Screenshots at 6.9 inch iPhone and 13 inch iPad, taken from this build.
+
 ## In the app
 
 | Item | State | Where |
@@ -34,7 +60,7 @@ State on 2026-10-29 (Task 12), re-audited 2026-10-31. Done means in the code on 
 2. **Blocker: privacy policy and support pages return 404.** Settings links to `https://somalabs.me/legal/soma-flight-privacy` (page written 2026-11-01, live once the landing PR merges) and `https://somalabs.me/support`; on 2026-10-29 both answered **404** (after a redirect to www). Publish both, then enter the privacy policy URL and the support URL in App Store Connect (both are required fields). The policy must cover: email and user id, followed flights and flight history, push tokens, rate-limit records, FlightAware as the data source, deletion and export.
 3. **Sign in with Apple token revocation on account deletion: built, waiting on the key.** Settings, Delete Account asks an Apple account to sign in with Apple once more and sends that authorization code to `delete-account`, which exchanges it at `https://appleid.apple.com/auth/token` and revokes the refresh token at `/auth/revoke` before anything is erased (`_shared/apple.ts`). Nothing from Apple is stored. Owner action: create a Sign in with Apple key in the developer account, then set the secrets `APPLE_TEAM_ID`, `APPLE_SIGNIN_KEY_ID` and `APPLE_SIGNIN_PRIVATE_KEY` (the .p8 text; `APPLE_CLIENT_ID` defaults to `me.somalabs.flight`) and deploy `delete-account`. Until the secrets exist the deployed function refuses Apple accounts with 503 rather than skip the revoke; email accounts are unaffected.
 4. **App Store Connect privacy answers ("data use disclosure").** Match the manifests: Contact Info, Email Address; Identifiers, User ID; Identifiers, Device ID (iOS push tokens); User Content, Other User Content; Usage Data, Product Interaction (rate-limit records). All linked to the user, none used for tracking, purpose App Functionality. No analytics, no diagnostics SDK.
-5. **AeroAPI commercial terms.** The app must ship on the Standard tier (B2C distribution), not Personal; the full terms (attribution, caching and retention, redistribution) were not read. See `docs/provider-check.md`.
+5. **AeroAPI commercial terms.** The app must ship on the Standard tier (B2C distribution), not Personal. Public pages re-read on 2026-12-12: Standard allows B2C; the AeroAPI data licence (attribution, caching and retention, redistribution) is only shown at purchase. Not subscribed yet, waiting on the owner's yes; switch-on order in `docs/provider-check.md` section 7.
 6. **Release configuration.** Release fails closed without `Config.local.xcconfig` (Supabase URL and anon key); create it on the archiving machine, in both `Apps/iOS/` and `Apps/macOS/`. On 2026-10-31 neither file existed in the Mac checkout, so an archive made there would open on "no server configured" and be rejected in review.
 6b. **App name.** The App Store name is unique across the whole store. If "Soma Flight" is taken when creating the App Store Connect record, use a subtitle-style name such as "Soma Flight: Flight Tracker"; the name under the icon (`CFBundleDisplayName`) can stay "Soma Flight".
 7. **Age rating.** Fill the questionnaire: no objectionable content, no user-to-user communication, no web browsing; expected 4+.

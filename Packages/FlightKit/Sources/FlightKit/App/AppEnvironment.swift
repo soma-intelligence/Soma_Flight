@@ -78,6 +78,12 @@ public struct AppEnvironment: Sendable {
     /// Shows "Continue with Google" on Sign In. Off until the owner turns Google on in Supabase and sets
     /// `GOOGLE_SIGN_IN_ENABLED = YES` (docs/profile-onboarding.md).
     public var googleSignIn = false
+    /// Sells Soma Flight Pro: the paywall, Upgrade and the Settings row, all of which need a `ProStore`.
+    /// Off in a live build until `PRO_ENABLED = YES` (the Paid Apps Agreement is signed).
+    public var proForSale = true
+    /// Shows the email form on Sign In. Off in a live build until `EMAIL_SIGN_IN_ENABLED = YES` (the
+    /// backend can send the links): Sign in with Apple is then the one way in.
+    public var emailSignIn = true
     /// A connection state that never changes (the fakes: online, offline with `-fakeOffline`); nil watches the
     /// device's own (`Connectivity.shared`).
     public var fixedConnectivity: Bool?
@@ -157,9 +163,14 @@ public struct AppEnvironment: Sendable {
                                radar: SupabaseNearbyFlightsService.isEnabled())
         env.passes = .onDisk()
         env.journal = .onDisk()
-        env.googleSignIn = (Bundle.main.object(forInfoDictionaryKey: "GoogleSignInEnabled") as? String)?.uppercased() == "YES"
+        env.googleSignIn = isOn(Bundle.main.object(forInfoDictionaryKey: "GoogleSignInEnabled"))
+        env.proForSale = isOn(Bundle.main.object(forInfoDictionaryKey: "ProEnabled"))
+        env.emailSignIn = isOn(Bundle.main.object(forInfoDictionaryKey: "EmailSignInEnabled"))
         return env
     }
+
+    /// An xcconfig switch read from Info.plist: only YES is on, a missing key or an unexpanded `$(...)` is off.
+    static func isOn(_ raw: Any?) -> Bool { (raw as? String)?.uppercased() == "YES" }
 
     /// The Supabase services over one client, with the bundled airport directory.
     /// - Parameters:
@@ -310,8 +321,8 @@ public struct AppEnvironment: Sendable {
     @MainActor public func makeProfileStore() -> ProfileStore {
         ProfileStore(service: profiles, defaults: recentsDefaults)
     }
-    /// The Pro store, syncing through `planSync`.
-    @MainActor public func makeProStore() -> ProStore { ProStore(planSync: planSync) }
+    /// The Pro store, syncing through `planSync`; nil while Pro is not for sale, which hides every way to it.
+    @MainActor public func makeProStore() -> ProStore? { proForSale ? ProStore(planSync: planSync) : nil }
     @MainActor public func makeSearchStore(now: @escaping @Sendable () -> Date = { .now }) -> SearchStore {
         SearchStore(flights: flights, schedules: schedules, defaults: recentsDefaults, now: now)
     }

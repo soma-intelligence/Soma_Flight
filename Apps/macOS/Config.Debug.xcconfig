@@ -29,3 +29,7 @@ RADAR_ENABLED = NO
 
 // Sign in with Google (docs/profile-onboarding.md). NO until the owner turns the provider on in Supabase.
 GOOGLE_SIGN_IN_ENABLED = NO
+
+// Soma Flight Pro and sign-in links by email: on in Debug, see Config.Release.xcconfig for the first release.
+PRO_ENABLED = YES
+EMAIL_SIGN_IN_ENABLED = YES

@@ -3,13 +3,14 @@ import MapKit
 import SwiftUI
 
 /// First screen without a session: the satellite globe behind, the app's icon and name, one line on what
-/// the app does, Sign in with Apple, and an email link. Apple sign-in signs into `session` with a nonce; the email link comes back through
+/// the app does, Sign in with Apple, and an email link when the backend can send one. Apple sign-in signs into `session` with a nonce; the email link comes back through
 /// the app's URL handler (`SessionStore.handle(url:)`).
 public struct SignInView: View {
     var session: SessionStore
     var onEmail: ((String) async -> Bool)?
     var onGoogle: (() async -> Void)?
     var focusesEmail: Bool
+    var reviewSignIn: Bool
 
     private enum Field: Hashable { case email, password }
     @FocusState private var focus: Field?
@@ -34,12 +35,14 @@ public struct SignInView: View {
 
     /// - Parameters:
     ///   - onEmail: sends a sign-in link to the (trimmed) address and returns whether it went out. The
-    ///     button is disabled while it runs, and nil disables the email path.
+    ///     button is disabled while it runs. Nil hides the email form: Sign in with Apple is the one way in.
     ///   - onGoogle: Google sign-in; nil hides the button (it stays hidden until the owner turns Google on).
+    ///   - reviewSignIn: shows the email and password form with no email link on offer (App Review's own link).
     ///   - focusesEmail: opens with the keyboard on the email field, for a way in that already said "email".
     public init(session: SessionStore, onEmail: ((String) async -> Bool)? = nil, onGoogle: (() async -> Void)? = nil,
-                focusesEmail: Bool = false) {
+                focusesEmail: Bool = false, reviewSignIn: Bool = false) {
         self.session = session; self.onEmail = onEmail; self.onGoogle = onGoogle; self.focusesEmail = focusesEmail
+        self.reviewSignIn = reviewSignIn
     }
 
     private var trimmed: String { email.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -58,7 +61,11 @@ public struct SignInView: View {
 
     private var isReviewAccount: Bool { AppReviewAccount.matches(email) }
 
-    private var canSignInWithPassword: Bool { isReviewAccount && !password.isEmpty && emailState != .sending && !providerBusy }
+    /// The password form instead of the link: the one address that has a password, or App Review's link
+    /// while no link can be sent.
+    private var usesPassword: Bool { isReviewAccount || (reviewSignIn && onEmail == nil) }
+
+    private var canSignInWithPassword: Bool { usesPassword && emailLooksValid && !password.isEmpty && emailState != .sending && !providerBusy }
 
     public var body: some View {
         // One stable layout: a scroll view whose content is at least as tall as the screen, so the form sits
@@ -129,13 +136,21 @@ public struct SignInView: View {
     }
 
     /// The sign-in failure in sign-in words: what to check first, then whether to wait or write to us.
-    static func failureMessage(_ error: APIError) -> String {
+    /// `otherWays`: Sign In shows more than Sign in with Apple, so the words may point to it.
+    static func failureMessage(_ error: APIError, otherWays: Bool = true) -> String {
         switch error {
         case .offline: "No connection. Check Wi-Fi or mobile data, then try again."
-        case .unauthorized: "That sign-in didn't go through. Try again, or use another way below."
+        case .unauthorized: otherWays ? "That sign-in didn't go through. Try again, or use another way below."
+            : "That sign-in didn't go through. Try again."
         case .rateLimited: "Too many tries in a short time. Wait a few minutes, then try again."
         default: "We can't reach Soma Flight right now. Try again in a moment."
         }
+    }
+
+    /// Apple's own sheet failed: the email form is the way around it, when Sign In shows one.
+    static func appleFailedMessage(email: Bool) -> String {
+        email ? "Sign in with Apple didn't work. You can use your email instead."
+            : "Sign in with Apple didn't work. Try again in a moment."
     }
 
     /// The email link that did not go out: offline first, else the address, else us.
@@ -160,7 +175,7 @@ public struct SignInView: View {
             // The password's own message under its field says it all; the banner would only repeat it (F4).
             if let error = session.error, emailState != .passwordFailed {
                 // Sign-in words, not the flight data copy: what to check, and Contact Support when it is on our side.
-                ErrorBanner(error: error, message: Self.failureMessage(error))
+                ErrorBanner(error: error, message: Self.failureMessage(error, otherWays: onEmail != nil || onGoogle != nil))
             }
             appleButton
             if let onGoogle {
@@ -185,19 +200,21 @@ public struct SignInView: View {
                 .accessibilityValue(session.signingIn == .google ? Text("In progress") : Text(verbatim: ""))
             }
             if appleFailed {
-                Text("Sign in with Apple didn't work. You can use your email instead.")
+                Text(ui: Self.appleFailedMessage(email: onEmail != nil))
                     .scaledFont(13)
                     .foregroundStyle(Theme.veryLate)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Text("or")
-                .scaledFont(13)
-                .foregroundStyle(Theme.secondary)
-                .scaledPadding(.vertical, 2)
-            if case .sent(let address) = emailState {
-                sentNotice(address)
-            } else {
-                emailForm
+            if onEmail != nil || reviewSignIn {
+                Text("or")
+                    .scaledFont(13)
+                    .foregroundStyle(Theme.secondary)
+                    .scaledPadding(.vertical, 2)
+                if case .sent(let address) = emailState {
+                    sentNotice(address)
+                } else {
+                    emailForm
+                }
             }
             Text("We only use your email to sign you in.")
                 .scaledFont(13)
@@ -224,7 +241,7 @@ public struct SignInView: View {
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.pill))
             .focused($focus, equals: .email)
             .accessibilityLabel(Text("Email address"))
-            .submitLabel(isReviewAccount ? .next : .send)
+            .submitLabel(usesPassword ? .next : .send)
             .onSubmit(submitEmail)
         if emailState == .failed {
             VStack(alignment: .leading, spacing: 0) {
@@ -238,7 +255,7 @@ public struct SignInView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        if isReviewAccount {
+        if usesPassword {
             SecureField("", text: $password, prompt: Text("Password").foregroundStyle(Theme.secondary.opacity(0.75)))
                 .scaledFont(17)
                 .textFieldStyle(.plain)
@@ -341,6 +358,8 @@ public struct SignInView: View {
 
     private func signInWithPassword() {
         guard canSignInWithPassword else { return }
+        // No other account has a password: the same words as the server's refusal, without asking it.
+        guard isReviewAccount else { emailState = .passwordFailed; return }
         emailState = .sending
         Task {
             let ok = await session.signInWithPassword(email: trimmed, password: password)
@@ -351,7 +370,7 @@ public struct SignInView: View {
     /// Return: the password for the one address that has one, the link once the address reads as one, else
     /// the keyboard stays up to finish it.
     private func submitEmail() {
-        if isReviewAccount { focus = .password } else if canSend { sendEmail() } else { focus = .email }
+        if usesPassword { focus = .password } else if canSend { sendEmail() } else { focus = .email }
     }
 
     private func sendEmail() {

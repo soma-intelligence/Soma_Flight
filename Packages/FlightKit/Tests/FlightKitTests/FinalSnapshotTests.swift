@@ -98,7 +98,9 @@ extension ComponentSnapshotTests {
             SettingsView(session: session, units: .constant(Units()), history: FakeHistoryService(), onDeleteAccount: { _ in true },
                          scrolls: false, dataNote: true)
         }
-        try both("sign-in", height: 852) { SignInView(session: SessionStore(auth: FakeAuthService())) }
+        try both("sign-in", height: 852) { SignInView(session: SessionStore(auth: FakeAuthService()), onEmail: { _ in true }) }
+        try both("sign-in-review", height: 852) { SignInView(session: SessionStore(auth: FakeAuthService()), reviewSignIn: true) }
+        try both("sign-in-apple-only", height: 852) { SignInView(session: SessionStore(auth: FakeAuthService())) }
     }
 }
 #endif

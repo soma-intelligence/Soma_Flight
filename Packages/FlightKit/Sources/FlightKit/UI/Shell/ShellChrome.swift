@@ -502,8 +502,12 @@ public struct SignInGate<Home: View>: View {
         // The first run (iOS): nobody signed in on a device that never finished it. Debug fakes: `-welcome YES`.
         .onChange(of: home.needsSignIn, initial: true) { _, needs in
             #if os(iOS)
-            if needs, !home.onboarding.completed { welcome = true }
+            if needs, !home.onboarding.completed, !home.reviewSignIn { welcome = true }
             #endif
+        }
+        // App Review's link: from the first run to Sign In, where the password form waits.
+        .onChange(of: home.reviewSignIn, initial: true) { _, review in
+            if review { welcome = false }
         }
         #if DEBUG && os(iOS)
         .task {
@@ -553,7 +557,9 @@ public struct SignInGate<Home: View>: View {
     }
 
     private var signInView: some View {
-        SignInView(session: home.session, onEmail: { await home.session.signInWithEmail($0) },
-                   onGoogle: home.env.googleSignIn ? { await home.session.signInWithGoogle() } : nil)
+        SignInView(session: home.session,
+                   onEmail: home.env.emailSignIn ? { await home.session.signInWithEmail($0) } : nil,
+                   onGoogle: home.env.googleSignIn ? { await home.session.signInWithGoogle() } : nil,
+                   reviewSignIn: home.reviewSignIn)
     }
 }

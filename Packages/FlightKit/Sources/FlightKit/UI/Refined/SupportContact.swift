@@ -22,16 +22,20 @@ public enum SupportContact {
 
     /// The subject of a mail about an error: "Soma Flight problem: Flight data is temporarily unavailable".
     public static func subject(for problem: String) -> String { "Soma Flight problem: \(problem)" }
+
+    /// The subject of a report about a friend's name or photo. The account id lets support find it.
+    public static func reportSubject(friend id: UUID) -> String { "Soma Flight report: \(id.uuidString.lowercased())" }
 }
 
 /// "Contact Support" in the accent colour: opens a mail draft; with no mail app the address goes to the
 /// pasteboard and the link says so.
 public struct ContactSupportLink: View {
     var subject: String
+    var title: String
     @Environment(\.openURL) private var openURL
     @State private var copied = false
 
-    public init(subject: String) { self.subject = subject }
+    public init(subject: String, title: String = "Contact Support") { self.subject = subject; self.title = title }
 
     public var body: some View {
         Button {
@@ -42,7 +46,7 @@ public struct ContactSupportLink: View {
             }
         } label: {
             Label {
-                Text(ui: copied ? Self.copiedText : "Contact Support")
+                Text(ui: copied ? Self.copiedText : title)
             } icon: {
                 Image(systemName: copied ? "doc.on.doc" : "envelope")
             }

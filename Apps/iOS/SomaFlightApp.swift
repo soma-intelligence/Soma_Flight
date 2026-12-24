@@ -78,6 +78,8 @@ struct SomaFlightApp: App {
                 } else if FlightLink.isPassport(url) {
                     // "Open my passport in Soma Flight".
                     if let home { home.passportRequested = true } else { pendingURL = url }
+                } else if FlightLink.isReviewSignIn(url) {
+                    if let home { home.reviewSignIn = true } else { pendingURL = url }
                 } else if FriendLink.token(from: url) != nil, let home {
                     // A friend's invitation (`somaflight://i/<token>`, or the somalabs.me link).
                     Task { await home.handleInvite(url: url) }
@@ -130,8 +132,8 @@ struct SomaFlightApp: App {
                     }
                     // Soma Flight Pro: the transaction listener and the entitlements, from the first second.
                     let store = built.env.makeProStore()
-                    store.currentUser = { [weak built] in built?.session.session?.userId }
-                    store.start()
+                    store?.currentUser = { [weak built] in built?.session.session?.userId }
+                    store?.start()
                     pro = store
                     home = built
                     BundledTables.warm()
@@ -141,6 +143,8 @@ struct SomaFlightApp: App {
                             built.searchRequest = query
                         } else if FlightLink.isPassport(url) {
                             built.passportRequested = true
+                        } else if FlightLink.isReviewSignIn(url) {
+                            built.reviewSignIn = true
                         } else if FriendLink.token(from: url) != nil {
                             await built.handleInvite(url: url)
                         } else if PassFile.isPassFile(url) {

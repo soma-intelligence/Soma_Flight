@@ -10,7 +10,9 @@ SUPABASE_ANON_KEY =
 // and alternate-flights, paid AeroAPI calls on the backend, cached and under the daily spend cap). On since
 // the owner's yes (2026-11-06). Until AEROAPI_KEY is set on the backend they answer provider_unavailable
 // and the sections say so. NO hides them and makes no call.
-INSIGHTS_ENABLED = YES
+// First release: NO, because only AeroAPI feeds them and the first release runs without it: the sections
+// would always say unavailable. Back to YES with the key.
+INSIGHTS_ENABLED = NO
 
 // The search's days ahead (edge function flight-schedules, paid AeroAPI schedules). NO in both until
 // the function is deployed: Debug builds then search fake schedules, Release builds say future dates
@@ -30,3 +32,12 @@ RADAR_ENABLED = NO
 
 // Sign in with Google (docs/profile-onboarding.md). NO until the owner turns the provider on in Supabase.
 GOOGLE_SIGN_IN_ENABLED = NO
+
+// Soma Flight Pro (docs/app-store-checklist.md, "First release"). NO until the Paid Apps Agreement is
+// signed: the App Store returns no product without it, so the app then has no paywall, no Upgrade and no
+// Pro row, and makes no StoreKit call. YES brings all of it back.
+PRO_ENABLED = NO
+
+// Sign-in links by email. NO until Supabase has an SMTP server: without one, links only reach members
+// of the organisation. Sign in with Apple is then the one way in. YES shows the email form.
+EMAIL_SIGN_IN_ENABLED = NO

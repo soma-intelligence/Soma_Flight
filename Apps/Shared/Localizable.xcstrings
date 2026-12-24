@@ -13183,6 +13183,16 @@
         }
       }
     },
+    "Report This Person": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signaler cette personne"
+          }
+        }
+      }
+    },
     "Request sent, no answer yet": {
       "localizations": {
         "fr": {
@@ -14283,6 +14293,16 @@
         }
       }
     },
+    "Sign in with Apple didn't work. Try again in a moment.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connexion avec Apple n'a pas fonctionné. Réessaie dans un instant."
+          }
+        }
+      }
+    },
     "Sign in with Apple didn't work. You can use your email instead.": {
       "localizations": {
         "fr": {
@@ -15079,6 +15099,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Préviens-moi quand"
+          }
+        }
+      }
+    },
+    "That sign-in didn't go through. Try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette connexion n'a pas abouti. Réessaie."
           }
         }
       }

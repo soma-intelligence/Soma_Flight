@@ -153,6 +153,8 @@ public final class HomeModel {
     /// Siri, Shortcuts or a link asked for the passport (`FlightLink.passportURL`); the home answers with
     /// `openRequestedPassport` now and again as the history loads.
     public var passportRequested = false
+    /// `FlightLink.reviewSignInURL` opened the app: Sign In shows the password form too.
+    public var reviewSignIn = false
 
     /// Shows the Passport tab, then the passport of the year in season (`YearPassportSeason`) or the latest one
     /// as soon as the history is there. A history with no flight stays on the tab.
