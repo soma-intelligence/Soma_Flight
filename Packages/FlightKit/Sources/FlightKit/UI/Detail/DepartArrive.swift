@@ -215,9 +215,11 @@ struct DepartArrive: View {
                         .accessibilityHidden(true)
                 }
                 .foregroundStyle(Theme.primary)
-                .contentShape(Rectangle())
+                .minTapTarget()
             }
             .buttonStyle(.plain)
+            // A 44 pt target in the room of the 20 pt line: the layout stays as drawn.
+            .scaledPadding(.vertical, -12)
             .accessibilityLabel(arriving ? "Arrival airport" : "Departure airport")
             .accessibilityValue(airport?.name ?? code)
             .accessibilityHint("Opens the airport")

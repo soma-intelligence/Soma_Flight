@@ -219,7 +219,7 @@ struct AirlineLossBar: View {
                 Text("\(line.share.late) of \(line.share.of) late")
                     .scaledFont(13)
                     .monospacedDigit()
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(.white.opacity(0.75))
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 Text(Self.lost(line.minutes))

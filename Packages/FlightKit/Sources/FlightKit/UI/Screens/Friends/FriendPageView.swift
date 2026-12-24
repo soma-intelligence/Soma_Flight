@@ -137,7 +137,7 @@ public struct FriendPageView: View {
         let cells: [(String, String)] = [
             ("\(p.flights)", "flights"),
             ("\(distance.formatted())", units.distance == .km ? "km" : "mi"),
-            ("\(p.airMinutes / 60)", "hours"),
+            (p.airMinutes > 0 ? "\(p.airMinutes / 60)" : "--", "hours"),
             ("\(p.airports)", "airports"),
             ("\(p.countries)", "countries"),
             ("\(p.airlines)", "airlines"),
@@ -148,6 +148,8 @@ public struct FriendPageView: View {
                 ForEach(cells, id: \.1) { value, label in
                     VStack(alignment: .leading, spacing: 1) {
                         Text(ui: value).scaledFont(22, weight: .semibold).foregroundStyle(Theme.primary)
+                            // "312,400" shrinks at large text rather than breaking in two.
+                            .lineLimit(1).minimumScaleFactor(0.5)
                         Text(ui: label).scaledFont(13).foregroundStyle(Theme.secondary)
                     }
                     .accessibilityElement(children: .combine)
