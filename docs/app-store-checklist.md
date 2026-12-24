@@ -26,7 +26,13 @@ Before submitting for review, all of these are true:
    ask for its erasure. The policy says so, the dialog in the app does not, and rule 5.1.1(v) expects deletion.
 6. The owner confirmed the rights on the airline logos and on the aircraft pictures, which show liveries (FL-8).
 7. The owner approved the founder's note (`FounderPostcard.swift`) and the answer to Apple (listing.md, Notes).
-8. Screenshots at 6.9 inch iPhone and 13 inch iPad, taken from this build.
+8. Screenshots at 6.9 inch iPhone and 13 inch iPad, taken from this build. The iPhone set exists
+   (`docs/app-store/screenshots/iphone-6.9-release/`, Release build, real flights); retake it once the paid
+   source gives the arrival times, which read "--:--" today. The iPad set waits for an iPad simulator.
+
+Uploaded to App Store Connect: build 202612232251 (2026-12-23, "Upload succeeded"). Not attached to a version and
+not submitted. On the simulator, the Release build was walked through with the App Review account: password
+sign-in, search, follow, flight, airport, rain, friends, passport, settings and the limit of 3 flights.
 
 ## In the app
 

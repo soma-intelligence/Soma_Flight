@@ -5,7 +5,7 @@
 
 ## Doing
 - FL-1 P1 Soumission App Store de la build 2026112501 `since:2026-11-25`
-  Reste : Première version gratuite, Apple seul, sans Pro (docs/app-store-checklist.md, First release). Refus Apple du 2026-11-27 : règle 2.1, informations demandées, pas un bug ; réponse prête dans listing.md, à approuver par Quentin. Reste : contrat Apple, pages privacy et support, source de vol payante, clé APNs, archive des comptes supprimés, droits des images, note du fondateur, vidéo sur iPhone, captures iPhone et iPad. Puis version 1.0, sortie manuelle.
+  Reste : Build 202612232251 envoyée à App Store Connect le 2026-12-23, pas soumise. Première version gratuite, Apple seul, sans Pro (docs/app-store-checklist.md, First release). Refus Apple du 2026-11-27 : règle 2.1, informations demandées ; réponse prête dans listing.md, à approuver par Quentin. Reste (Quentin) : contrat Apple, pages privacy et support, source de vol payante puis déploiement, clé APNs, archive des comptes supprimés, droits des images, note du fondateur, vidéo sur iPhone, iPad oui ou non. Reste (moi, ensuite) : captures refaites avec les heures d'arrivée, fiche poussée, build attachée, envoi en validation.
 - FL-2 P2 Version web (Apps/Web) : premier jet à finir `since:2026-11-11`
   Reste : Commits poussés sur main, rien déployé. Vérifier la connexion email réelle, le décodage du 503 de flight-lookup, les tests Deno des fonctions enveloppées.
 - FL-29 P2 Live Activity + Dynamic Island redesign (carte du trajet, progression sur le bord) `since:2026-12-02`

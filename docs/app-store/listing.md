@@ -108,4 +108,7 @@ Published in App Store Connect on 2026-11-05. Matches `Apps/iOS/PrivacyInfo.xcpr
 
 ## Screenshots
 
+For 1.0, not uploaded yet: `docs/app-store/screenshots/iphone-6.9-release/` (1320 x 2868), real flights in the Release
+build, framed by `Scripts/asc/frame_shots.py`. They replace the set below, which shows sample flights.
+
 Uploaded 2026-11-05 to the "iPhone with Dynamic Island (medium display)" slot (APP_IPHONE_61, 1206 x 2622) from `docs/app-store/screenshots/iphone-6.3/`; App Store Connect scales them to the other iPhone sizes. Sources at 1320 x 2868 in `iphone-6.9/`. Mac (2880 x 1800) later, with the Mac version.

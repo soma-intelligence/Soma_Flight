@@ -27,7 +27,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[2]
 LISTING = ROOT / "docs/app-store/listing.md"
-SHOTS = ROOT / "docs/app-store/screenshots/iphone-6.9"
+SHOTS = ROOT / "docs/app-store/screenshots/iphone-6.9-release"
 API = "https://api.appstoreconnect.apple.com"
 BUNDLE_ID = "me.somalabs.flight"
 LOCALE = "en-US"
