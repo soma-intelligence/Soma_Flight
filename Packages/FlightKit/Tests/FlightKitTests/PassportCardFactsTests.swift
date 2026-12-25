@@ -139,6 +139,12 @@ private extension [CardFact] {
         #expect(facts["airline"] == "\(united), 20m")
     }
 
+    /// An import keeps the airline of a flight whose number it cannot read: the line names the airline.
+    @Test func worstDelayWithoutNumberNamesTheAirline() throws {
+        let airFrance = try #require(reference.airline("AFR")).name
+        #expect(delays([landed(192, "", airline: "AFR")])["worst"] == "\(airFrance), 3h 12m")
+    }
+
     @Test func netEarlyAndZero() {
         #expect(delays([landed(-70)])["net"] == "1h 10m early")
         #expect(delays([landed(-10), landed(10)])["net"] == nil)

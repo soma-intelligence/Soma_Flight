@@ -67,7 +67,12 @@ enum PassportCardFacts {
             out.append(CardFact(id: "onTime", label: "On time", value: "\(onTime.percent)%"))
         }
         if let worst = r.worst {
-            let ident = UIText.localized(Format.ident(worst.flight))
+            // An import can keep an airline without its flight number.
+            let ident = if worst.flight.ident.isEmpty, let key = worst.flight.airline, !key.isEmpty {
+                airline(key)?.name ?? key
+            } else {
+                UIText.localized(Format.ident(worst.flight))
+            }
             out.append(CardFact(id: "worst", label: "Worst delay", value: "\(ident), \(Format.minutes(worst.minutes))"))
         }
         // A private flight's loss has no airline to name.
