@@ -100,4 +100,53 @@ private extension [CardFact] {
         s.year = nil
         #expect(s.privateFlights.count == 1)
     }
+
+    // MARK: Delays card
+
+    /// A flight that landed `late` minutes after schedule; nil when nobody knows.
+    private func landed(_ late: Int?, _ ident: String = "UA990", airline: String? = "UAL",
+                        status: PastFlightStatus = .completed) -> PastFlight {
+        var f = flight(1, ident, airline: airline, status: status)
+        f.arrivalDelayMinutes = late
+        return f
+    }
+
+    private func delays(_ flights: [PastFlight]) -> [CardFact] {
+        PassportCardFacts.delays(DelayReport.compute(flights, year: nil), airline: { reference.airline($0) })
+    }
+
+    @Test func onTimeStopsAt14Minutes() {
+        let facts = delays([landed(-5), landed(14), landed(15), landed(nil), landed(nil, status: .canceled),
+                            landed(nil, status: .diverted)])
+        #expect(facts["onTime"] == "67%")
+        #expect(facts["canceled"] == "1")
+        #expect(facts["diverted"] == "1")
+    }
+
+    @Test func worstDelayAndAirline() throws {
+        let facts = delays([landed(192, "AF84", airline: "AFR"), landed(20)])
+        let airFrance = try #require(reference.airline("AFR")).name
+        #expect(facts["worst"] == "AF 84, 3h 12m")
+        #expect(facts["airline"] == "\(airFrance), 3h 12m")
+        #expect(facts["net"] == "3h 32m late")
+    }
+
+    /// A private flight has no airline to blame: the line names the next one, not a blank.
+    @Test func privateLossIsSkipped() throws {
+        let facts = delays([landed(300, "", airline: nil), landed(20)])
+        let united = try #require(reference.airline("UAL")).name
+        #expect(facts["worst"] == "Private, 5h")
+        #expect(facts["airline"] == "\(united), 20m")
+    }
+
+    @Test func netEarlyAndZero() {
+        #expect(delays([landed(-70)])["net"] == "1h 10m early")
+        #expect(delays([landed(-10), landed(10)])["net"] == nil)
+    }
+
+    @Test func nothingLate() {
+        let facts = delays([landed(0)])
+        #expect(facts.ids == ["onTime"])
+        #expect(facts["onTime"] == "100%")
+    }
 }

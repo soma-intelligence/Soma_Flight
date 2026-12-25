@@ -55,6 +55,41 @@ enum PassportCardFacts {
         return out
     }
 
+    // MARK: Delays
+
+    /// On time is the report's own view: early, or up to 14 minutes late, over the flights with a known
+    /// arrival. The card's headline counts every minute.
+    static func delays(_ r: DelayReport, airline: (String) -> Airline?) -> [CardFact] {
+        var out: [CardFact] = []
+        if r.withTimes > 0 {
+            let onTime = DelayReport.Share(late: r.count(.early) + r.count(.onTime), of: r.withTimes)
+            out.append(CardFact(id: "onTime", label: "On time", value: "\(onTime.percent)%"))
+        }
+        if let worst = r.worst {
+            let ident = UIText.localized(Format.ident(worst.flight))
+            out.append(CardFact(id: "worst", label: "Worst delay", value: "\(ident), \(Format.minutes(worst.minutes))"))
+        }
+        // A private flight's loss has no airline to name.
+        if let loss = r.airlineLosses.first(where: { !$0.key.isEmpty }) {
+            out.append(CardFact(id: "airline", label: "Most time lost",
+                                value: "\(airline(loss.key)?.name ?? loss.key), \(Format.minutes(loss.minutes))"))
+        }
+        if r.netMinutes != 0 {
+            let span = Format.minutes(abs(r.netMinutes))
+            out.append(CardFact(id: "net", label: "Net arrival time",
+                                value: r.netMinutes > 0 ? Format.words("\(span) late") : Format.words("\(span) early")))
+        }
+        if r.canceled > 0 {
+            out.append(CardFact(id: "canceled", label: "Canceled flights", value: PassportFacts.count(r.canceled)))
+        }
+        if r.diverted > 0 {
+            out.append(CardFact(id: "diverted", label: "Diverted flights", value: PassportFacts.count(r.diverted)))
+        }
+        return out
+    }
+
+    // MARK: Words
+
     /// "SFO → CDG", each side by its IATA code when known.
     private static func route(_ from: String, _ to: String, airport: (String) -> Airport?) -> String {
         "\(PassportLists.code(from, lookup: airport)) \u{2192} \(PassportLists.code(to, lookup: airport))"
