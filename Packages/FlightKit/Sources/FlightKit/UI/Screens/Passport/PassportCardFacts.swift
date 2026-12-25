@@ -176,7 +176,7 @@ enum PassportCardFacts {
 }
 
 /// A card's lines under a hairline: label on the left, value on the right, or under its label when the two
-/// do not fit on one line.
+/// do not fit on one line. At accessibility text sizes both may wrap instead of being cut.
 struct CardFactList: View {
     var facts: [CardFact]
     /// The values' colour.
@@ -199,9 +199,9 @@ struct CardFactList: View {
 
     private func row(_ fact: CardFact) -> some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
                 label(fact)
-                Spacer(minLength: 0)
+                Spacer(minLength: 12)
                 value(fact)
             }
             VStack(alignment: .leading, spacing: 1) {
@@ -213,7 +213,7 @@ struct CardFactList: View {
     }
 
     private func label(_ fact: CardFact) -> some View {
-        Text(ui: fact.label).scaledFont(15).foregroundStyle(soft).lineLimit(1)
+        Text(ui: fact.label).scaledFont(15).foregroundStyle(soft).lineLimitUnlessLargeText(1)
     }
 
     private func value(_ fact: CardFact) -> some View {
@@ -222,6 +222,6 @@ struct CardFactList: View {
             .monospacedDigit()
             .rollingDigits()
             .foregroundStyle(ink)
-            .lineLimit(1)
+            .lineLimitUnlessLargeText(1)
     }
 }

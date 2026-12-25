@@ -10,7 +10,7 @@
     "Private flights": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Vols privés"}}}},
     "%lld visits": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"%lld passages"}}}},
     "Worst delay": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Pire retard"}}}},
-    "Most time lost": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Plus de temps perdu"}}}},
+    "Most time lost": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Temps perdu avec"}}}},
     "Net arrival time": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Bilan à l'arrivée"}}}},
     "Canceled flights": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Vols annulés"}}}},
     "Diverted flights": {"localizations":{"fr":{"stringUnit":{"state":"translated","value":"Vols déroutés"}}}},

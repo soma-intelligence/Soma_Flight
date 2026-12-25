@@ -216,7 +216,7 @@ Routes read "SFO → CDG": the arrow is U+2192 with spaces, not the hyphen `rout
 | `Private flights` | Vols privés |
 | `%lld visits` | %lld passages |
 | `Worst delay` | Pire retard |
-| `Most time lost` | Plus de temps perdu |
+| `Most time lost` | Temps perdu avec |
 | `Net arrival time` | Bilan à l'arrivée |
 | `Canceled flights` | Vols annulés |
 | `Diverted flights` | Vols déroutés |
