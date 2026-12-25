@@ -149,4 +149,47 @@ private extension [CardFact] {
         #expect(facts.ids == ["onTime"])
         #expect(facts["onTime"] == "100%")
     }
+
+    // MARK: Aircraft card
+
+    private func aboard(_ day: Int, _ type: String = "B77W", reg: String? = nil, seat: String? = nil,
+                        at position: SeatPosition? = nil, in seatClass: SeatClass? = nil, km: Int = 8_950,
+                        minutes: Int? = nil) -> PastFlight {
+        var f = flight(day, km: km, minutes: minutes)
+        f.aircraftType = type; f.registration = reg; f.seat = seat; f.seatPosition = position; f.seatClass = seatClass
+        return f
+    }
+
+    @Test func percentsAddUpTo100() {
+        #expect(PassportCardFacts.wholePercents([1, 1, 1]) == [34, 33, 33])
+        #expect(PassportCardFacts.wholePercents([2, 0, 1]) == [67, 0, 33])
+        #expect(PassportCardFacts.wholePercents([0, 0, 0]) == [0, 0, 0])
+    }
+
+    @Test func aircraftFactsOfAFullHistory() async {
+        let s = await store([
+            aboard(1, reg: "F-GSQA", seat: "23A", at: .window, in: .economy, minutes: 640),
+            aboard(9, reg: "F-GSQA", seat: "23A", at: .window, in: .economy, minutes: 640),
+            aboard(20, "A320", at: .aisle, km: 900, minutes: 90),
+        ])
+        let facts = PassportCardFacts.aircraft(s.aircraft, units: .km)
+        #expect(facts.ids == ["time", "distance", "types", "tail", "seat", "positions", "class"])
+        #expect(facts["time"] == "21h 20m")
+        #expect(facts["distance"] == "17,900 km")
+        #expect(facts["types"] == "2")
+        #expect(facts["tail"] == "F-GSQA, 2 flights")
+        #expect(facts["seat"] == "23A, 2 flights")
+        #expect(facts["positions"] == "67% / 0% / 33%")
+        #expect(facts["class"] == "Economy")
+    }
+
+    @Test func classTieTakesTheHigher() async {
+        let s = await store([aboard(1, in: .economy), aboard(9, in: .business)])
+        #expect(PassportCardFacts.aircraft(s.aircraft, units: .km)["class"] == "Business")
+    }
+
+    @Test func bareAircraftHasNoFact() async {
+        let s = await store([aboard(1, km: 0)])
+        #expect(PassportCardFacts.aircraft(s.aircraft, units: .km).isEmpty)
+    }
 }

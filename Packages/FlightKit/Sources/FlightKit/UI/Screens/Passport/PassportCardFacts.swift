@@ -1,4 +1,5 @@
 import SwiftUI
+import FlightCore
 
 /// One line under a Passport card's headline figures: "Top airport", "CDG, 31 visits".
 struct CardFact: Identifiable, Equatable {
@@ -85,6 +86,62 @@ enum PassportCardFacts {
         if r.diverted > 0 {
             out.append(CardFact(id: "diverted", label: "Diverted flights", value: PassportFacts.count(r.diverted)))
         }
+        return out
+    }
+
+    // MARK: Aircraft
+
+    static func aircraft(_ a: AircraftStats, units: DistanceUnit) -> [CardFact] {
+        var out: [CardFact] = []
+        if let most = a.mostFlown, most.minutes > 0 {
+            out.append(CardFact(id: "time", label: "Time on this type", value: Format.minutes(Int(most.minutes))))
+        }
+        if let most = a.mostFlown, most.distanceKm > 0 {
+            out.append(CardFact(id: "distance", label: "Distance on this type",
+                                value: TravelFacts.distance(Int(most.distanceKm), units)))
+        }
+        if a.totalTypes >= 2 {
+            out.append(CardFact(id: "types", label: "Aircraft types", value: PassportFacts.count(a.totalTypes)))
+        }
+        if let tail = a.tails.first, tail.flights >= habit {
+            out.append(CardFact(id: "tail", label: "Most flown tail",
+                                value: "\(tail.registration), \(flights(tail.flights))"))
+        }
+        if let seat = a.favouriteSeat, seat.flights >= habit {
+            out.append(CardFact(id: "seat", label: "Favorite seat", value: "\(seat.seat), \(flights(seat.flights))"))
+        }
+        let positions = [a.seatPositions.window, a.seatPositions.middle, a.seatPositions.aisle].map(Int.init)
+        if positions.contains(where: { $0 > 0 }) {
+            out.append(CardFact(id: "positions", label: "Window / Middle / Aisle",
+                                value: wholePercents(positions).map { "\($0)%" }.joined(separator: " / ")))
+        }
+        if let usual = usualClass(a.seatClasses) {
+            out.append(CardFact(id: "class", label: "Usual class", value: UIText.localized(usual.title)))
+        }
+        return out
+    }
+
+    /// The class flown most, the higher one on a tie; nil when none is known.
+    private static func usualClass(_ c: FlightCore.SeatClassCounts) -> SeatClass? {
+        let counts: [(seatClass: SeatClass, flights: UInt32)] = [
+            (.economy, c.economy), (.premiumEconomy, c.premiumEconomy), (.business, c.business), (.first, c.first),
+            (.private, c.private),
+        ]
+        guard let most = counts.map(\.flights).max(), most > 0 else { return nil }
+        return counts.last { $0.flights == most }?.seatClass
+    }
+
+    /// Each count's share in whole percent, adding up to 100: the points lost to rounding go to the largest
+    /// remainders, the earlier count first on a tie. All 0 when nothing was counted.
+    static func wholePercents(_ counts: [Int]) -> [Int] {
+        let total = counts.reduce(0, +)
+        guard total > 0 else { return counts.map { _ in 0 } }
+        var out = counts.map { $0 * 100 / total }
+        let byRemainder = counts.indices.sorted {
+            let a = counts[$0] * 100 % total, b = counts[$1] * 100 % total
+            return a != b ? a > b : $0 < $1
+        }
+        for i in byRemainder.prefix(100 - out.reduce(0, +)) { out[i] += 1 }
         return out
     }
 
