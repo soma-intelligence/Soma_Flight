@@ -192,4 +192,46 @@ private extension [CardFact] {
         let s = await store([aboard(1, km: 0)])
         #expect(PassportCardFacts.aircraft(s.aircraft, units: .km).isEmpty)
     }
+
+    // MARK: Words and drawing
+
+    @Test func theCatalogHasTheFrenchLines() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Apps/Shared/Localizable.xcstrings")
+        let json = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any]
+        let strings = json["strings"] as! [String: Any]
+        #expect(!PassportCardFacts.catalogKeys.isEmpty)
+        for key in PassportCardFacts.catalogKeys {
+            let entry = strings[key] as? [String: Any]
+            let fr = ((entry?["localizations"] as? [String: Any])?["fr"] as? [String: Any])?["stringUnit"] as? [String: Any]
+            #expect((fr?["value"] as? String)?.isEmpty == false, "no French line for \(key)")
+        }
+    }
+
+    private static let two = [CardFact(id: "countries", label: "Countries", value: "2"),
+                              CardFact(id: "airport", label: "Top airport", value: "SFO, 3 visits")]
+
+    @Test func spokenReadsLabelThenValue() {
+        #expect(PassportCardFacts.spoken(Self.two) == "Countries, 2. Top airport, SFO, 3 visits")
+    }
+
+    #if os(macOS)
+    private func height(_ view: some View) throws -> Int {
+        try #require(ImageRenderer(content: view.frame(width: 361)).cgImage).height
+    }
+
+    /// The detail pages and the shared pictures draw `face(row: false)`: they never show the lines.
+    @Test func factsStayOffTheSharedFace() throws {
+        func passport(_ facts: [CardFact]) -> PassportCard { PassportCard(stats: .empty, units: Units(), facts: facts) }
+        func delays(_ facts: [CardFact]) -> DelaysCard { DelaysCard(report: .empty, facts: facts) }
+        func aircraft(_ facts: [CardFact]) -> AircraftCard { AircraftCard(typeCode: "B77W", count: 2, facts: facts) }
+        #expect(try height(passport(Self.two).face(row: false)) == height(passport([]).face(row: false)))
+        #expect(try height(delays(Self.two).face(row: false)) == height(delays([]).face(row: false)))
+        #expect(try height(aircraft(Self.two).face(row: false)) == height(aircraft([]).face(row: false)))
+        #expect(try height(passport(Self.two).face()) > height(passport([]).face()))
+        #expect(try height(delays(Self.two).face()) > height(delays([]).face()))
+        #expect(try height(aircraft(Self.two).face()) > height(aircraft([]).face()))
+    }
+    #endif
 }

@@ -36,6 +36,7 @@ public struct PassportView: View {
     /// Goes up when a flight's journal gains or loses photos.
     @State private var journalChanges = 0
     @Environment(\.units) private var units
+    @Environment(\.reference) private var reference
     @Environment(\.requestSignIn) private var requestSignIn
 
     /// The flight the editor sheet opens on: a new one, or one the traveller added.
@@ -197,16 +198,22 @@ public struct PassportView: View {
                 if let year = store.year ?? store.years.first {
                     YearPassportBanner(year: year, isNew: year == Self.year(of: now)) { onOpen(.yearPassport(year)) }
                 }
-                PassportCard(stats: stats, year: store.year, units: units) { onOpen(.passport) }
+                PassportCard(stats: stats, year: store.year, units: units, facts: PassportCardFacts.passport(
+                    store.detail, privateFlights: store.privateFlights, units: units.distance, airport: lookup,
+                    airline: { reference.airline($0) })) { onOpen(.passport) }
                     .fullPageSource(.passport)
                 // No known arrival time: nothing to say about delays, not "0 minutes lost".
                 if store.delayReport.withTimes > 0 {
-                    DelaysCard(report: store.delayReport) { onOpen(.delays) }
+                    DelaysCard(report: store.delayReport, facts: PassportCardFacts.delays(
+                        store.delayReport, airline: { reference.airline($0) })) { onOpen(.delays) }
                         .fullPageSource(.delays)
                 }
                 if let most = store.aircraft.mostFlown {
                     AircraftCard(typeCode: most.icaoType, type: store.mostFlownType, airline: store.mostFlownAirline,
-                                 count: Int(most.flights)) { onOpen(.aircraftStats) }
+                                 count: Int(most.flights),
+                                 facts: PassportCardFacts.aircraft(store.aircraft, units: units.distance)) {
+                        onOpen(.aircraftStats)
+                    }
                         .fullPageSource(.aircraftStats)
                 }
                 // Over the whole history only: a chosen year is a question of its own.

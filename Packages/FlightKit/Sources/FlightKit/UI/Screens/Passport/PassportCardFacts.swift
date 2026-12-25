@@ -147,10 +147,81 @@ enum PassportCardFacts {
 
     // MARK: Words
 
+    /// The labels and phrases above, as the catalog keys them, for the test that each has its French.
+    static let catalogKeys = [
+        "Countries", "Domestic / International", "Longest flight", "Top route", "Top airport", "Top airline",
+        "Private flights", "%lld flights", "%lld visits",
+        "On time", "Worst delay", "Most time lost", "Net arrival time", "%@ late", "%@ early", "Canceled flights",
+        "Diverted flights", "Private",
+        "Time on this type", "Distance on this type", "Aircraft types", "Most flown tail", "Favorite seat",
+        "Window / Middle / Aisle", "Usual class", "Economy", "Premium Economy", "Business", "First",
+    ]
+
+    /// What VoiceOver reads after a card's headline: "Countries, 12. Top airport, CDG, 31 visits".
+    static func spoken(_ facts: [CardFact]) -> String {
+        facts.map { "\(UIText.localized($0.label)), \($0.value)" }.joined(separator: ". ")
+    }
+
+    /// A card's VoiceOver value: its headline, then its lines.
+    static func spoken(headline: String, _ facts: [CardFact]) -> String {
+        facts.isEmpty ? headline : "\(headline). \(spoken(facts))"
+    }
+
     /// "SFO → CDG", each side by its IATA code when known.
     private static func route(_ from: String, _ to: String, airport: (String) -> Airport?) -> String {
         "\(PassportLists.code(from, lookup: airport)) \u{2192} \(PassportLists.code(to, lookup: airport))"
     }
 
     private static func flights(_ n: UInt32) -> String { YearInReviewFacts.times(Int(n)) }
+}
+
+/// A card's lines under a hairline: label on the left, value on the right, or under its label when the two
+/// do not fit on one line.
+struct CardFactList: View {
+    var facts: [CardFact]
+    /// The values' colour.
+    var ink: Color
+    /// The labels' colour.
+    var soft: Color
+
+    var body: some View {
+        if !facts.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                Rectangle().fill(soft.opacity(0.25)).frame(height: 1)
+                    .scaledPadding(.bottom, 12)
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(facts) { row($0) }
+                }
+            }
+            .scaledPadding(.top, 16)
+        }
+    }
+
+    private func row(_ fact: CardFact) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                label(fact)
+                Spacer(minLength: 0)
+                value(fact)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                label(fact)
+                value(fact).minimumScaleFactor(0.7)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func label(_ fact: CardFact) -> some View {
+        Text(ui: fact.label).scaledFont(15).foregroundStyle(soft).lineLimit(1)
+    }
+
+    private func value(_ fact: CardFact) -> some View {
+        Text(verbatim: fact.value)
+            .scaledFont(15, weight: .semibold)
+            .monospacedDigit()
+            .rollingDigits()
+            .foregroundStyle(ink)
+            .lineLimit(1)
+    }
 }
