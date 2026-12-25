@@ -1,0 +1,103 @@
+import Foundation
+import SwiftUI
+import Testing
+@testable import FlightKit
+
+/// A history that answers with fixed flights.
+private struct ListHistory: HistoryService {
+    var past: [PastFlight]
+    func pastFlights() async throws(APIError) -> [PastFlight] { past }
+    func export(_ format: ExportFormat) async throws(APIError) -> Data { Data() }
+}
+
+private let reference = ReferenceData.bundled()
+
+/// Flight `day` days after 2026-01-01T12:00Z.
+private func flight(_ day: Int, _ ident: String = "UA990", _ from: String = "KSFO", _ to: String = "LFPG",
+                    airline: String? = "UAL", km: Int = 8_950, minutes: Int? = nil,
+                    status: PastFlightStatus = .completed) -> PastFlight {
+    PastFlight(date: Date(timeIntervalSince1970: 1_767_268_800 + Double(day) * 86_400), ident: ident,
+               originIcao: from, destinationIcao: to, airline: airline, distanceKm: km, blockMinutes: minutes,
+               status: status)
+}
+
+private func privateFlight(_ day: Int, minutes: Int?, status: PastFlightStatus = .completed) -> PastFlight {
+    flight(day, "", "KTEB", "KPBI", airline: nil, km: 1_620, minutes: minutes, status: status)
+}
+
+@MainActor private func store(_ flights: [PastFlight]) async -> PassportStore {
+    let s = PassportStore(history: ListHistory(past: flights))
+    await s.load()
+    return s
+}
+
+@MainActor private func passport(_ s: PassportStore, units: DistanceUnit = .km) -> [CardFact] {
+    PassportCardFacts.passport(s.detail, privateFlights: s.privateFlights, units: units,
+                               airport: PassportStore.bundledAirports, airline: { reference.airline($0) })
+}
+
+private extension [CardFact] {
+    subscript(_ id: String) -> String? { first { $0.id == id }?.value }
+    var ids: [String] { map(\.id) }
+}
+
+/// The lines under the headline figures of the Passport's three cards.
+@Suite @MainActor struct PassportCardFactsTests {
+    // MARK: Passport card
+
+    private static let full = [flight(1), flight(20), flight(40, "UA100", "KSFO", "KJFK", km: 4_150)]
+
+    @Test func passportFactsOfAFullHistory() async throws {
+        let facts = passport(await store(Self.full))
+        let united = try #require(reference.airline("UAL")).name
+        #expect(facts.ids == ["countries", "scope", "longest", "route", "airport", "airline"])
+        #expect(facts["countries"] == "2")
+        #expect(facts["scope"] == "1 / 2")
+        #expect(facts["longest"] == "SFO \u{2192} CDG, 8,950 km")
+        #expect(facts["route"] == "SFO \u{2192} CDG, 2 flights")
+        #expect(facts["airport"] == "SFO, 3 visits")
+        #expect(facts["airline"] == "\(united), 3 flights")
+    }
+
+    @Test func passportFactsInMiles() async {
+        #expect(passport(await store(Self.full), units: .mi)["longest"]?.hasSuffix("5,561 mi") == true)
+    }
+
+    @Test func oneFlightHasNoRanking() async {
+        #expect(passport(await store([flight(1)])).ids == ["countries", "scope"])
+    }
+
+    @Test func unknownAirportShowsItsCode() async {
+        let facts = passport(await store([flight(1, "UA1", "ZZZZ", "KSFO"), flight(9, "UA1", "ZZZZ", "KSFO")]))
+        #expect(facts["route"]?.hasPrefix("ZZZZ \u{2192} SFO") == true)
+        #expect(facts["countries"] == "1")
+        #expect(facts["scope"] == nil)
+    }
+
+    @Test func emptyHistoryHasNoFact() async {
+        #expect(passport(await store([])).isEmpty)
+    }
+
+    @Test func privateFlightsAddUp() async {
+        let s = await store([privateFlight(1, minutes: 200), privateFlight(2, minutes: nil),
+                             privateFlight(3, minutes: 120, status: .canceled), flight(4, minutes: 640)])
+        #expect(s.privateFlights == PrivateFlights(count: 2, minutes: 200))
+        #expect(passport(s)["private"] == "2, 3h 20m")
+    }
+
+    @Test func privateFlightWithoutTimeShowsTheCount() async {
+        #expect(passport(await store([privateFlight(1, minutes: nil)]))["private"] == "1")
+    }
+
+    @Test func privateFlightsFollowTheYear() async {
+        let s = await store([privateFlight(-200, minutes: 60), flight(4)])
+        #expect(s.privateFlights.count == 1)
+        s.year = 2026
+        #expect(s.privateFlights.count == 0)
+        #expect(passport(s)["private"] == nil)
+        s.year = 2025
+        #expect(s.privateFlights.count == 1)
+        s.year = nil
+        #expect(s.privateFlights.count == 1)
+    }
+}

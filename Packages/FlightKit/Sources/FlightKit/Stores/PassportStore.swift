@@ -136,6 +136,8 @@ public final class PassportStore {
     /// CO2 for one passenger over the selected year's flights (`FlightEmissions`, economy when the class is
     /// not noted), and how many flights it counts (canceled and private ones add nothing).
     public private(set) var emissions: (kilograms: Double, flights: Int) = (0, 0)
+    /// The chosen year's private flights and their time.
+    public private(set) var privateFlights = PrivateFlights(count: 0, minutes: 0)
 
     /// The Schengen 90/180 count on `now`'s date (in `zone`) over the whole history, whatever the year; nil
     /// when the history never shows the traveller in the area.
@@ -403,6 +405,7 @@ public final class PassportStore {
         var detail: PassportDetail
         var aircraft: AircraftStats
         var emissions: (kilograms: Double, flights: Int)
+        var privateFlights: PrivateFlights
         var mostDelayed: [PastFlight]
     }
 
@@ -411,6 +414,7 @@ public final class PassportStore {
         figures[year] = f
         flights = f.flights; mappedInYear = f.mappedInYear; stats = f.stats; delayReport = f.delayReport
         detail = f.detail; aircraft = f.aircraft; emissions = f.emissions; mostDelayed = f.mostDelayed
+        privateFlights = f.privateFlights
         revision += 1
     }
 
@@ -423,7 +427,22 @@ public final class PassportStore {
             detail: FlightCore.computePassportDetail(flights: core, year: y, countries: countries),
             aircraft: FlightCore.computeAircraftStats(flights: core, year: y, types: types, facts: facts.map(\.coreFact),
                                                       asOf: Int64(asOf.timeIntervalSince1970)),
-            emissions: FlightEmissions.total(kept), mostDelayed: PassportPicks.mostDelayed(kept))
+            emissions: FlightEmissions.total(kept), privateFlights: PrivateFlights(kept), mostDelayed: PassportPicks.mostDelayed(kept))
+    }
+}
+
+/// How many private flights were flown (`PastFlight.isPrivate`) and for how long.
+public struct PrivateFlights: Equatable, Sendable {
+    public var count: Int
+    /// The sum of the known block times.
+    public var minutes: Int
+
+    public init(count: Int, minutes: Int) { self.count = count; self.minutes = minutes }
+
+    /// Over `flights`, canceled ones left out.
+    init(_ flights: [PastFlight]) {
+        let flown = flights.filter { $0.isPrivate && $0.status != .canceled }
+        self.init(count: flown.count, minutes: flown.compactMap(\.blockMinutes).reduce(0, +))
     }
 }
 
